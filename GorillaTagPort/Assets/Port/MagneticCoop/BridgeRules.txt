@@ -1,0 +1,110 @@
+-- Pure magnetic bridge rules reused in the standalone two-player map.
+local MagneticBridge = {}
+
+function MagneticBridge.new()
+    return {stage=0, holder=0, partner=0, checkpoint=0, bridge=0,
+        hold=0, release=0, retry=0, elapsed=0, revision=0, resets=0}
+end
+
+local function magneticWithin(point,center,half)
+    return point and math.abs(point.x-center.x)<=half.x and
+        math.abs(point.y-center.y)<=half.y and math.abs(point.z-center.z)<=half.z
+end
+
+local function magneticTouches(player,point)
+    if not player or not player.bodyPosition or player.isInVStump then return false end
+    if (player.bodyPosition-point):length()>1.8 then return false end
+    local left,right=player.leftHandPosition,player.rightHandPosition
+    return (left and (left-point):length()<=.65) or (right and (right-point):length()<=.65) or false
+end
+
+local function magneticChange(state,stage,bridge)
+    state.stage=stage
+    state.bridge=bridge
+    state.hold=0
+    state.release=0
+    state.revision=state.revision+1
+end
+
+function MagneticBridge.retry(state)
+    state.resets=state.resets+1
+    state.retry=1.5
+    magneticChange(state,state.checkpoint==1 and 2 or 0,0)
+    return "retry"
+end
+
+-- players is exactly the campaign's two SDK participants. Missing partner pauses.
+-- Positions supplied here are relative to PortOrigin, including both hand poses.
+function MagneticBridge.step(state,config,players,dt)
+    if #players~=2 or not players[1].bodyPosition or not players[2].bodyPosition then return "paused" end
+    dt=math.max(0,math.min(dt,.1))
+    state.elapsed=state.elapsed+dt
+    if state.retry>0 then state.retry=math.max(0,state.retry-dt); return end
+    if state.stage==3 then return "complete" end
+    local holder,partner
+    for _,player in ipairs(players) do
+        if player.playerID==state.holder then holder=player end
+        if player.playerID==state.partner then partner=player end
+    end
+    if state.stage>0 and (not holder or not partner) then
+        -- Replacement participants replay the nearest safe subsection.
+        state.checkpoint=0
+        return MagneticBridge.retry(state)
+    end
+    for _,player in ipairs(players) do
+        local p=player.bodyPosition
+        if p.y<.35 or math.abs(p.x)>5.8 then return MagneticBridge.retry(state) end
+    end
+    if state.stage==0 then
+        local candidate,other
+        for index,player in ipairs(players) do
+            if player.playerID==state.holder and magneticTouches(player,config.near) then candidate=player; other=players[3-index]; break end
+        end
+        if candidate and other.bodyPosition.z<config.near.z+4 then
+            if state.holder~=candidate.playerID then state.hold=0 end
+            state.holder=candidate.playerID
+            state.partner=other.playerID
+            state.hold=state.hold+dt
+            if state.hold>=.6 then magneticChange(state,1,1); return "outbound_open" end
+        else state.hold=0 end
+        return
+    end
+    if state.stage==1 then
+        if magneticTouches(holder,config.near) then state.release=0 else state.release=math.min(.5,state.release+dt) end
+        if state.release>.45 then return MagneticBridge.retry(state) end
+        -- A single participant cannot both hold the near control and unlock remotely.
+        if magneticTouches(partner,config.far) then
+            state.hold=state.hold+dt
+            if state.hold>=.4 then
+                state.checkpoint=1
+                magneticChange(state,2,0)
+                return "swap_roles"
+            end
+        else state.hold=0 end
+        return
+    end
+    if magneticTouches(partner,config.far) then
+        state.release=0
+        state.hold=state.hold+dt
+        if state.hold>=.6 and state.bridge~=2 then
+            state.bridge=2
+            state.revision=state.revision+1
+            return "return_open"
+        end
+    else
+        state.hold=0
+        state.release=math.min(.5,state.release+dt)
+        if state.bridge==2 and state.release>.45 then return MagneticBridge.retry(state) end
+    end
+    if state.bridge==2 and magneticWithin(holder.bodyPosition,config.finish,Vec3.new(4,2,1.6)) and
+        partner.bodyPosition.z>=config.far.z-1 then
+        magneticChange(state,3,3)
+        return "complete"
+    end
+end
+
+function MagneticBridge.checkpoint(state,config,id)
+    if state.checkpoint==1 and id==state.partner then return config.farSpawn end
+    return config.nearSpawn
+end
+

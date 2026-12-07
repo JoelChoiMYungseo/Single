@@ -1,0 +1,12 @@
+--- verify-final.log ---
+[PlungerArt] Access door at (0.00, 0.00, 0.00) looking (0.00, 0.00, 1.00)
+[PlungerArt] Tunnel bounds: Center: (0.00, 2.72, 27.71), Extents: (4.71, 3.32, 27.71), 8 meshes, 9188 triangles
+[PlungerArt] Original collision/Luau unchanged. 15 approach rays, sampled body path and floor passed.
+[PlungerArt] Runtime help fits entry header: Center: (0.00, 2.96, 3.92), Extents: (1.85, 0.12, 0.00)
+Exiting without the bug reporter. Application will terminate with return code 0
+--- export-isolated.log ---
+[PlungerArt] Isolated SDK temporary path: C:/Users/USER/Single/PlungerArtVerify/PlungerTemp/Another Axiom/GorillaTagCustomMapExample
+[PortExport] Plunger validated: no SDK validation messages
+[PortExport] Plunger ZIP 189510 bytes. no SDK validation messages
+[PortExport] All 1 maps exported to C:\Users\USER\Single\PlungerArtVerify\Exports\PortSuite-20261118-004738
+Exiting without the bug reporter. Application will terminate with return code 0

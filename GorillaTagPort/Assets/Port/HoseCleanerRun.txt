@@ -1,0 +1,294 @@
+-- Compose HandHit, MultiplayerCommon, then this adapter. Poses come from SDK Players.
+local Trial = {name="HoseCleaner", phase=0, level=1, score=0, time=0}
+local dirt = {1, 1, 1, 1, 1}
+local members, roster, objects = {}, {}, {}
+local origin, net
+local lastClock, previousHand, panelPosition, lastText
+local localSpray, sendClock, publishClock, simulationClock = 0, 0, 0, 0
+local previousPhase, previousRound = -1, -1
+local restartRequested
+local tracking, publishedAuthority = false, false
+local INPUT_LEASE = .9
+
+local function log(event, detail) traceLimited(Trial.name, event, detail, 2) end
+local function object(name)
+    if objects[name] == nil then
+        objects[name] = GameObject.findGameObject(name)
+        if objects[name] == nil then traceOnce(Trial.name, "OBJECT_MISSING", name) end
+    end
+    return objects[name]
+end
+local function inside(p, centre, half)
+    return p and math.abs(p.x-centre.x)<=half.x and math.abs(p.y-centre.y)<=half.y and math.abs(p.z-centre.z)<=half.z
+end
+local function finite(value, minimum, maximum)
+    return type(value)=="number" and value==value and value>=minimum and value<=maximum
+end
+local function integer(value, minimum, maximum)
+    return finite(value, minimum, maximum) and value==math.floor(value)
+end
+local function tuple(value, minimum, maximum)
+    return (type(value)=="table" or type(value)=="userdata") and
+        finite(value.x, minimum, maximum) and finite(value.y, minimum, maximum) and finite(value.z, minimum, maximum)
+end
+local function inMap(player)
+    return origin and player and player.bodyPosition and not player.isInVStump
+end
+local function inBounds(player)
+    return inMap(player) and inside(player.bodyPosition-origin, Vec3.new(0, 2, 28), Vec3.new(4, 5, 27))
+end
+local function inEntry(player)
+    return inMap(player) and inside(player.bodyPosition-origin, Vec3.new(0, 1.2, 4), Vec3.new(3, 2.1, 2))
+end
+local function reconcile(players)
+    roster = {}
+    local nextMembers = {}
+    for i=1,math.min(4, #players) do
+        local player = players[i]
+        roster[i] = player
+        nextMembers[player.playerID] = members[player.playerID] or {water=1, lease=0, target=0, active=0}
+    end
+    members = nextMembers
+end
+local function snapshot()
+    local rows = {
+        {1, Vec3.new(Trial.phase, Trial.level, Trial.score), Trial.time, 0},
+        {2, Vec3.new(dirt[1], dirt[2], dirt[3]), Vec3.new(dirt[4], dirt[5], 0), 0},
+    }
+    for slot,player in ipairs(roster) do
+        local member = members[player.playerID]
+        -- Numeric identity keeps committed recovery rows valid after a player leaves.
+        rows[#rows+1] = {100+slot, player.playerID, member.water, 0}
+    end
+    return rows
+end
+local function publish()
+    if net:isAuthority() then net:publish(snapshot()) end
+end
+local function applySnapshot(rows, round)
+    local header, panels, nextMembers = rows[1], rows[2], {}
+    local slots, seen = {}, {}
+    for key,row in pairs(rows) do
+        if integer(key, 101, 104) then
+            local playerID, water = row[1], row[2]
+            if not integer(playerID, 1, 10000000) or not finite(water, 0, 1) or seen[playerID] then
+                log("SNAPSHOT_INVALID", "participant"); return false
+            end
+            seen[playerID]=true
+            for _,player in ipairs(net:players()) do
+                if player.playerID==playerID then
+                    slots[key-100] = player
+                    nextMembers[playerID] = {water=water, lease=0, target=0, active=0}
+                end
+            end
+        end
+    end
+    if not header or not panels or not tuple(header[1], 0, 5) or
+        not integer(header[1].x, 0, 2) or not integer(header[1].y, 1, 3) or
+        not integer(header[1].z, 0, 5) or not finite(header[2], 0, 1000000000) or
+        not tuple(panels[1], 0, 1) or not tuple(panels[2], 0, 1) then
+        log("SNAPSHOT_INVALID", "team"); return false
+    end
+    local nextDirt = {panels[1].x, panels[1].y, panels[1].z, panels[2].x, panels[2].y}
+    local cleaned = 0
+    for _,value in ipairs(nextDirt) do if value==0 then cleaned=cleaned+1 end end
+    if cleaned~=header[1].z or (header[1].x==2 and cleaned~=5) then
+        log("SNAPSHOT_INVALID", "score"); return false
+    end
+    local nextRoster={}
+    for slot=1,4 do if slots[slot] then nextRoster[#nextRoster+1]=slots[slot] end end
+    Trial.phase, Trial.level, Trial.score, Trial.time = header[1].x, header[1].y, cleaned, header[2]
+    dirt, members, roster = nextDirt, nextMembers, nextRoster
+    log("TEAM_SYNC", "round="..round.." clean="..cleaned)
+    return true
+end
+local function resetRound()
+    net:newRound()
+    Trial.level = Trial.phase==2 and Trial.level%3+1 or Trial.level
+    Trial.phase, Trial.score, Trial.time = 1, 0, 0
+    dirt = {1, 1, 1, 1, 1}
+    reconcile(net:players())
+    for _,member in pairs(members) do member.water=1; member.active=0; member.lease=0; member.target=0 end
+    trace(Trial.name, "TEAM_RESTART", "round="..net.round.." level="..Trial.level)
+    publish()
+end
+local function onInput(player, code, a, b, round)
+    if round~=net.round or not members[player.playerID] then
+        log("INPUT_STALE", "round="..tostring(round)); return
+    end
+    if code==1 and Trial.phase==0 and inEntry(player) then resetRound(); return end
+    if code==3 and Trial.phase==2 and Trial.time>=.75 and inBounds(player) then resetRound(); return end
+    if code~=2 or Trial.phase~=1 or not integer(a, 0, 1) or not integer(b, 0, 5) then return end
+    local member = members[player.playerID]
+    member.active = a
+    member.target = b
+    member.lease = INPUT_LEASE
+end
+net = PortNet.new({
+    tag="SingleHoseCleanerNet",
+    log=log,
+    onSnapshot=applySnapshot,
+    onInput=onInput,
+    onRoster=function(players)
+        trace(Trial.name, "ROSTER_CHANGED", "players="..#players)
+        if net:isAuthority() then reconcile(players); publish() end
+    end,
+    onAuthority=function(isLocal, previousID)
+        publishedAuthority=false
+        localSpray=0; previousHand=nil
+        for _,member in pairs(members) do member.active=0; member.lease=0 end
+        trace(Trial.name, "AUTHORITY_CHANGED", "local="..tostring(isLocal).." previous="..tostring(previousID))
+    end,
+})
+
+-- Validate each spray with the current SDK pose and world ray, including occlusion.
+local function aimedPanel(player, target)
+    if target<1 or target>5 or not inBounds(player) or not player.rightHandPosition or not player.rightHandRotation then return false end
+    local panel = object("DirtTarget_"..(target-1))
+    if not panel then return false end
+    local direction = Vec3.rotate(Vec3.new(0, 0, 1), player.rightHandRotation)
+    local hit = rayCast(player.rightHandPosition, direction)
+    return hit and hit.object and hit.player==nil and finite(hit.distance, 0, 8) and
+        inside(hit.point, panel.position, Vec3.new(1.02, 1.02, .22))
+end
+local function simulate(dt)
+    Trial.time = Trial.time+dt
+    if Trial.phase~=1 then return end
+    for _,player in ipairs(roster) do
+        local member=members[player.playerID]
+        member.lease=math.max(0, member.lease-dt)
+        local spraying=member.active==1 and member.lease>0 and inBounds(player) and
+            player.rightHandPosition~=nil and player.rightHandRotation~=nil
+        if spraying then
+            local spent=math.min(dt, member.water/.15)
+            member.water=math.max(0, member.water-spent*.15)
+            if spent>0 and aimedPanel(player, member.target) then
+                local index=member.target
+                local before=dirt[index]
+                dirt[index]=math.max(0, before-spent/(1+Trial.level*.6))
+                if before>0 and dirt[index]==0 then
+                    Trial.score=Trial.score+1
+                    trace(Trial.name, "PANEL_CLEAN", "index="..index.." score="..Trial.score)
+                end
+            end
+        else
+            if member.active==1 then
+                log("INPUT_EXPIRED", "player="..player.playerID)
+                member.active=0
+            end
+            member.water=math.min(1, member.water+dt*.4)
+        end
+    end
+    if Trial.score==5 then
+        for _,player in ipairs(roster) do
+            if inMap(player) and inside(player.bodyPosition-origin, Vec3.new(0, 1, 51), Vec3.new(3, 2, 2)) then
+                Trial.phase=2; Trial.time=0
+                trace(Trial.name, "TEAM_CLEAR", "round="..net.round)
+                publish(); return
+            end
+        end
+    end
+end
+local function render()
+    for index,value in ipairs(dirt) do
+        local panel=object("DirtTarget_"..(index-1))
+        if panel then panel:setColor(Vec3.new(.2+.2*value, .8-.58*value, .7-.6*value)) end
+    end
+    local member = LocalPlayer and members[LocalPlayer.playerID]
+    local text = "SYNCING TEAM..."
+    if net.ready then
+        if not member then text="CO-OP FULL - 4 PLAYERS"
+        elseif Trial.phase==0 then text="CO-OP HOSE - FOLLOW GREEN ARROWS\nSWEEP RIGHT HAND. PAUSE TO REFILL."
+        elseif Trial.phase==2 then text="TEAM CLEAR - L"..Trial.level.."\nHIT PANEL FOR "..(Trial.level<3 and "NEXT LEVEL" or "REPLAY")
+        else text="L"..Trial.level.." TEAM CLEAN "..Trial.score.."/5 | WATER "..math.floor(member.water*100).."%" end
+    end
+    local label=object("HoseCleanerStatus")
+    if label and text~=lastText then label:setText(text); lastText=text end
+end
+function onEvent(tag, data) net:onEvent(tag, data) end
+function tick()
+    local now=os.clock()
+    local elapsed=lastClock and now-lastClock or 0
+    lastClock=now
+    local dt=math.min(math.max(elapsed, 0), .05)
+    local ready=playerReady(Trial.name)
+    if not origin then local marker=object("PortOrigin"); origin=marker and marker.position end
+    net:tick(dt)
+    if not ready or not origin then
+        localSpray=0; previousHand=nil; clearHandHit(); return
+    end
+    if net:isAuthority() then
+        if not publishedAuthority then
+            reconcile(net:players()); publishedAuthority=true; publish()
+            trace(Trial.name, "AUTHORITY_RESUMED", "round="..net.round)
+        end
+        simulationClock=simulationClock+dt
+        if simulationClock>=.05 then simulate(simulationClock); simulationClock=0 end
+        publishClock=publishClock+dt
+        if publishClock>=.5 then publishClock=0; publish() end
+    end
+    local member=members[LocalPlayer.playerID]
+    if net.round~=previousRound or Trial.phase~=previousPhase then
+        previousRound,previousPhase=net.round,Trial.phase
+        restartRequested=nil
+        localSpray=0; previousHand=nil; clearHandHit()
+        if Trial.phase==1 and member then setPlayerPosition(origin+Vec3.new(0, 1.2, 5), false) end
+        if Trial.phase==2 then
+            panelPosition=LocalPlayer.bodyPosition+Vec3.new(0, .2, .8)
+            startVibration(true, .3, .08); startVibration(false, .3, .08)
+        end
+    end
+    local hand=LocalPlayer.rightHandPosition
+    local tracked=hand~=nil and LocalPlayer.rightHandRotation~=nil
+    if tracking~=tracked then
+        tracking=tracked
+        trace(Trial.name, tracked and "INPUT_TRACKING_READY" or "INPUT_TRACKING_LOST")
+    end
+    localSpray=math.max(0, localSpray-dt)
+    if not tracked or elapsed<=0 or elapsed>.1 then localSpray=0; previousHand=nil end
+    if tracked and previousHand and (hand-previousHand):length()/elapsed>1.1 then localSpray=.65 end
+    previousHand=tracked and hand or nil
+    local hit=nil
+    local target=0
+    if localSpray>0 and Trial.phase==1 then
+        hit=rayCast(hand, Vec3.rotate(Vec3.new(0, 0, 1), LocalPlayer.rightHandRotation))
+        if hit and hit.object and hit.player==nil and finite(hit.distance, 0, 8) then
+            for i=1,5 do
+                local panel=object("DirtTarget_"..(i-1))
+                if panel and inside(hit.point, panel.position, Vec3.new(1.02, 1.02, .22)) then target=i end
+            end
+        else hit=nil end
+    end
+    local marker=object("AimMarker")
+    if marker then marker:setVisibility(hit~=nil and member~=nil and member.water>0); if hit then marker.position=hit.point end end
+    local plate,label=object("HandPanel"),object("HandPanelLabel")
+    local showPanel=net.ready and Trial.phase==2 and member~=nil
+    if plate then plate:setVisibility(showPanel); if showPanel then plate.position=panelPosition end end
+    if label then
+        label:setVisibility(showPanel)
+        if showPanel then label.position=panelPosition+Vec3.new(0, 0, -.09); label:setText("HIT FOR TEAM RESTART") end
+    end
+    sendClock=sendClock+dt
+    if net.ready and member then
+        if showPanel and handHitsPanel(panelPosition) then
+            restartRequested=net.round
+            net:input(3, 0, 0, net.round)
+        end
+        if sendClock>=.3 then
+            sendClock=0
+            if showPanel and restartRequested==net.round then net:input(3, 0, 0, net.round)
+            elseif Trial.phase==0 and inEntry(LocalPlayer) then net:input(1, 0, 0, net.round)
+            elseif Trial.phase==1 then net:input(2, localSpray>0 and 1 or 0, target, net.round) end
+        end
+        if Trial.phase==1 and not inBounds(LocalPlayer) then
+            localSpray=0; previousHand=nil
+            setPlayerPosition(origin+Vec3.new(0, 1.2, 5), false)
+            traceLimited(Trial.name, "LOCAL_RECOVER", "out_of_bounds", 2)
+        end
+    end
+    render()
+end
+installDiagnostics(Trial.name, function()
+    return "phase="..Trial.phase.." round="..net.round.." level="..Trial.level.." clean="..Trial.score.." players="..#roster
+end)
+reportBoot(Trial.name)

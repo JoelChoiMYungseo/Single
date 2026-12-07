@@ -1,0 +1,20 @@
+{
+  "verified_date": "2026-11-18",
+  "unity": "6000.1.9f1",
+  "blender": "4.3.2",
+  "zip_bytes": 189510,
+  "zip_sha256": "850df22087487f9018ac39afe0231a3cb4dfd3e8d422199825faf2e9024b5af3",
+  "bundle_bytes": {
+    "PlungerPort_win64": 84101,
+    "PlungerPort_android": 101447
+  },
+  "sdk_validation_messages": 0,
+  "zip_crc": "passed",
+  "custom_script_matches_sources": true,
+  "approach_rays": 15,
+  "body_path_and_floor_samples": "passed",
+  "runtime_help_fits_header": true,
+  "quest_device": "no ADB device connected",
+  "quest_play_and_performance": "pending",
+  "sdk_temporary_directory": "C:\\Users\\USER\\Single\\PlungerArtVerify\\PlungerTemp\\Another Axiom\\GorillaTagCustomMapExample"
+}

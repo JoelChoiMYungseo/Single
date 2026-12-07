@@ -1,0 +1,17 @@
+{
+  "version": "1.3.2-solo-qa",
+  "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Squishy-1.3.2-solo-qa\\SquishyPort.zip",
+  "bytes": 979009,
+  "sha256": "81817ad36b45b423688891ad45317517379a6c44c4aac36bdbee59fc7f2580a0",
+  "source_sha256": "b1b1f6986329cf3de74338045e2ac6188d3d23f5537f050a2b4c9e08563ae1d2",
+  "maxPlayers": 1,
+  "status": "upload-ready",
+  "uploaded": false,
+  "quest": "unverified_no_device",
+  "sdk_validation": "no messages",
+  "packaged_input_tests": 7,
+  "packaged_luau_compile_exit": 0,
+  "unity_exit": 0,
+  "native_report": "Android Succeeded, totalErrors=0, totalWarnings=0",
+  "log_note": "Intermediate Build Finished Failure text is retained and contrasted with final native report and parsed bundles."
+}

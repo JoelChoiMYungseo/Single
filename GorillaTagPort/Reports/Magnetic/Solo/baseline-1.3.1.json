@@ -1,0 +1,7 @@
+{
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\1.3.1-qa\\MagneticPort.zip",
+  "sha256": "9b7efb5e6c3ef8b5f46d9805d0133dc9f5f1e315e8580ade82625002ca828dfd",
+  "maxPlayers": 1,
+  "source_sha256": "30a318ed218c0471a57d9f90d0089afced3f8371cd9909eb007e08ca80077036",
+  "loop": "body-entry start; either-hand aim16m; hand back attract/front repel; unique panels1/2/3; exit z55; swipe next/replay"
+}

@@ -1,0 +1,454 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!49 &4900000
+TextAsset:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Script: "-- Check the swept hand path so a fast hit can cross the panel between
+    ticks.\nlocal previousLeft, previousRight\nlocal reported = {}\nlocal lastReported
+    = {}\nlocal trackingState\nlocal build = \"1.3.1-qa\"\nlocal function trace(name,
+    event, detail)\n    print(\"[SINGLE QA] \" .. name .. \" \" .. event .. (detail
+    and \" \" .. detail or \"\"))\nend\n\nlocal function traceOnce(name, event, detail)\n   
+    local key = event .. (detail or \"\")\n    if reported[key] then return end\n   
+    reported[key] = true\n    trace(name, event, detail)\nend\n\nlocal function traceLimited(name,
+    event, detail, interval)\n    local key = name .. \":\" .. event\n    local now
+    = os.clock()\n    if lastReported[key] and now-lastReported[key] < (interval
+    or 10) then return end\n    lastReported[key] = now\n    trace(name, event, detail)\nend\n\nlocal
+    function positionText(p)\n    return string.format(\"%.2f,%.2f,%.2f\", p.x, p.y,
+    p.z)\nend\n\nlocal function playerReady(name)\n    if LocalPlayer == nil or LocalPlayer.bodyPosition
+    == nil then\n        traceOnce(name, \"WAIT_PLAYER\")\n        return false\n   
+    end\n    if LocalPlayer.isInVStump then\n        traceOnce(name, \"WAIT_IN_LOBBY\")\n       
+    return false\n    end\n    traceOnce(name, \"IN_MAP\")\n    local tracked = (LocalPlayer.leftHandPosition
+    and \"L\" or \"-\") ..\n        (LocalPlayer.rightHandPosition and \"R\" or \"-\")\n   
+    if trackingState ~= tracked then\n        trackingState = tracked\n        trace(name,
+    tracked==\"LR\" and \"TRACKING_READY\" or \"TRACKING_LOST\", \"hands=\" .. tracked)\n   
+    end\n    if LocalPlayer.leftHandPosition == nil and LocalPlayer.rightHandPosition
+    == nil then\n        traceOnce(name, \"NO_HAND_TRACKING\")\n    end\n    return
+    true\nend\nlocal function handHitsPanel(center)\n    local left, right = LocalPlayer.leftHandPosition,
+    LocalPlayer.rightHandPosition\n    local function crosses(previous, current)\n       
+    if not center or not previous or not current then return false end\n        local
+    offset, movement = center - previous, current - previous\n        local length
+    = movement:length()\n        if length < .025 or length > .9 or offset:length()
+    <= .36 then return false end\n        local fraction = math.max(0, math.min(1,
+    offset:dot(movement) / (length * length)))\n        return (offset - movement
+    * fraction):length() <= .36\n    end\n    local hit = crosses(previousLeft, left)
+    or crosses(previousRight, right)\n    previousLeft, previousRight = left, right\n   
+    return hit\nend\n\nlocal function clearHandHit()\n    previousLeft, previousRight
+    = nil, nil\nend\n\nlocal function reportBoot(name)\n    trace(name, \"BOOT\",
+    \"build=\" .. build)\nend\n\n-- One protected tick per frame. A fault stops this
+    run to avoid replaying a\n-- partially completed attack/reset. Re-entering the
+    room starts a clean script.\nlocal function installDiagnostics(mapName, readState)\n   
+    local run = tick\n    local faulted, previousClock = false, nil\n    local nextHeartbeat
+    = 0\n    tick = function(frameDt)\n        if faulted then return end\n       
+    local name = type(mapName)==\"function\" and mapName() or mapName\n        local
+    ok, message = pcall(function()\n            local now = os.clock()\n           
+    local elapsed = previousClock and now-previousClock or 0\n            previousClock
+    = now\n            if elapsed > .25 then\n                traceLimited(name,
+    \"FRAME_GAP\", string.format(\"seconds=%.3f\", elapsed))\n            end\n           
+    if now >= nextHeartbeat then\n                nextHeartbeat = now+15\n               
+    local body = LocalPlayer and LocalPlayer.bodyPosition\n                trace(name,
+    \"HEARTBEAT\", \"build=\" .. build .. \" \" .. readState() ..\n                   
+    \" body=\" .. (body and positionText(body) or \"missing\"))\n            end\n           
+    run(frameDt)\n        end)\n        if not ok then\n            faulted = true\n           
+    trace(name, \"RUNTIME_ERROR\", \"build=\" .. build .. \" \" .. tostring(message))\n           
+    trace(name, \"RUN_STOPPED\", \"save log and rejoin room\")\n            -- Best-effort
+    feedback even if the gameplay label caused the fault.\n            pcall(function()\n               
+    for i=1,5 do\n                    local key = name==\"Samurai\" and \"SamuraiStatus_\"..i
+    or\n                        (name==\"Tower\" and (i==1 and \"TowerStatus\" or
+    \"TowerStatus_L\"..i) or name..\"Status\")\n                    local label =
+    GameObject.findGameObject(key)\n                    if label then label:setText(\"SCRIPT
+    ERROR\\nSAVE QUEST LOG - REJOIN ROOM\") end\n                    if name~=\"Samurai\"
+    and name~=\"Tower\" then break end\n                end\n            end)\n       
+    end\n    end\nend\n\nbuild = \"1.4.0-mp-qa\"\n-- Concatenate after HandHit.txt
+    and before the map adapter. No runtime require.\r\nlocal PortNet = {}\r\nlocal
+    Net = {}\r\nNet.__index = Net\r\n\r\nlocal function finite(value)\r\n    return
+    type(value)==\"number\" and value==value and math.abs(value)<1e9\r\nend\r\n\r\nlocal
+    function integer(value, minimum, maximum)\r\n    return finite(value) and value%1==0
+    and value>=minimum and value<=maximum\r\nend\r\n\r\nfunction PortNet.new(options)\r\n   
+    return setmetatable({\r\n        options=options, tag=options.tag, round=0, term=0,
+    ready=false,\r\n        roster={}, owner=nil, age=0, sinceSend=1, sinceRequest=10,\r\n       
+    sinceReplay=10, settle=0, sequence=0, inputSequence=0,\r\n        receivedSequence=0,
+    receivedInputs={}, notices={}, inputAge=1,\r\n        signals={}, signalSequence=0,
+    receivedSignal=0, signalAge=1,\r\n        knownTerms={}, knownFrames={}, maxTerm=0,
+    lastOwnerID=nil,\r\n    }, Net)\r\nend\r\n\r\nfunction Net:log(event, detail)\r\n   
+    if self.options.log then self.options.log(event,detail or \"\") end\r\nend\r\n\r\nfunction
+    Net:reject(reason)\r\n    if not self.notices[reason] or self.age-self.notices[reason]>3
+    then\r\n        self.notices[reason]=self.age\r\n        self:log(\"NET_REJECT\",reason)\r\n   
+    end\r\nend\r\n\r\nfunction Net:players() return self.roster end\r\n\r\nfunction
+    Net:isAuthority()\r\n    return self.owner~=nil and LocalPlayer~=nil and\r\n       
+    self.owner.playerID==LocalPlayer.playerID and self.settle>=1 and self.ready\r\nend\r\n\r\nfunction
+    Net:member(player)\r\n    for _, current in ipairs(self.roster) do\r\n       
+    if player==current then return true end\r\n    end\r\n    return false\r\nend\r\n\r\nfunction
+    Net:value(value)\r\n    if finite(value) or self:member(value) then return true
+    end\r\n    if type(value)~=\"userdata\" and type(value)~=\"table\" then return
+    false end\r\n    local ok, x,y,z,w = pcall(function() return value.x,value.y,value.z,value.w
+    end)\r\n    return ok and finite(x) and finite(y) and finite(z) and (w==nil or
+    finite(w))\r\nend\r\n\r\nfunction Net:invalidate()\r\n    self.owner, self.ready,
+    self.pending, self.outgoing, self.waiting = nil,false,nil,nil,nil\r\n    self.roster,
+    self.receivedInputs = {},{}\r\n    self.donation=nil\r\n    self.receivedSequence,
+    self.settle = 0,0\r\n    self.signals,self.receivedSignal,self.signalSequence={},0,0\r\nend\r\n\r\nfunction
+    Net:publish(rows)\r\n    if not self:isAuthority() or type(rows)~=\"table\" or
+    #rows>48 then return false end\r\n    local copy, keys = {},{}\r\n    for i,row
+    in ipairs(rows) do\r\n        if type(row)~=\"table\" or #row~=4 or not integer(row[1],1,512)
+    or keys[row[1]] or\r\n            not self:value(row[2]) or not self:value(row[3])
+    or not self:value(row[4]) then\r\n            self:reject(\"publish_shape\")\r\n           
+    return false\r\n        end\r\n        copy[i]={row[1],row[2],row[3],row[4]}\r\n       
+    keys[row[1]]=true\r\n    end\r\n    self.waiting=copy\r\n    self.latest=copy\r\n   
+    self.hasSnapshot=true\r\n    return true\r\nend\r\n\r\nfunction Net:newRound()\r\n   
+    if not self:isAuthority() then return self.round end\r\n    self.round=self.round+1\r\n   
+    self.outgoing,self.waiting,self.latest=nil,nil,nil\r\n    self.pending=nil\r\n   
+    self.signals={}\r\n    self:log(\"NET_ROUND\",tostring(self.round))\r\n    return
+    self.round\r\nend\r\n\r\nfunction Net:input(code,a,b,c)\r\n    if not self.ready
+    or not integer(code,1,255) or\r\n        not self:value(a) or not self:value(b)
+    or not self:value(c) then return false end\r\n    if self:isAuthority() then\r\n       
+    if self.options.onInput then self.options.onInput(LocalPlayer,code,a,b,c) end\r\n       
+    return true\r\n    end\r\n    self.intent={code,a,b,c}\r\n    return true\r\nend\r\n\r\nfunction
+    Net:signal(code,a,b,c)\r\n    if not self:isAuthority() or not integer(code,1,255)
+    or #self.signals>=16 or\r\n        not self:value(a) or not self:value(b) or
+    not self:value(c) then return false end\r\n    self.signalSequence=self.signalSequence+1\r\n   
+    table.insert(self.signals,{code,a,b,c,self.signalSequence,self.round})\r\n   
+    if self.options.onSignal then self.options.onSignal(code,a,b,c,self.round) end\r\n   
+    return true\r\nend\r\n\r\nfunction Net:requestSync()\r\n    self.syncWanted=true\r\nend\r\n\r\nfunction
+    Net:packet(kind,key,a,b,c,sequence)\r\n    return {1,LocalPlayer,self.term,self.round,sequence,kind,key,a,b,c}\r\nend\r\n\r\nfunction
+    Net:emit(packet)\r\n    emitEvent(self.tag,packet)\r\n    self.sinceSend=0\r\nend\r\n\r\nfunction
+    Net:tick(dt)\r\n    dt=finite(dt) and math.max(0,math.min(dt,.1)) or 0\r\n   
+    self.age,self.sinceSend,self.inputAge = self.age+dt,self.sinceSend+dt,self.inputAge+dt\r\n   
+    self.signalAge=self.signalAge+dt\r\n    self.sinceRequest,self.sinceReplay=self.sinceRequest+dt,self.sinceReplay+dt\r\n   
+    if not LocalPlayer or LocalPlayer.isInVStump or not LocalPlayer.bodyPosition
+    then\r\n        if self.owner then self:log(\"NET_LEAVE\",\"local\") end\r\n       
+    self:invalidate()\r\n        return\r\n    end\r\n    local roster,seen={},{}\r\n   
+    for _, player in ipairs(Players or {}) do\r\n        if player and player.bodyPosition
+    and not player.isInVStump and\r\n            integer(player.playerID,1,1e7) and
+    not seen[player.playerID] then\r\n            table.insert(roster,player)\r\n           
+    seen[player.playerID]=true\r\n        end\r\n    end\r\n    if not seen[LocalPlayer.playerID]
+    then table.insert(roster,LocalPlayer) end\r\n    table.sort(roster,function(a,b)
+    return a.playerID<b.playerID end)\r\n    local rosterChanged=#roster~=#self.roster\r\n   
+    for i,player in ipairs(roster) do\r\n        if not self.roster[i] or self.roster[i].playerID~=player.playerID
+    then rosterChanged=true end\r\n    end\r\n    self.roster=roster\r\n    local
+    elected=roster[1]\r\n    if not self.owner or elected.playerID~=self.owner.playerID
+    then\r\n        local previous=self.owner and self.owner.playerID or 0\r\n       
+    local recoveryRows=self.latest or self.committedRows\r\n        if self.owner
+    and recoveryRows and elected.playerID~=LocalPlayer.playerID then\r\n           
+    self.donation={rows=recoveryRows,index=0,sequence=self.sequence+1,term=self.term,round=self.round}\r\n       
+    end\r\n        local known=self.knownTerms[elected.playerID] or 0\r\n       
+    local changedOwner=self.lastOwnerID and self.lastOwnerID~=elected.playerID\r\n       
+    self.owner=elected\r\n        if elected.playerID==LocalPlayer.playerID then\r\n           
+    self.term=math.max(self.maxTerm,known)+1\r\n            self.knownTerms[elected.playerID]=self.term\r\n           
+    self.maxTerm=self.term\r\n        else\r\n            -- Rejoining the same authority
+    must reuse its term, while an actual\r\n            -- authority transfer requires
+    a strictly newer epoch.\r\n            self.term=changedOwner and math.max(self.maxTerm+1,known+1)
+    or known\r\n        end\r\n        self.lastOwnerID=elected.playerID\r\n       
+    self.pending,self.outgoing,self.waiting,self.latest=nil,nil,nil,nil\r\n       
+    local committed=self.knownFrames[elected.playerID]\r\n        self.receivedSequence=committed
+    and committed.term==self.term and committed.seq or 0\r\n        self.receivedInputs,self.sequence={},0\r\n       
+    self.intent=nil\r\n        self.signals,self.receivedSignal,self.signalSequence={},0,0\r\n       
+    self.ready=false\r\n        self.settle=0\r\n        self.sinceRequest=10\r\n       
+    self:log(\"NET_AUTHORITY\",previous..\" -> \"..elected.playerID..\" term=\"..self.term)\r\n       
+    self.authorityNotice=previous\r\n        self.recovering=false\r\n        self.discovery={}\r\n       
+    self.needsDiscovery=elected.playerID==LocalPlayer.playerID and #roster>1 and\r\n           
+    (previous==0 or not self.hasSnapshot)\r\n        self.recoveryDonor=nil\r\n       
+    self.recoveryFrame=nil\r\n        self.recoveryDone=nil\r\n    end\r\n    self.settle=self.settle+dt\r\n   
+    local discovered=true\r\n    if self.needsDiscovery then\r\n        for _,peer
+    in ipairs(roster) do\r\n            if peer.playerID~=LocalPlayer.playerID and
+    not self.discovery[peer.playerID] then discovered=false end\r\n        end\r\n   
+    end\r\n    if self.settle>=1 and self.authorityNotice~=nil and not self.recovering
+    and discovered then\r\n        if elected.playerID==LocalPlayer.playerID then\r\n           
+    self.ready=true\r\n        end\r\n        self.recovering=false\r\n        self.needsDiscovery=false\r\n       
+    if self.options.onAuthority then\r\n            self.options.onAuthority(elected.playerID==LocalPlayer.playerID,self.authorityNotice)\r\n       
+    end\r\n        self.authorityNotice=nil\r\n    end\r\n    if rosterChanged then\r\n       
+    self:log(\"NET_ROSTER\",\"count=\"..#roster)\r\n        if self.options.onRoster
+    then self.options.onRoster(roster) end\r\n        self:requestSync()\r\n    end\r\n   
+    if self.sinceSend<.075 or (self.settle<1 and not self.donation) then return end\r\n   
+    if self.donation then\r\n        local frame=self.donation\r\n        local packet\r\n       
+    if frame.index==0 then\r\n            packet=self:packet(6,#frame.rows,0,0,0,frame.sequence)\r\n       
+    elseif frame.index<=#frame.rows then\r\n            local row=frame.rows[frame.index]\r\n           
+    packet=self:packet(7,row[1],row[2],row[3],row[4],frame.sequence)\r\n        else
+    packet=self:packet(8,#frame.rows,0,0,0,frame.sequence) end\r\n        packet[3],packet[4]=frame.term,frame.round\r\n       
+    self:emit(packet)\r\n        frame.index=frame.index+1\r\n        if frame.index>#frame.rows+1
+    then frame.index=0 end\r\n        return\r\n    end\r\n    if self:isAuthority()
+    then\r\n        if #self.signals>0 and self.signalAge>=.125 then\r\n           
+    local signal=table.remove(self.signals,1)\r\n            local packet=self:packet(5,signal[1],signal[2],signal[3],signal[4],signal[5])\r\n           
+    packet[4]=signal[6]\r\n            self:emit(packet)\r\n            self.signalAge=0\r\n           
+    return\r\n        end\r\n        if not self.outgoing then\r\n            local
+    rows=self.waiting\r\n            if not rows and self.sinceReplay>=1 then rows=self.latest
+    end\r\n            if rows then\r\n                self.sequence=self.sequence+1\r\n               
+    self.outgoing={rows=rows,index=0,sequence=self.sequence,round=self.round}\r\n               
+    self.waiting=nil\r\n                self.sinceReplay=0\r\n            end\r\n       
+    end\r\n        local frame=self.outgoing\r\n        if frame then\r\n           
+    local index=frame.index\r\n            local packet\r\n            if index==0
+    then\r\n                packet=self:packet(0,#frame.rows,0,0,0,frame.sequence)\r\n           
+    elseif index<=#frame.rows then\r\n                local row=frame.rows[index]\r\n               
+    packet=self:packet(1,row[1],row[2],row[3],row[4],frame.sequence)\r\n           
+    else\r\n                packet=self:packet(2,#frame.rows,0,0,0,frame.sequence)\r\n           
+    end\r\n            packet[4]=frame.round\r\n            self:emit(packet)\r\n           
+    frame.index=index+1\r\n            if frame.index>#frame.rows+1 then self.outgoing=nil
+    end\r\n        end\r\n    elseif self.intent and self.inputAge>=.25 and self.ready
+    then\r\n        self.inputSequence=self.inputSequence+1\r\n        local intent=self.intent\r\n       
+    self:emit(self:packet(3,intent[1],intent[2],intent[3],intent[4],self.inputSequence))\r\n       
+    self.intent=nil\r\n        self.inputAge=0\r\n    elseif self.sinceRequest>=
+    ((self.syncWanted or not self.ready) and 1 or 4) then\r\n        self:emit(self:packet(4,0,self.hasSnapshot
+    and 1 or 0,0,0,0))\r\n        self.sinceRequest=0\r\n        self.syncWanted=false\r\n   
+    end\r\nend\r\n\r\nfunction Net:onEvent(tag,data)\r\n    if tag~=self.tag then
+    return false end\r\n    if type(data)~=\"table\" or #data~=10 or data[1]~=1 or
+    not self:member(data[2]) or\r\n        not integer(data[3],0,1e7) or not integer(data[4],0,1e7)
+    or\r\n        not integer(data[5],0,1e8) or not integer(data[6],0,8) or\r\n       
+    not integer(data[7],0,512) or not self:value(data[8]) or\r\n        not self:value(data[9])
+    or not self:value(data[10]) then\r\n        self:reject(\"payload\")\r\n       
+    return true\r\n    end\r\n    local player,term,round,seq,kind,key = data[2],data[3],data[4],data[5],data[6],data[7]\r\n   
+    if kind>=6 then\r\n        local completed=self.recoveryDone\r\n        if completed
+    and completed.player==player.playerID and completed.term==term and seq<=completed.seq
+    then return true end\r\n        if (not self.needsDiscovery and not self.recovering)
+    or not self.owner or\r\n            self.owner.playerID~=LocalPlayer.playerID
+    or\r\n            player.playerID==self.owner.playerID or round<self.round or\r\n           
+    (not self.recovering and self.authorityNotice==nil) then return true end\r\n       
+    if self.recoveryDone then return true end\r\n        if self.recoveryDonor and
+    self.recoveryDonor~=player.playerID then return true end\r\n        self.recoveryDonor=player.playerID\r\n       
+    self.discovery[player.playerID]=true\r\n        self.recovering=true\r\n       
+    local frame=self.recoveryFrame\r\n        if not frame or frame.player~=player.playerID
+    or seq>frame.sequence then\r\n            frame={player=player.playerID,sequence=seq,round=round,rows={},count=0}\r\n           
+    self.recoveryFrame=frame\r\n        end\r\n        if seq~=frame.sequence or
+    round~=frame.round then return true end\r\n        if kind==6 or kind==8 then\r\n           
+    if key>48 or (frame.expected and key~=frame.expected) then return true end\r\n           
+    frame.expected=key\r\n            if kind==6 then frame.begun=true else frame.committed=true
+    end\r\n        elseif key>0 then\r\n            if not frame.rows[key] then frame.count=frame.count+1
+    end\r\n            frame.rows[key]={data[8],data[9],data[10]}\r\n        end\r\n       
+    if frame.begun and frame.committed and frame.count==frame.expected then\r\n           
+    local accepted=not self.options.onSnapshot or self.options.onSnapshot(frame.rows,round)~=false\r\n           
+    if accepted then\r\n                self.round=round\r\n                self.term=math.max(self.term,term+1)\r\n               
+    self.maxTerm=math.max(self.maxTerm,self.term)\r\n                self.knownTerms[LocalPlayer.playerID]=self.term\r\n               
+    self.hasSnapshot=true\r\n                self.recoveryDone={player=player.playerID,term=term,seq=seq}\r\n               
+    self.recovering=false\r\n                self.needsDiscovery=false\r\n               
+    self:log(\"NET_AUTHORITY_RECOVERY\",\"donor=\"..player.playerID..\" round=\"..round)\r\n           
+    end\r\n            self.recoveryFrame=nil\r\n        end\r\n        return true\r\n   
+    end\r\n    if kind==4 then\r\n        if self.discovery then self.discovery[player.playerID]=true
+    end\r\n        if self.needsDiscovery and data[8]==1 and not self.recoveryDone
+    then self.recovering=true end\r\n        if self:isAuthority() then self.waiting=self.latest
+    end\r\n        return true\r\n    end\r\n    if kind==3 then\r\n        if not
+    self:isAuthority() or term~=self.term or round~=self.round or key<1 or key>255
+    then\r\n            self:reject(\"input_generation\")\r\n            return true\r\n       
+    end\r\n        local previous=self.receivedInputs[player.playerID]\r\n       
+    if previous and (seq<=previous.seq or self.age-previous.time<.20) then\r\n           
+    self:reject(\"input_duplicate_or_rate\")\r\n            return true\r\n       
+    end\r\n        self.receivedInputs[player.playerID]={seq=seq,time=self.age}\r\n       
+    if self.options.onInput then self.options.onInput(player,key,data[8],data[9],data[10])
+    end\r\n        return true\r\n    end\r\n    if not self.owner or player.playerID~=self.owner.playerID
+    or self:isAuthority() then\r\n        self:reject(\"snapshot_owner\")\r\n       
+    return true\r\n    end\r\n    if kind==5 then\r\n        if term~=self.term or
+    round<self.round or seq<=self.receivedSignal or key<1 or key>255 then\r\n           
+    self:reject(\"signal_stale\")\r\n            return true\r\n        end\r\n       
+    self.receivedSignal=seq\r\n        if self.ready and self.options.onSignal then\r\n           
+    self.options.onSignal(key,data[8],data[9],data[10],round)\r\n        end\r\n       
+    return true\r\n    end\r\n    if term<self.term or round<self.round or seq<=self.receivedSequence
+    then\r\n        self:reject(\"snapshot_stale\")\r\n        return true\r\n   
+    end\r\n    if term>self.term then\r\n        self.term=term\r\n        self.knownTerms[player.playerID]=term\r\n       
+    self.maxTerm=math.max(self.maxTerm,term)\r\n        self.pending=nil\r\n       
+    self.receivedSequence=0\r\n    end\r\n    local frame=self.pending\r\n    if
+    not frame or seq>frame.sequence then\r\n        frame={sequence=seq,round=round,rows={},count=0}\r\n       
+    self.pending=frame\r\n    end\r\n    if seq~=frame.sequence or round~=frame.round
+    then self:reject(\"snapshot_delayed\"); return true end\r\n    if kind==0 or
+    kind==2 then\r\n        if key>48 or (frame.expected and frame.expected~=key)
+    then\r\n            self:reject(\"snapshot_count\")\r\n            self.pending=nil\r\n           
+    return true\r\n        end\r\n        frame.expected=key\r\n        if kind==0
+    then frame.begun=true else frame.committed=true end\r\n    else\r\n        if
+    key<1 then self:reject(\"snapshot_key\"); return true end\r\n        if not frame.rows[key]
+    then frame.count=frame.count+1 end\r\n        frame.rows[key]={data[8],data[9],data[10]}\r\n   
+    end\r\n    if frame.begun and frame.committed and frame.count==frame.expected
+    then\r\n        self.donation=nil\r\n        self.round,self.receivedSequence=round,seq\r\n       
+    self.knownTerms[player.playerID]=term\r\n        self.maxTerm=math.max(self.maxTerm,term)\r\n       
+    self.knownFrames[player.playerID]={term=term,seq=seq}\r\n        self.pending=nil\r\n       
+    self.ready=true\r\n        self.hasSnapshot=true\r\n        self.committedRows={}\r\n       
+    for rowKey,row in pairs(frame.rows) do\r\n            table.insert(self.committedRows,{rowKey,row[1],row[2],row[3]})\r\n       
+    end\r\n        table.sort(self.committedRows,function(a,b) return a[1]<b[1] end)\r\n       
+    if self.options.onSnapshot and self.options.onSnapshot(frame.rows,round)==false
+    then\r\n            self.ready=false\r\n            self:requestSync()\r\n       
+    end\r\n        self:log(\"NET_SNAPSHOT\",\"round=\"..round..\" revision=\"..seq)\r\n   
+    end\r\n    return true\r\nend\r\n\r\n\n-- HandHit -> MultiplayerCommon -> PlungerMultiplayer.
+    No TrialCommon lifecycle.\nlocal race={round=0,players={}}\nlocal net,origin,anchor,previousHand,previousClock\nlocal
+    cooldown,publishClock,nonce=0,0,0\nlocal pending,seenRound,seenStage,seenStatus={},-1,-1,-1\nlocal
+    objects,lastText,panelPosition={},nil,nil\nlocal committed={round=0,players={}}\nlocal
+    recovering=false\nlocal handHistory={}\nlocal function log(event,detail) trace(\"Plunger\",event,detail)
+    end\nlocal function object(name)\n    if not objects[name] then objects[name]=GameObject.findGameObject(name)
+    end\n    return objects[name]\nend\nlocal function integer(value,low,high)\n   
+    return type(value)==\"number\" and value==value and value>=low and value<=high
+    and value%1==0\nend\nlocal function finite(value)\n    return type(value)==\"number\"
+    and value==value and math.abs(value)<1000000\nend\nlocal function vector(value)\n   
+    if type(value)~=\"table\" and type(value)~=\"userdata\" then return false end\n   
+    local ok,x,y,z=pcall(function() return value.x,value.y,value.z end)\n    return
+    ok and finite(x) and finite(y) and finite(z)\nend\nlocal function inside(point,center,half)\n   
+    return point and math.abs(point.x-center.x)<=half.x and\n        math.abs(point.y-center.y)<=half.y
+    and math.abs(point.z-center.z)<=half.z\nend\nlocal function position(player)
+    return player.bodyPosition-origin end\nlocal function inEntry(player)\n    return
+    inside(position(player),Vec3.new(0,1.2,4),Vec3.new(3,2.1,2))\nend\nlocal function
+    count(mask)\n    local total=0\n    for i=0,4 do total=total+math.floor(mask/2^i)%2
+    end\n    return total\nend\nlocal function findPlayer(id)\n    for _,player in
+    ipairs(net:players()) do if player.playerID==id then return player end end\nend\nlocal
+    function clearInput(reason)\n    if anchor then log(\"LATCH_CANCEL\",reason)
+    end\n    anchor=nil; previousHand=nil; cooldown=0\n    local marker=object(\"AimMarker\")\n   
+    if marker then marker:setVisibility(false) end\nend\nlocal function encode(row)\n   
+    return Vec3.new(row.id,row.stage,row.status),Vec3.new(row.mask,row.place,row.ack),\n       
+    Vec3.new(row.cooldown,row.revision,0)\nend\nlocal function decode(a,b,c)\n   
+    if not vector(a) or not vector(b) or not vector(c) or not integer(a.x,1,1000000000)
+    or\n        not integer(a.y,1,3) or not integer(a.z,1,4) or not integer(b.x,0,31)
+    or\n        not integer(b.y,0,4) or not integer(b.z,0,1000000000) or\n       
+    c.x<0 or c.x>1 or not integer(c.y,1,1000000000) or c.z~=0 then return end\n   
+    if a.z==3 and (a.y~=3 or b.y==0 or count(b.x)<4) then return end\n    if a.z==2
+    and (a.y==3 or count(b.x)<a.y+1) then return end\n    return {id=a.x,stage=a.y,status=a.z,mask=b.x,place=b.y,ack=b.z,cooldown=c.x,revision=c.y}\nend\nlocal
+    function publish()\n    local rows={{1,race.round,0,0}}\n    local ids={}\n   
+    for id in pairs(race.players) do ids[#ids+1]=id end\n    table.sort(ids)\n   
+    for slot,id in ipairs(ids) do\n        local a,b,c=encode(race.players[id])\n       
+    rows[#rows+1]={100+slot,a,b,c}\n    end\n    net:publish(rows)\nend\nlocal function
+    changed(row,event)\n    row.revision=row.revision+1\n    log(event,\"player=\"..row.id..\"
+    stage=\"..row.stage..\" revision=\"..row.revision)\n    local a,b,c=encode(row)\n   
+    if not net:signal(1,a,b,c) then log(\"SIGNAL_QUEUE_FULL\",\"snapshot_recovers\")
+    end\n    publish()\nend\nlocal function snapshot(rows,round)\n    local header,decoded,used=nil,{},{}\n   
+    for key,row in pairs(rows) do\n        if key==1 then\n            if header
+    or row[1]~=round or row[2]~=0 or row[3]~=0 then return false end\n           
+    header=true\n        elseif integer(key,101,104) then\n            local value=decode(row[1],row[2],row[3])\n           
+    if not value or used[value.id] then log(\"SNAPSHOT_INVALID\"); return false end\n           
+    used[value.id]=true; decoded[value.id]=value\n        else log(\"SNAPSHOT_INVALID\");
+    return false end\n    end\n    if not header then return false end\n    committed={round=round,players={}}\n   
+    for id,row in pairs(decoded) do\n        local copy={}\n        for key,value
+    in pairs(row) do copy[key]=value end\n        committed.players[id]=copy\n   
+    end\n    if race.round~=round or recovering then race={round=round,players={}};
+    recovering=false end\n    for id,row in pairs(decoded) do\n        local current=race.players[id]\n       
+    if not current or row.revision>=current.revision then race.players[id]=row end\n   
+    end\n    return true\nend\nlocal function signal(code,a,b,c,round)\n    if code~=1
+    or round~=race.round then return end\n    local row=decode(a,b,c)\n    if not
+    row then log(\"SIGNAL_INVALID\"); return end\n    local current=race.players[row.id]\n   
+    if not current or row.revision>current.revision then race.players[row.id]=row
+    end\nend\nlocal function allFinished()\n    local total=0\n    for _,row in pairs(race.players)
+    do\n        total=total+1\n        if row.status~=3 and row.status~=4 then return
+    false end\n    end\n    return total>0\nend\nlocal function rememberHand(player)\n   
+    local id=player.playerID\n    local hand,rotation=player.rightHandPosition,player.rightHandRotation\n   
+    if not hand or not rotation then handHistory[id]={}; return end\n    local samples=handHistory[id]
+    or {}\n    handHistory[id]=samples\n    local now=os.clock()\n    local previous=samples[#samples]\n   
+    local flick=false\n    if previous then\n        local elapsed=now-previous.time\n       
+    if elapsed>0 and elapsed<=.15 then\n            local velocity=(hand-previous.hand)/elapsed\n           
+    flick=velocity:length()<=20 and velocity:dot(Vec3.rotate(Vec3.new(0,0,1),rotation))>1.4\n       
+    end\n    end\n    samples[#samples+1]={time=now,hand=Vec3.new(hand.x,hand.y,hand.z),flick=flick}\n   
+    while samples[1] and now-samples[1].time>3.5 do table.remove(samples,1) end\nend\nlocal
+    function releaseEvidence(player,point,initial,stretch)\n    local samples=handHistory[player.playerID]
+    or {}\n    local now=os.clock()\n    for i=#samples,1,-1 do\n        local release=samples[i]\n       
+    local distance=(point-release.hand):length()\n        if now-release.time<=.8
+    and distance-initial>.17 and math.abs(distance-(initial+stretch))<=.8 then\n           
+    for j=i-1,1,-1 do\n                local latch=samples[j]\n                if
+    latch.flick and math.abs((point-latch.hand):length()-initial)<=.35 and\n                   
+    distance-(point-latch.hand):length()>.17 then return release.hand end\n           
+    end\n        end\n    end\nend\nlocal function input(player,code,a,b,c)\n   
+    if not origin or not net:isAuthority() then return end\n    local row=race.players[player.playerID]\n   
+    if code==2 then\n        if not row or row.status~=2 or a~=row.stage then return
+    end\n        row.stage=row.stage+1; row.mask=0; row.status=1; row.cooldown=0\n       
+    changed(row,\"NEXT_STAGE\"); return\n    end\n    if code==3 then\n        if
+    player.playerID~=LocalPlayer.playerID or not allFinished() then return end\n       
+    race={players={},round=net:newRound()}\n        log(\"RESTART\",\"round=\"..race.round);
+    publish(); return\n    end\n    if code~=1 or not row or row.status~=1 or not
+    integer(a,10,34) or\n        not vector(b) or not vector(c) or not integer(c.z,1,1000000000)
+    then return end\n    if c.z<=row.ack then traceLimited(\"Plunger\",\"DUPLICATE_INPUT\",tostring(player.playerID));
+    return end\n    if c.z~=row.ack+1 then traceLimited(\"Plunger\",\"DELAYED_INPUT\",tostring(player.playerID));
+    return end\n    row.ack=c.z\n    local stage,id=math.floor(a/10),math.floor(a%10)\n   
+    local target=object(\"Anchor_\"..id)\n    local hand=releaseEvidence(player,b,c.x,c.y)\n   
+    local valid=stage==row.stage and id<=4 and target and hand and row.cooldown<=0
+    and\n        c.x>=.05 and c.x<=12 and c.y>.27 and c.y<=3 and\n        inside(b,target.position,Vec3.new(.77,1.52,.77))
+    and\n        (b-player.bodyPosition):length()<=14 and\n        math.abs((b-hand):length()-(c.x+c.y))<=1.25\n   
+    if valid then\n        local hit=rayCast(hand,(b-hand):getSafeNormal())\n       
+    valid=hit and not hit.player and hit.object and hit.distance<=13.5 and\n           
+    inside(hit.point,target.position,Vec3.new(.85,1.6,.85))\n        if not valid
+    then log(\"LAUNCH_OCCLUDED\",hit and positionText(hit.point) or \"no_hit\") end\n   
+    end\n    if not valid then\n        log(\"LAUNCH_REJECT_DETAIL\",\"target=\"..a..\"
+    initial=\"..c.x..\" stretch=\"..c.y..\n            \" observed=\"..tostring(hand
+    and (b-hand):length())..\" cooldown=\"..row.cooldown)\n        changed(row,\"LAUNCH_REJECTED\");
+    return\n    end\n    local bit=2^id\n    if math.floor(row.mask/bit)%2==0 then
+    row.mask=row.mask+bit end\n    row.cooldown=.45\n    changed(row,\"LAUNCH_ACCEPTED\")\nend\nnet=PortNet.new({tag=\"SinglePlungerNet\",onSnapshot=snapshot,onSignal=signal,onInput=input,\n   
+    onAuthority=function(isLocal,previousID)\n        clearInput(\"authority_changed\");
+    pending={}; recovering=true; handHistory={}\n        race={round=committed.round,players={}}\n       
+    for id,row in pairs(committed.players) do\n            local copy={}\n           
+    for key,value in pairs(row) do copy[key]=value end\n            race.players[id]=copy\n       
+    end\n        local row=LocalPlayer and race.players[LocalPlayer.playerID]\n       
+    nonce=row and row.ack or 0\n        log(\"AUTHORITY_CHANGED\",\"local=\"..tostring(isLocal)..\"
+    previous=\"..tostring(previousID))\n    end,onRoster=function(players) log(\"ROSTER_CHANGED\",\"players=\"..#players)
+    end,log=log})\n\nlocal function authorityTick(dt)\n    if race.round==0 then
+    race.round=net:newRound(); publish() end\n    local active={}\n    for _,player
+    in ipairs(net:players()) do\n        active[player.playerID]=true\n        rememberHand(player)\n       
+    if not race.players[player.playerID] and inEntry(player) then\n            local
+    total=0\n            for _ in pairs(race.players) do total=total+1 end\n           
+    if total<4 then\n                local row={id=player.playerID,stage=1,mask=0,status=1,place=0,ack=0,cooldown=0,revision=0}\n               
+    race.players[player.playerID]=row; changed(row,\"JOIN\")\n            end\n       
+    end\n    end\n    for id,row in pairs(race.players) do\n        row.cooldown=math.max(0,row.cooldown-dt)\n       
+    if not active[id] and row.status~=4 then row.status=4; changed(row,\"LEAVE\")\n       
+    elseif active[id] and row.status==1 then\n            local player=findPlayer(id)\n           
+    if count(row.mask)>=row.stage+1 and inside(position(player),Vec3.new(0,1,51),Vec3.new(3,2,2))
+    then\n                if row.stage==3 then\n                    local place=1\n                   
+    for _,other in pairs(race.players) do place=math.max(place,other.place+1) end\n                   
+    row.place=place; row.status=3; changed(row,\"FINISH\")\n                else
+    row.status=2; changed(row,\"STAGE_CLEAR\") end\n            end\n        end\n   
+    end\n    publishClock=publishClock+dt\n    if publishClock>=.5 then publishClock=0;
+    publish() end\nend\nlocal function panel(row)\n    local plate,label=object(\"HandPanel\"),object(\"HandPanelLabel\")\n   
+    local nextStage=row and row.status==2\n    local enabled=nextStage or net:isAuthority()
+    and allFinished()\n    if plate then plate:setVisibility(enabled==true) end\n   
+    if label then\n        label:setVisibility(enabled==true)\n        if enabled
+    then label:setText(nextStage and \"HIT FOR NEXT STAGE\" or \"HIT TO RESTART RACE\")
+    end\n    end\n    if enabled and plate then\n        if not panelPosition then
+    panelPosition=LocalPlayer.bodyPosition+Vec3.new(0,.2,.8); clearHandHit() end\n       
+    plate.position=panelPosition\n        if label then label.position=panelPosition+Vec3.new(0,0,-.09)
+    end\n        if handHitsPanel(panelPosition) then net:input(nextStage and 2 or
+    3,row and row.stage or 0,0,0) end\n    else panelPosition=nil; clearHandHit()
+    end\nend\nlocal function localMotion(row,dt,elapsed)\n    local hand,rotation=LocalPlayer.rightHandPosition,LocalPlayer.rightHandRotation\n   
+    if not hand or not rotation or elapsed>.1 then\n        traceLimited(\"Plunger\",\"TRACKING_INTERRUPTED\");
+    clearInput(\"tracking_interrupted\"); return\n    end\n    local velocity=previousHand
+    and elapsed>0 and (hand-previousHand)/elapsed or Vec3.new(0,0,0)\n    previousHand=hand;
+    cooldown=math.max(0,cooldown-dt)\n    local direction=Vec3.rotate(Vec3.new(0,0,1),rotation)\n   
+    if not anchor and cooldown==0 and velocity:dot(direction)>1.4 and #pending<8
+    then\n        local hit=rayCast(hand,direction)\n        if hit and hit.object
+    and not hit.player and hit.distance<=12 then\n            for id=0,4 do\n               
+    local target=object(\"Anchor_\"..id)\n                if target and inside(hit.point,target.position,Vec3.new(.77,1.52,.77))
+    then\n                    anchor={point=hit.point,id=id,initial=(hit.point-hand):length(),time=0}\n                   
+    log(\"LATCH\",\"socket=\"..id); startVibration(false,.3,.08); break\n               
+    end\n            end\n        end\n    end\n    if anchor then\n        anchor.time=anchor.time+dt\n       
+    local stretch=(anchor.point-hand):length()-anchor.initial\n        if stretch>.27
+    then\n            local launch=(anchor.point-LocalPlayer.bodyPosition):getSafeNormal()*(5+stretch*4)\n           
+    if launch:length()>12 then launch=launch*(12/launch:length()) end\n           
+    setPlayerVelocity(launch)\n            nonce=nonce+1\n            pending[#pending+1]={target=row.stage*10+anchor.id,point=anchor.point,\n               
+    data=Vec3.new(anchor.initial,stretch,nonce),retry=0}\n            log(\"LAUNCH_LOCAL\",\"socket=\"..anchor.id..\"
+    op=\"..nonce)\n            startVibration(false,.3,.08); anchor=nil; cooldown=.5\n       
+    elseif anchor.time>3 then anchor=nil; log(\"LATCH_TIMEOUT\") end\n    end\n   
+    local marker=object(\"AimMarker\")\n    if marker then marker:setVisibility(anchor~=nil);
+    if anchor then marker.position=anchor.point end end\nend\nfunction tick()\n   
+    local now=os.clock()\n    local elapsed=previousClock and now-previousClock or
+    0\n    previousClock=now\n    local dt=math.min(math.max(elapsed,0),.1)\n   
+    net:tick(dt)\n    if not playerReady(\"Plunger\") then clearInput(\"not_in_map\");
+    pending={}; return end\n    if not origin then local marker=object(\"PortOrigin\");
+    if marker then origin=marker.position end end\n    local text=\"SYNCING PLUNGER
+    RACE\"\n    if origin and net.ready then\n        if net:isAuthority() then authorityTick(dt)
+    end\n        local row=race.players[LocalPlayer.playerID]\n        if seenRound~=race.round
+    then\n            seenRound=race.round; seenStage=-1; seenStatus=-1; nonce=0;
+    pending={}\n            clearInput(\"round_changed\"); log(\"ROUND\",tostring(race.round))\n       
+    end\n        if row then\n            if seenStage~=row.stage then\n               
+    seenStage=row.stage; clearInput(\"stage_changed\"); pending={}; nonce=row.ack\n               
+    setPlayerPosition(origin+Vec3.new(0,1.2,5),false)\n            end\n           
+    if seenStatus~=row.status then\n                seenStatus=row.status; panelPosition=nil;
+    clearHandHit()\n                if row.status~=1 then clearInput(\"stage_result\")
+    end\n            end\n            nonce=math.max(nonce,row.ack)\n           
+    while pending[1] and pending[1].data.z<=row.ack do table.remove(pending,1) end\n           
+    if row.status==1 then\n                local p=position(LocalPlayer)\n               
+    if p.y< -3 or math.abs(p.x)>4 or p.z<1 or p.z>55 then\n                    clearInput(\"out_of_bounds\");
+    setPlayerPosition(origin+Vec3.new(0,1.2,5),false)\n                else localMotion(row,dt,elapsed)
+    end\n                local request=pending[1]\n                if request then\n                   
+    request.retry=request.retry-dt\n                    if request.retry<=0 then
+    net:input(1,request.target,request.point,request.data); request.retry=.35 end\n               
+    end\n            end\n            text=\"STAGE \"..row.stage..\" | SOCKETS \"..count(row.mask)..\"/\"..(row.stage+1)\n           
+    if row.status==2 then text=text..\" | STAGE CLEAR\"\n            elseif row.status==3
+    then text=\"FINISHED | PLACE \"..row.place\n            elseif row.status==4
+    then text=\"LEFT RACE | WAIT FOR NEXT ROUND\" end\n        else clearInput(\"waiting_for_entry\");
+    text=\"PLUNGER RACE | ENTER GREEN ARROWS TO JOIN\\nFLICK RIGHT HAND AT SOCKET,
+    THEN PULL BACK\" end\n        panel(row)\n        local ranks={}\n        for
+    _,other in pairs(race.players) do if other.place>0 then ranks[#ranks+1]=other
+    end end\n        table.sort(ranks,function(a,b) return a.place<b.place end)\n       
+    for _,other in ipairs(ranks) do\n            local player=findPlayer(other.id)\n           
+    text=text..\"\\n\"..other.place..\". \"..(player and player.playerName or \"Player
+    \"..other.id)\n        end\n    else clearInput(\"syncing\") end\n    local label=object(\"PlungerStatus\")\n   
+    if label and text~=lastText then label:setText(text); lastText=text end\nend\nfunction
+    onEvent(tag,data) return net:onEvent(tag,data) end\ninstallDiagnostics(\"Plunger\",function()\n   
+    return \"round=\"..race.round..\" ready=\"..tostring(net.ready)..\" pending=\"..#pending\nend)\nreportBoot(\"Plunger\")\n"

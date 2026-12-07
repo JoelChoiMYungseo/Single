@@ -1,0 +1,235 @@
+-- HandHit + MultiplayerCommon + Cart. Boards and remote poses are SDK-owned.
+local Cart={phase=1,level=1,remaining=0,racers={},round=0,revision=0}
+local limits={90,65,45}
+local origin,label,net
+local lastClock,receivedAt,publishedAt=nil,0,-10
+local entered,placed=false,nil
+local panels,readyLabels={},{}
+local nextIntent=0
+local dirty=true
+local function log(event,detail) trace("Cart",event,detail) end
+local function inside(p,c,h)
+ return p and math.abs(p.x-c.x)<=h.x and math.abs(p.y-c.y)<=h.y and math.abs(p.z-c.z)<=h.z
+end
+local function spawn(slot)
+ return Vec3.new(-2.1+(slot-1)*1.4,5-(6-35)*.13165,6)
+end
+local function findRacer(id)
+ for _,r in ipairs(Cart.racers) do if r.player.playerID==id then return r end end
+end
+local function changed(event,detail)
+ dirty=true; Cart.revision=Cart.revision+1; log(event,detail)
+end
+local function phaseSignal()
+ if not net:signal(1,Vec3.new(Cart.phase,Cart.level,Cart.remaining),Cart.revision,0) then
+  log("SIGNAL_QUEUE_FULL","snapshot recovery")
+ end
+end
+local function snapshot()
+ local rows={{1,Cart.phase,Cart.level,Cart.remaining},{2,Cart.revision,0,0}}
+ for _,r in ipairs(Cart.racers) do
+  table.insert(rows,{10+r.slot,r.player.playerID,Vec3.new(r.gate,r.status,r.rank),Vec3.new(r.ready,r.finish,0)})
+ end
+ return rows
+end
+local function finite(n) return type(n)=="number" and n==n and math.abs(n)<1000000 end
+local function integer(n,a,b) return finite(n) and n%1==0 and n>=a and n<=b end
+local function vector(value)
+ local ok,x,y,z=pcall(function() return value.x,value.y,value.z end)
+ return ok and finite(x) and finite(y) and finite(z)
+end
+local function playerByID(id)
+ for _,p in ipairs(net:players()) do if p.playerID==id then return p end end
+ return {playerID=id,playerName="P"..id}
+end
+local function apply(rows,round)
+ local header,revision=rows[1],rows[2]
+ if not header or not revision or not integer(revision[1],0,1000000) then return end
+ if round==Cart.round and revision[1]<Cart.revision then log("SNAPSHOT_BEFORE_SIGNAL","ignored"); return end
+ if not integer(header[1],1,4) or not integer(header[2],1,3) or not finite(header[3]) or header[3]<0 or header[3]>90 then return end
+ local racers,ids={},{ }
+ for key,row in pairs(rows) do
+  if key~=1 and key~=2 then
+   if not integer(key,11,14) then return end
+   local id,s,e=row[1],row[2],row[3]
+   if not integer(id,1,1000000) or ids[id] or not vector(s) or not vector(e) then return end
+   if not integer(s.x,0,3) or not integer(s.y,0,5) or not integer(s.z,0,4) or not integer(e.x,0,1) or e.y<0 or e.y>90 then return end
+   ids[id]=true
+   table.insert(racers,{player=playerByID(id),slot=key-10,gate=s.x,status=s.y,rank=s.z,ready=e.x,finish=e.y})
+  end
+ end
+ if #racers>4 then return end
+ table.sort(racers,function(a,b) return a.slot<b.slot end)
+ Cart.phase=header[1]; Cart.level=header[2]; Cart.remaining=header[3]
+ Cart.racers=racers; Cart.round=round; Cart.revision=revision[1]; receivedAt=os.clock()
+end
+local function signal(code,state,revision,unused,round)
+ if code~=1 or round~=Cart.round or not vector(state) or not integer(revision,0,1000000) or revision<Cart.revision then return end
+ if not integer(state.x,1,4) or not integer(state.y,1,3) or state.z<0 or state.z>90 then return end
+ Cart.phase=state.x; Cart.level=state.y; Cart.remaining=state.z
+ if Cart.phase==3 then
+  for _,r in ipairs(Cart.racers) do if r.status==0 then r.status=1 end end
+ end
+ Cart.revision=revision; receivedAt=os.clock()
+ log("PHASE_SIGNAL","phase="..Cart.phase.." revision="..revision)
+end
+local function input(player,code,a,b,c)
+ if not net:isAuthority() or not origin or player.isInVStump or not player.bodyPosition then return end
+ local p=player.bodyPosition-origin
+ local r=findRacer(player.playerID)
+ if code==1 and Cart.phase==1 and not r and #Cart.racers<4 and inside(p,Vec3.new(0,1.2,4),Vec3.new(3,2.1,2)) then
+  if Cart.round==0 then Cart.round=net:newRound() end
+  local used={}
+  for _,entry in ipairs(Cart.racers) do used[entry.slot]=true end
+  local slot=1
+  while used[slot] do slot=slot+1 end
+  table.insert(Cart.racers,{player=player,slot=slot,gate=0,status=0,rank=0,ready=0,finish=0})
+  changed("JOIN","player="..player.playerID.." slot="..slot)
+ elseif code==2 and r and Cart.phase==1 and inside(p,spawn(r.slot),Vec3.new(1,2,1.6)) then
+  r.ready=1; changed("READY","player="..player.playerID)
+ elseif code==3 and Cart.phase==4 and inside(p,Vec3.new(0,1.2,4),Vec3.new(3,2.1,2)) then
+  Cart.phase=1; Cart.remaining=0; Cart.racers={}; Cart.level=Cart.level%3+1
+  Cart.round=net:newRound(); changed("RESTART","round="..Cart.round)
+ end
+end
+net=PortNet.new({tag="SingleCartNet",onInput=input,onSnapshot=apply,onSignal=signal,
+ onAuthority=function(isLocal,previousID)
+  receivedAt=os.clock(); dirty=true
+  log("AUTHORITY","local="..tostring(isLocal).." previous="..tostring(previousID))
+ end,
+ onRoster=function(players) log("ROSTER","count="..#players) end,log=log})
+local function simulate(dt)
+ local present={}
+ for _,p in ipairs(net:players()) do present[p.playerID]=p end
+ -- A temporarily missing pose must not turn an SDK room member into a DNF.
+ for _,p in ipairs(Players or {}) do
+  if p and not p.isInVStump then present[p.playerID]=p end
+ end
+ local racers={}
+ for _,r in ipairs(Cart.racers) do
+  local p=present[r.player.playerID]
+  if p then r.player=p; table.insert(racers,r)
+  elseif Cart.phase==1 then changed("LEAVE","player="..r.player.playerID)
+  else
+   if r.status<2 then r.status=4; changed("DNF_LEFT","player="..r.player.playerID) end
+   table.insert(racers,r)
+  end
+ end
+ Cart.racers=racers
+ if Cart.phase==1 then
+  local ready=#racers>=2
+  for _,r in ipairs(racers) do if r.ready~=1 then ready=false end end
+  if ready then Cart.phase=2; Cart.remaining=5; changed("COUNTDOWN","racers="..#racers); phaseSignal() end
+  return
+ end
+ Cart.remaining=math.max(0,Cart.remaining-dt)
+ if Cart.phase==2 then
+  local count=0
+  for _,r in ipairs(racers) do if r.status==0 then count=count+1 end end
+  if count<2 then Cart.phase=4; Cart.remaining=0; changed("COUNTDOWN_CANCELLED","active="..count)
+  elseif Cart.remaining<=0 then
+   Cart.phase=3; Cart.remaining=limits[Cart.level]
+   for _,r in ipairs(racers) do if r.status==0 then r.status=1 end end
+   changed("START","level="..Cart.level); phaseSignal()
+  end
+  return
+ end
+ if Cart.phase~=3 then return end
+ local active=0
+ table.sort(racers,function(a,b) return a.slot<b.slot end)
+ for _,r in ipairs(racers) do
+  if r.status==1 then
+   local player=present[r.player.playerID]
+   local p=player and player.bodyPosition and player.bodyPosition-origin
+   if Cart.remaining<=0 then r.status=3; changed("TIMEOUT","player="..r.player.playerID)
+   elseif p and (p.y< -3 or math.abs(p.x)>5 or p.z<1 or p.z>75) then
+    r.status=5; changed("DNF_BOUNDS","player="..r.player.playerID)
+   elseif p then
+    local index=r.gate+1
+    local z=20+(index-1)*20
+    if index<=3 and inside(p,Vec3.new(index%2==1 and -1.4 or 1.4,5-(z-35)*.13165,z),Vec3.new(1.5,2,2)) then
+     r.gate=index; changed("GATE","player="..r.player.playerID.." gate="..index)
+    end
+    if r.gate==3 and inside(p,Vec3.new(0,1,68),Vec3.new(4,2,3)) then
+     local rank=1
+     for _,other in ipairs(racers) do if other.status==2 then rank=rank+1 end end
+     r.status=2; r.rank=rank; r.finish=limits[Cart.level]-Cart.remaining
+     changed("FINISH","player="..r.player.playerID.." rank="..rank)
+    elseif r.gate<3 and inside(p,Vec3.new(0,1,68),Vec3.new(4,2,3)) then
+     traceLimited("Cart","FINISH_BLOCKED","player="..r.player.playerID.." gate="..r.gate)
+    end
+   else traceLimited("Cart","BODY_TRACKING_LOST","player="..r.player.playerID) end
+   if r.status==1 then active=active+1 end
+  end
+ end
+ if active==0 then Cart.phase=4; Cart.remaining=0; changed("RESULTS","level="..Cart.level); phaseSignal() end
+end
+function tick()
+ local now=os.clock()
+ local dt=lastClock and math.max(0,now-lastClock) or 0
+ lastClock=now
+ net:tick(dt)
+ if not playerReady("Cart") then entered=false; placed=nil; return end
+ if not origin then
+  local marker=GameObject.findGameObject("PortOrigin")
+  if not marker then traceOnce("Cart","OBJECT_MISSING","PortOrigin"); return end
+  origin=marker.position
+ end
+ if net:isAuthority() then
+  simulate(dt)
+  if dirty or now-publishedAt>=.5 then net:publish(snapshot()); dirty=false; publishedAt=now end
+ end
+ if not net.ready then return end
+ local r=findRacer(LocalPlayer.playerID)
+ local body=LocalPlayer.bodyPosition-origin
+ local inEntry=inside(body,Vec3.new(0,1.2,4),Vec3.new(3,2.1,2))
+ if inEntry and now>=nextIntent then
+  if Cart.phase==1 and not r then net:input(1,0,0,0); nextIntent=now+.6
+  elseif Cart.phase==4 and not entered then net:input(3,0,0,0); nextIntent=now+.6 end
+ end
+ entered=inEntry
+ if r and r.status==0 and placed~=Cart.round..":"..r.slot then
+  setPlayerPosition(origin+spawn(r.slot),false)
+  placed=Cart.round..":"..r.slot; log("LOCAL_STAGING","slot="..r.slot)
+ elseif not r then placed=nil end
+ for slot=1,4 do
+  panels[slot]=panels[slot] or GameObject.findGameObject("CartReady_"..slot)
+  if panels[slot] then
+   panels[slot]:setCollision(false)
+   panels[slot]:setVisibility(Cart.phase==1)
+  end
+  readyLabels[slot]=readyLabels[slot] or GameObject.findGameObject("CartReadyLabel_"..slot)
+  if readyLabels[slot] then readyLabels[slot]:setVisibility(Cart.phase==1) end
+ end
+ if r and Cart.phase==1 then
+  local center=origin+spawn(r.slot)+Vec3.new(0,.2,1)
+  if handHitsPanel(center) and r.ready==0 then
+   log("READY_PANEL_HIT","slot="..r.slot)
+   net:input(2,0,0,0)
+  end
+ else clearHandHit() end
+ local displayed=math.max(0,Cart.remaining-(net:isAuthority() and 0 or now-receivedAt))
+ if r and Cart.phase==2 and displayed>0 and not inside(body,spawn(r.slot),Vec3.new(.8,2,.8)) then
+  setPlayerPosition(origin+spawn(r.slot),false)
+ end
+ if r and r.status>=3 and placed~="result:"..Cart.round then
+  setPlayerPosition(origin+Vec3.new((r.slot-2.5)*1.3,1.2,1.25),false)
+  placed="result:"..Cart.round
+ end
+ label=label or GameObject.findGameObject("CartStatus")
+ local text="CART MULTIPLAYER  "..#Cart.racers.."/4\n"
+ if Cart.phase==1 then text=text.."FOLLOW GREEN ARROWS TO JOIN\nTAKE YOUR BOARD, HIT YOUR READY PANEL"
+ elseif Cart.phase==2 then text=text.."START IN "..math.ceil(displayed)
+ elseif Cart.phase==3 then text=text.."L"..Cart.level.."  TIME "..math.ceil(displayed)
+ else text=text.."RESULTS - RETURN TO GREEN ARROWS FOR NEXT RACE" end
+ for _,entry in ipairs(Cart.racers) do
+  local status=entry.status==2 and "#"..entry.rank or entry.status>=3 and "DNF" or
+   entry.status==0 and (entry.ready==1 and "READY" or "GET BOARD") or entry.gate.."/3"
+  text=text.."\n"..entry.slot.." "..entry.player.playerName.." "..status
+ end
+ if not r and Cart.phase~=1 then text=text.."\nSPECTATING - JOIN NEXT RACE" end
+ if label then label:setText(text) else traceOnce("Cart","OBJECT_MISSING","CartStatus") end
+end
+function onEvent(tag,data) net:onEvent(tag,data) end
+installDiagnostics("Cart",function() return "phase="..Cart.phase.." racers="..#Cart.racers.." level="..Cart.level end)
+reportBoot("Cart")

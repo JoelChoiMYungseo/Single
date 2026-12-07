@@ -1,0 +1,29 @@
+{
+  "triangles": 3376,
+  "meshes": {
+    "DuoHandStation__Board": 56,
+    "DuoHandStation__Cream": 168,
+    "DuoHandStation__Frame": 104,
+    "DuoHandStation__Steel": 56,
+    "DuoStateHalo__Cream": 128,
+    "DuoBridgeDeck__Frame": 28,
+    "DuoBridgeDeck__Steel": 168,
+    "DuoBridgeDeck__Teal": 12,
+    "DuoBridgeDeck__Yellow": 144,
+    "DuoStatusBoard__Board": 28,
+    "DuoStatusBoard__Frame": 28,
+    "DuoStatusBoard__Teal": 12,
+    "DuoStatusBoard__Yellow": 12,
+    "DuoBayFrame__Board": 56,
+    "DuoBayFrame__Cream": 72,
+    "DuoBayFrame__Frame": 448,
+    "DuoBayFrame__Orange": 496,
+    "DuoBayFrame__Steel": 304,
+    "DuoBayFrame__Teal": 336,
+    "DuoBayFrame__Yellow": 336,
+    "DuoLobbyFrame__Board": 56,
+    "DuoLobbyFrame__Cream": 36,
+    "DuoLobbyFrame__Frame": 140,
+    "DuoLobbyFrame__Orange": 152
+  }
+}

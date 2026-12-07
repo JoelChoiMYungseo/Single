@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0-coop-qa",
+  "maxPlayers": 2,
+  "scene": "MagneticPort",
+  "scripts": [
+    "HandHit.txt",
+    "MultiplayerCommon.txt",
+    "MagneticCoop/BridgeRules.txt",
+    "MagneticCoop/MagneticCoop.txt"
+  ]
+}

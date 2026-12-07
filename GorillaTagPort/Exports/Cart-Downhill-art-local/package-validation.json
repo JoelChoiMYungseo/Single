@@ -1,0 +1,25 @@
+{
+  "package": "C:\\Users\\USER\\AppData\\Local\\Temp\\CartDownhill-ArtVerify\\Exports\\CartOutput-20261118-004641\\CartPort.zip",
+  "sha256": "3724c3875e992ad7aad853607d562ef911dfce93ea741dfd79574f33dfed347f",
+  "crc": "pass",
+  "scriptMatchesSource": true,
+  "initialScenes": [
+    "CartPort"
+  ],
+  "bundles": {
+    "CartPort_win64": {
+      "bytes": 276103,
+      "parsedObjects": 158,
+      "gameObjects": 33,
+      "artSectionsPresent": true,
+      "sdkUberShaderPresent": true
+    },
+    "CartPort_android": {
+      "bytes": 394793,
+      "parsedObjects": 158,
+      "gameObjects": 33,
+      "artSectionsPresent": true,
+      "sdkUberShaderPresent": true
+    }
+  }
+}

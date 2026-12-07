@@ -1,0 +1,135 @@
+{
+  "palette": [
+    {
+      "name": "Teal",
+      "rgb": "24545A"
+    },
+    {
+      "name": "TealLight",
+      "rgb": "3F8588"
+    },
+    {
+      "name": "Dark",
+      "rgb": "192C36"
+    },
+    {
+      "name": "Cream",
+      "rgb": "E9D5AA"
+    },
+    {
+      "name": "Orange",
+      "rgb": "E67C36"
+    },
+    {
+      "name": "Gold",
+      "rgb": "F4C65B"
+    },
+    {
+      "name": "Cyan",
+      "rgb": "5CD7DA"
+    },
+    {
+      "name": "Pink",
+      "rgb": "EF8DB8"
+    },
+    {
+      "name": "Green",
+      "rgb": "7ED497"
+    },
+    {
+      "name": "White",
+      "rgb": "FFF1C9"
+    },
+    {
+      "name": "Red",
+      "rgb": "C75850"
+    }
+  ],
+  "models": [
+    "GuardianBody",
+    "ShieldIntact",
+    "ShieldBroken",
+    "WeakLocked",
+    "WeakExposed",
+    "WeakCut",
+    "RolesRound1",
+    "RolesRound2",
+    "ExitFrame",
+    "ExitClosed",
+    "ExitOpen",
+    "ExitSuccess",
+    "ToySword"
+  ],
+  "bossMapOrigin": [
+    0,
+    0,
+    48
+  ],
+  "exitMapOrigin": [
+    0,
+    0,
+    70
+  ],
+  "shield": {
+    "center": [
+      0,
+      1.25,
+      15
+    ],
+    "radius": 1.45,
+    "normal": [
+      0,
+      0,
+      -1
+    ]
+  },
+  "weakpoint": {
+    "center": [
+      0,
+      1.2,
+      13.5
+    ],
+    "halfExtents": [
+      0.53,
+      0.24,
+      0.2
+    ]
+  },
+  "exitTarget": {
+    "center": [
+      0,
+      1.2,
+      12
+    ],
+    "radius": 1.2,
+    "normal": [
+      0,
+      0,
+      -1
+    ]
+  },
+  "gateOpening": {
+    "center": [
+      0,
+      1.7,
+      13
+    ],
+    "size": [
+      4.48,
+      3.93,
+      0.48
+    ]
+  },
+  "swordSegment": {
+    "base": [
+      0,
+      0,
+      0.08
+    ],
+    "tip": [
+      0,
+      0,
+      1.04
+    ]
+  }
+}

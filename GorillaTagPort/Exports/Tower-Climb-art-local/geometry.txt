@@ -1,0 +1,5 @@
+Unity 6000.1.9f1 / Android
+Entry door (0.00, 0.00, 0.00), forward (0.00, 0.00, 1.00)
+79 top probes, 72 hand spherecasts, 27 entry floor probes passed
+Collider signature identical; new art colliders: 0
+42 art renderers; 18,766 art triangles

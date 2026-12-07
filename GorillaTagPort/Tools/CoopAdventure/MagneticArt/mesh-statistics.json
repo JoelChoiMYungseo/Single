@@ -1,0 +1,32 @@
+{
+  "triangles": 4812,
+  "meshes": {
+    "FactoryEntrance__Cream": 380,
+    "FactoryEntrance__CreamLight": 48,
+    "FactoryEntrance__DeepTeal": 264,
+    "FactoryEntrance__Green": 20,
+    "FactoryEntrance__Orange": 296,
+    "FactoryEntrance__Steel": 112,
+    "FactoryEntrance__Teal": 184,
+    "MagneticBridgeShell__Cream": 232,
+    "MagneticBridgeShell__CreamLight": 48,
+    "MagneticBridgeShell__Dark": 12,
+    "MagneticBridgeShell__DeepTeal": 472,
+    "MagneticBridgeShell__Green": 24,
+    "MagneticBridgeShell__Orange": 1000,
+    "MagneticBridgeShell__Steel": 112,
+    "MagneticBridgeShell__Teal": 392,
+    "MagneticBridgeDeck__Cream": 168,
+    "MagneticBridgeDeck__DeepTeal": 28,
+    "MagneticBridgeDeck__Orange": 336,
+    "MagneticBridgeDeck__RoleTeal": 12,
+    "MagneticBridgeDeck__Steel": 56,
+    "MagneticTouchConsole__Cream": 28,
+    "MagneticTouchConsole__DeepTeal": 292,
+    "MagneticTouchConsole__Orange": 28,
+    "MagneticTouchConsole__Steel": 84,
+    "MagneticTouchConsole__Teal": 76,
+    "MagneticConsoleLamp__CreamLight": 28,
+    "MagneticConsoleLamp__Steel": 80
+  }
+}

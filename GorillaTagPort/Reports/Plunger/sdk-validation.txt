@@ -1,0 +1,7 @@
+Unity=6000.1.9f1
+SDK messages=0
+maxPlayers=4
+Blender art=present
+Colliders=preserved
+Script SHA256=adc7c3a1f8dbed9a05b46d7994efbc3560c1afb2577d72e5a9459d274548eed8
+Quest=not tested

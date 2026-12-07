@@ -1,0 +1,335 @@
+-- Tower Climb 2.0.0-coop-qa. Compose MultiplayerCommon before this file.
+local VERSION="2.0.0-coop-qa"
+local WAIT,PREPARE,ACTIVE,JOIN,CHECK,PAUSED,WIN=0,1,2,3,4,5,6
+local state={stage=1,phase=WAIT,revision=0,a=0,b=0,holder=1,serial=0,open=0,latch=0,
+    hold=0,unlock=0,meet=0,readyA=0,readyB=0,failures=0,idle=0}
+local net,origin,previousClock
+local objects,lastText,notices={},{},{}
+local nextScan,nextPublish,lastSerial=0,0,-1
+local missing,faulted,lastVisual,lastTracking,lastRole=nil,false,nil,nil,nil
+local function log(event,detail)
+    print("[TOWER COOP] "..event.." build="..VERSION.." "..(detail or ""))
+end
+local function rate(event,detail,interval)
+    local now=os.clock()
+    if not notices[event] or now-notices[event]>=(interval or 5) then notices[event]=now;log(event,detail) end
+end
+local function number(value,low,high,integer)
+    return type(value)=="number" and value==value and value>=low and value<=high and (not integer or value%1==0)
+end
+local function vec(v,low,high,integer)
+    if type(v)~="table" and type(v)~="userdata" then return false end
+    local ok,x,y,z=pcall(function() return v.x,v.y,v.z end)
+    return ok and number(x,low,high,integer) and number(y,low,high,integer) and number(z,low,high,integer)
+end
+local function position(player)
+    if not player or not origin or not vec(player.bodyPosition,-100000,100000) then return nil end
+    return player.bodyPosition-origin
+end
+local function topY() return 13.5+(state.stage-1)*2.6 end
+local function onTop(player)
+    local p=position(player)
+    return p and math.abs(p.x-(state.stage-1)*12)<=1.7 and p.z>=4.3 and p.z<=7.7 and p.y>=topY() and p.y<=topY()+2.5
+end
+local function base(player,allowEntry)
+    local p=position(player)
+    if not p or p.y<0 or p.y>2.5 or p.z<3.5 or p.z>8.5 then return false end
+    return math.abs(p.x-(state.stage-1)*12)<=3.5 or (allowEntry and math.abs(p.x)<=3.5)
+end
+local function touch(player,name)
+    local panel=objects[name]
+    local p=position(player)
+    if not p or not panel or (player.bodyPosition-panel.position):length()>1.8 then return false end
+    for _,hand in ipairs({"leftHandPosition","rightHandPosition"}) do
+        local value=player[hand]
+        if vec(value,-100000,100000) and (value-player.bodyPosition):length()<=1.5 then
+            local d=value-panel.position
+            if math.abs(d.x)<=.41 and math.abs(d.y)<=.32 and math.abs(d.z)<=.15 then return true end
+        end
+    end
+    return false
+end
+local function pack()
+    return {
+        {1,Vec3.new(state.stage,state.phase,state.revision),Vec3.new(state.a,state.b,state.holder),Vec3.new(state.serial,state.open,state.latch)},
+        {2,Vec3.new(state.hold,state.unlock,state.meet),Vec3.new(state.readyA,state.readyB,state.failures),Vec3.new(state.idle,0,0)}
+    }
+end
+local function primary(a,b,c)
+    if not vec(a,0,100000000,true) or not number(a.x,1,3,true) or not number(a.y,0,6,true) or
+        not vec(b,0,10000000,true) or not number(b.z,1,2,true) or (b.x>0 and b.x==b.y) or
+        not vec(c,0,100000000,true) or not number(c.y,0,1,true) or not number(c.z,0,1,true) then return false end
+    if a.z<state.revision then return true end
+    state.stage,state.phase,state.revision=a.x,a.y,a.z
+    state.a,state.b,state.holder=b.x,b.y,b.z
+    state.serial,state.open,state.latch=c.x,c.y,c.z
+    return true
+end
+local function apply(rows)
+    local count=0
+    for _ in pairs(rows) do count=count+1 end
+    local head,timers=rows[1],rows[2]
+    if count~=2 or not head or not timers or not vec(timers[1],0,2) or
+        not vec(timers[2],0,1000000) or not number(timers[2].x,0,1,true) or
+        not number(timers[2].y,0,1,true) or not number(timers[2].z,0,1000000,true) or
+        not vec(timers[3],0,1000000) then rate("SNAPSHOT_REJECT","shape");return false end
+    if not primary(head[1],head[2],head[3]) then rate("SNAPSHOT_REJECT","bounds");return false end
+    if head[1].z<state.revision then return true end
+    state.hold,state.unlock,state.meet=timers[1].x,timers[1].y,timers[1].z
+    state.readyA,state.readyB,state.failures=timers[2].x,timers[2].y,timers[2].z
+    state.idle=timers[3].x
+    return true
+end
+local function publish() net:publish(pack()) end
+local function changed(event,detail)
+    state.revision=state.revision+1
+    state.idle=0
+    log(event,detail)
+    publish()
+    local row=pack()[1]
+    net:signal(1,row[2],row[3],row[4])
+end
+local function restore(phase,reason)
+    net:newRound()
+    state.phase,state.serial,state.open,state.latch=phase,state.serial+1,0,0
+    state.hold,state.unlock,state.meet,state.readyA,state.readyB=0,0,0,0,0
+    changed("CHECKPOINT_RESTORE",reason.." tower="..state.stage)
+end
+net=PortNet.new({tag="TowerCoopNet",log=log,
+    onSnapshot=function(rows) return apply(rows) end,
+    onSignal=function(code,a,b,c,round)
+        if code==1 and round>=net.round then
+            if not primary(a,b,c) then rate("SIGNAL_REJECT","bounds") end
+        end
+    end,
+    onAuthority=function(isLocal,previous)
+        log("AUTHORITY_CHANGED","local="..tostring(isLocal).." previous="..tostring(previous))
+        nextPublish=0
+    end,
+    onRoster=function(players) log("ROSTER","in-map="..#players) end,
+    onInput=function(player,code) rate("INPUT_REJECT","remote intent code="..tostring(code).." uses SDK hand/body only") end
+})
+local function scan()
+    local names={"PortOrigin"}
+    for stage=1,3 do
+        for _,key in ipairs({"CoopStatus_L","CoopSummitStatus_L","HoldPanel_L","LockPanel_L","NextA_L","NextB_L","GoalPlatform_L"}) do
+            names[#names+1]=key..stage
+        end
+        for i=1,20+(stage-1)*4 do names[#names+1]="CoopStep_L"..stage.."_"..i end
+    end
+    local absent
+    for _,name in ipairs(names) do
+        local object=GameObject.findGameObject(name)
+        if objects[name]~=object then lastText[name]=nil end
+        objects[name]=object
+        if not object and not absent then absent=name end
+    end
+    if absent~=missing then
+        missing=absent
+        log(absent and "OBJECT_MISSING" or "OBJECTS_READY",absent or "all interaction objects")
+        lastVisual=nil
+    end
+    if objects.PortOrigin then origin=objects.PortOrigin.position end
+end
+local function authority(dt)
+    local players,present=net:players(),{}
+    for _,player in ipairs(players) do present[player.playerID]=player end
+    local lost=(state.a>0 and not present[state.a]) or (state.b>0 and not present[state.b])
+    if lost then
+        if not present[state.a] then state.a=0 end
+        if not present[state.b] then state.b=0 end
+        restore(PAUSED,"partner left; current tower checkpoint")
+    end
+    if state.a==0 or state.b==0 then
+        for _,player in ipairs(players) do
+            if player.playerID~=state.a and player.playerID~=state.b and base(player,true) then
+                if state.a==0 then state.a=player.playerID else state.b=player.playerID end
+                if net.round==0 then net:newRound() end
+                changed("PARTNER_SLOT","A="..state.a.." B="..state.b)
+                if state.a>0 and state.b>0 then restore(PREPARE,"two players joined");break end
+            end
+        end
+        if state.a==0 or state.b==0 then rate("PARTNER_WAIT","two distinct in-map players required",10);return end
+    end
+    local a,b=present[state.a],present[state.b]
+    if not a or not b then return end
+    state.idle=math.min(1000000,state.idle+dt)
+    if state.phase==PREPARE then
+        if base(a,false) and base(b,false) then
+            state.meet=math.min(.4,state.meet+dt)
+            if state.meet>=.4 then state.phase,state.meet=ACTIVE,0;changed("TEAM_START","holder="..state.holder) end
+        else state.meet=0;rate("PREPARE_WAIT","both return to current tower base",10) end
+        return
+    end
+    if state.phase==WAIT or state.phase==PAUSED then restore(PREPARE,"partner recovered");return end
+    local pa,pb=position(a),position(b)
+    local x=(state.stage-1)*12
+    for _,p in ipairs({pa,pb}) do
+        if p and (p.y< -3 or (state.phase~=WIN and (math.abs(p.x-x)>6 or p.z<1 or p.z>11))) then
+            state.failures=state.failures+1
+            log("TEAM_FAIL","fall or left course")
+            restore(PREPARE,"team fall")
+            return
+        end
+    end
+    local holder=state.holder==1 and a or b
+    local climber=state.holder==1 and b or a
+    if state.phase==ACTIVE then
+        local holding=base(holder,false) and touch(holder,"HoldPanel_L"..state.stage)
+        if holding then
+            state.hold=math.min(.65,state.hold+dt)
+            if state.open==0 and state.hold>=.25 then state.open=1;changed("BRIDGE_HELD","holder hand on blue panel") end
+        else
+            state.hold=math.max(0,state.hold-dt)
+            if state.hold==0 and state.open==1 then
+                local p=position(climber)
+                state.open=0
+                if p and p.y>2.5 then
+                    state.failures=state.failures+1
+                    restore(PREPARE,"holder released before safety lock")
+                    return
+                end
+                changed("BRIDGE_RELEASED","climber still at base")
+            end
+        end
+        if state.open==0 then
+            state.unlock=0
+            local p=position(climber)
+            if p and p.y>2.5 then
+                state.failures=state.failures+1
+                restore(PREPARE,"climb requires holder contribution")
+                return
+            end
+            rate("HOLD_WAIT","assigned holder must maintain blue panel",10)
+        elseif holding and onTop(climber) and touch(climber,"LockPanel_L"..state.stage) then
+            state.unlock=math.min(.4,state.unlock+dt)
+            if state.unlock>=.4 then
+                state.phase,state.latch,state.open=JOIN,1,1
+                state.unlock=0
+                changed("SAFETY_LOCKED","climber secured route; holder may climb")
+            end
+        else
+            state.unlock=0
+            if onTop(holder) then rate("INPUT_REJECT","holder cannot unlock own route",5) end
+        end
+    elseif state.phase==JOIN then
+        if onTop(a) and onTop(b) then
+            state.meet=math.min(.5,state.meet+dt)
+            if state.meet>=.5 then
+                state.phase=state.stage==3 and WIN or CHECK
+                state.meet=0
+                changed(state.phase==WIN and "COOP_COMPLETE" or "CHECKPOINT_COMPLETE","both distinct players on summit")
+            end
+        else state.meet=0;rate("PARTNER_SUMMIT_WAIT","both players must reach summit",10) end
+    elseif state.phase==CHECK or state.phase==WIN then
+        local readyA=onTop(a) and touch(a,"NextA_L"..state.stage)
+        local readyB=onTop(b) and touch(b,"NextB_L"..state.stage)
+        -- Both contacts must coexist. Old one-sided confirmations do not latch.
+        state.readyA,state.readyB=readyA and 1 or 0,readyB and 1 or 0
+        if readyA and readyB then
+            state.meet=math.min(.4,state.meet+dt)
+            if state.meet>=.4 then
+                local replay=state.phase==WIN
+                state.stage=replay and 1 or state.stage+1
+                state.holder=3-state.holder
+                log(replay and "TEAM_REPLAY" or "ROLE_SWAP","new holder slot="..state.holder)
+                restore(PREPARE,replay and "both replay panels" or "both next panels")
+            end
+        else state.meet=0;rate("BOTH_CONFIRM_WAIT","A and B touch their own visible panel together",10) end
+    end
+    if state.idle>=25 then rate("PROGRESS_STALLED","tower="..state.stage.." phase="..state.phase.." follow role task",10) end
+end
+local function show(value)
+    for stage=1,3 do
+        for _,key in ipairs({"CoopStatus_L","CoopSummitStatus_L"}) do
+            local name=key..stage
+            if objects[name] and lastText[name]~=value then objects[name]:setText(value);lastText[name]=value end
+        end
+    end
+end
+local function visuals()
+    local stamp=state.stage..":"..state.phase..":"..state.open..":"..state.latch..":"..tostring(missing)
+    if stamp==lastVisual then return end
+    lastVisual=stamp
+    for stage=1,3 do
+        local open=not missing and (stage<state.stage or (stage==state.stage and state.open==1))
+        for i=1,20+(stage-1)*4 do
+            local step=objects["CoopStep_L"..stage.."_"..i]
+            if step then step:setCollision(open);step:setVisibility(open) end
+        end
+        for _,key in ipairs({"NextA_L","NextB_L"}) do
+            local panel=objects[key..stage]
+            if panel then panel:setVisibility(not missing and stage==state.stage and (state.phase==CHECK or state.phase==WIN)) end
+            local label=GameObject.findGameObject(key..stage.."Label")
+            if label then label:setVisibility(not missing and stage==state.stage and (state.phase==CHECK or state.phase==WIN)) end
+        end
+    end
+end
+local function localEffects()
+    if not LocalPlayer or not position(LocalPlayer) then return end
+    local slot=LocalPlayer.playerID==state.a and 1 or (LocalPlayer.playerID==state.b and 2 or 0)
+    if slot>0 and lastSerial~=state.serial then
+        lastSerial=state.serial
+        setPlayerPosition(origin+Vec3.new((state.stage-1)*12+(slot==1 and -.65 or .65),1.2,4.2),false)
+        log("LOCAL_CHECKPOINT","slot="..slot.." serial="..state.serial)
+    end
+    local hands=(LocalPlayer.leftHandPosition and "L" or "-")..(LocalPlayer.rightHandPosition and "R" or "-")
+    if hands~=lastTracking then lastTracking=hands;log(hands=="LR" and "TRACKING_READY" or "TRACKING_LOST",hands) end
+    local role=slot==state.holder and "HOLD" or "CLIMB"
+    if role~=lastRole and slot>0 then lastRole=role;log("LOCAL_ROLE",role) end
+    local title="TOWER "..state.stage.." / 3 - YOU "..role
+    if slot==0 then show("TOWER COOP - TWO PLAYERS\nWALK TO THE GREEN START AREA\nWAIT FOR AN EMPTY PARTNER SLOT");return end
+    if hands=="--" then show("HAND TRACKING LOST\nBRING A HAND BACK INTO VIEW\nPARTNER MAY NEED TO RETRY");return end
+    if state.phase==WAIT or state.phase==PAUSED then
+        show("PARTNER NEEDED - CHECKPOINT SAVED\nWAIT AT THE GREEN START AREA\nTWO PLAYERS MUST WORK TOGETHER")
+    elseif state.phase==PREPARE then
+        show(title.."\nBOTH RETURN TO GREEN START\nTHEN FOLLOW YOUR ROLE PANEL")
+    elseif state.phase==ACTIVE then
+        if role=="HOLD" then show(title.."\nHOLD THE BLUE SAFETY PANEL\nKEEP HOLDING UNTIL GOLD LOCK")
+        elseif state.open==0 then show(title.."\nWAIT FOR PARTNER TO HOLD BLUE\nONLY LIT GREEN STEPS ARE SAFE")
+        else show(title.."\nCLIMB THE LIT GREEN STEPS\nTOUCH GOLD LOCK AT THE TOP") end
+    elseif state.phase==JOIN then
+        show(title.."\nPATH LOCKED - BOTH CLIMB TO TOP\nMEET ON THE MINT SUMMIT")
+    else
+        show((state.phase==WIN and "TOGETHER! THREE TOWERS CLEAR" or "TOGETHER! CHECKPOINT COMPLETE")..
+            "\nTOUCH YOUR "..(slot==1 and "A" or "B").." CONFIRM PANEL\n"..
+            (state.phase==WIN and "BOTH HOLD TO PLAY AGAIN" or "BOTH HOLD TO SWAP ROLES"))
+    end
+end
+local function run()
+    local now=os.clock()
+    local dt=previousClock and math.max(0,math.min(.1,now-previousClock)) or 0
+    if previousClock and now-previousClock>.25 then rate("FRAME_GAP","role dwell paused for long frame") end
+    previousClock=now
+    net:tick(dt)
+    if now>=nextScan then nextScan=now+2;scan() end
+    if missing or not origin then
+        visuals()
+        show("MAP OBJECT MISSING\n"..string.sub(missing or "PortOrigin",1,36).."\nREJOIN MAP OR UPDATE FILE")
+        rate("INPUT_BLOCKED","missing="..tostring(missing),10)
+        return
+    end
+    if not LocalPlayer or LocalPlayer.isInVStump or not position(LocalPlayer) then rate("WAIT_PLAYER","enter CUSTOM Tower map",10);return end
+    PlayerSettings.maxJumpSpeed,PlayerSettings.jumpMultiplier=6.5,1.1
+    if not net.ready then show("TOWER COOP - SYNCING PARTNER\nWAIT FOR ROOM STATE RECOVERY\nTHEN FOLLOW THE GREEN ARROWS");return end
+    if net:isAuthority() then
+        authority(dt)
+        if now>=nextPublish then nextPublish=now+.5;publish() end
+    end
+    visuals()
+    localEffects()
+end
+function onEvent(tag,data)
+    if not faulted then net:onEvent(tag,data) end
+end
+function tick()
+    if faulted then return end
+    local ok,problem=pcall(run)
+    if not ok then
+        faulted=true
+        log("RUNTIME_ERROR",tostring(problem))
+        log("RUN_STOPPED","save log and rejoin map")
+        pcall(function() show("TOWER COOP SCRIPT ERROR\nSAVE LOG AND REJOIN MAP\nBOTH PLAYERS REJOIN CHECKPOINT") end)
+    end
+end
+log("BOOT","two distinct players; hold / climb / lock / reunite")

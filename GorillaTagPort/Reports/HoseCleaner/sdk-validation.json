@@ -1,0 +1,11 @@
+{
+    "unityVersion": "6000.1.9f1",
+    "checkedAtUtc": "2026-11-19T01:12:00.2146261Z",
+    "scriptSha256": "1bc9b0f7309bb15dc26d91161d634bfbfbb71f0045ca3d6366af6cff2b90274c",
+    "networkSha256": "3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a",
+    "maxPlayers": 4,
+    "dirtPanels": 5,
+    "contentColliders": 8,
+    "contentTriangles": 19842,
+    "sdkMessages": []
+}

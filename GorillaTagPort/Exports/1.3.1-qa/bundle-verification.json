@@ -1,0 +1,220 @@
+[
+  {
+    "game": "Cart",
+    "platform": "android",
+    "objects": 33,
+    "meshes": 10,
+    "landmarks": [
+      "HandPanelLabel",
+      "CartDownhillScenery"
+    ]
+  },
+  {
+    "game": "Cart",
+    "platform": "win64",
+    "objects": 33,
+    "meshes": 10,
+    "landmarks": [
+      "HandPanelLabel",
+      "CartDownhillScenery"
+    ]
+  },
+  {
+    "game": "Echo",
+    "platform": "android",
+    "objects": 22,
+    "meshes": 5,
+    "landmarks": [
+      "HandPanelLabel"
+    ]
+  },
+  {
+    "game": "Echo",
+    "platform": "win64",
+    "objects": 22,
+    "meshes": 5,
+    "landmarks": [
+      "HandPanelLabel"
+    ]
+  },
+  {
+    "game": "Fighting",
+    "platform": "android",
+    "objects": 21,
+    "meshes": 6,
+    "landmarks": [
+      "FightingTrainingArt",
+      "HandPanelLabel"
+    ]
+  },
+  {
+    "game": "Fighting",
+    "platform": "win64",
+    "objects": 21,
+    "meshes": 6,
+    "landmarks": [
+      "FightingTrainingArt",
+      "HandPanelLabel"
+    ]
+  },
+  {
+    "game": "HoseCleaner",
+    "platform": "android",
+    "objects": 50,
+    "meshes": 15,
+    "landmarks": [
+      "HandPanelLabel"
+    ]
+  },
+  {
+    "game": "HoseCleaner",
+    "platform": "win64",
+    "objects": 50,
+    "meshes": 3,
+    "landmarks": [
+      "HandPanelLabel"
+    ]
+  },
+  {
+    "game": "Magnetic",
+    "platform": "android",
+    "objects": 93,
+    "meshes": 74,
+    "landmarks": [
+      "HandPanelLabel",
+      "MagneticRunLab"
+    ]
+  },
+  {
+    "game": "Magnetic",
+    "platform": "win64",
+    "objects": 93,
+    "meshes": 74,
+    "landmarks": [
+      "HandPanelLabel",
+      "MagneticRunLab"
+    ]
+  },
+  {
+    "game": "Plunger",
+    "platform": "android",
+    "objects": 42,
+    "meshes": 15,
+    "landmarks": [
+      "PlungerLaunchArt",
+      "HandPanelLabel",
+      "PlungerScenery"
+    ]
+  },
+  {
+    "game": "Plunger",
+    "platform": "win64",
+    "objects": 42,
+    "meshes": 15,
+    "landmarks": [
+      "PlungerLaunchArt",
+      "HandPanelLabel",
+      "PlungerScenery"
+    ]
+  },
+  {
+    "game": "Samurai",
+    "platform": "android",
+    "objects": 93,
+    "meshes": 32,
+    "landmarks": [
+      "DojoBoard_3",
+      "DojoBoard_5",
+      "SamuraiDojoPlaster",
+      "SamuraiReachLabel",
+      "DojoBoard_1",
+      "DojoBoard_4",
+      "SamuraiDojoWindows",
+      "DojoBoard_2",
+      "SamuraiDojoTrim",
+      "SamuraiPowerLabel"
+    ]
+  },
+  {
+    "game": "Samurai",
+    "platform": "win64",
+    "objects": 93,
+    "meshes": 19,
+    "landmarks": [
+      "DojoBoard_3",
+      "DojoBoard_5",
+      "SamuraiDojoPlaster",
+      "SamuraiReachLabel",
+      "DojoBoard_1",
+      "DojoBoard_4",
+      "SamuraiDojoWindows",
+      "DojoBoard_2",
+      "SamuraiDojoTrim",
+      "SamuraiPowerLabel"
+    ]
+  },
+  {
+    "game": "Squishy",
+    "platform": "android",
+    "objects": 37,
+    "meshes": 12,
+    "landmarks": [
+      "SquishyScenery",
+      "HandPanelLabel",
+      "SquishySquadArt"
+    ]
+  },
+  {
+    "game": "Squishy",
+    "platform": "win64",
+    "objects": 37,
+    "meshes": 8,
+    "landmarks": [
+      "SquishyScenery",
+      "HandPanelLabel",
+      "SquishySquadArt"
+    ]
+  },
+  {
+    "game": "Survivor",
+    "platform": "android",
+    "objects": 32,
+    "meshes": 7,
+    "landmarks": [
+      "SurvivorArenaArt",
+      "HandPanelLabel"
+    ]
+  },
+  {
+    "game": "Survivor",
+    "platform": "win64",
+    "objects": 32,
+    "meshes": 7,
+    "landmarks": [
+      "SurvivorArenaArt",
+      "HandPanelLabel"
+    ]
+  },
+  {
+    "game": "Tower",
+    "platform": "android",
+    "objects": 139,
+    "meshes": 42,
+    "landmarks": [
+      "HandPanelLabel_L1",
+      "HandPanelLabel_L2",
+      "TowerClimbArt"
+    ]
+  },
+  {
+    "game": "Tower",
+    "platform": "win64",
+    "objects": 139,
+    "meshes": 1,
+    "landmarks": [
+      "HandPanelLabel_L1",
+      "HandPanelLabel_L2",
+      "TowerClimbArt"
+    ]
+  }
+]

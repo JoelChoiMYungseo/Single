@@ -1,0 +1,21 @@
+ArenaFloor: BoxCollider at (0.0000, -0.2500, 16.0000), scale (28.0000, 0.5000, 28.0000), box (1.0000, 1.0000, 1.0000), enabled=True, trigger=False
+ArenaPost_0: BoxCollider at (-13.0000, 2.0000, 3.0000), scale (0.6000, 4.0000, 0.6000), box (1.0000, 1.0000, 1.0000), enabled=True, trigger=False
+ArenaPost_1: BoxCollider at (-13.0000, 2.0000, 29.0000), scale (0.6000, 4.0000, 0.6000), box (1.0000, 1.0000, 1.0000), enabled=True, trigger=False
+ArenaPost_2: BoxCollider at (13.0000, 2.0000, 3.0000), scale (0.6000, 4.0000, 0.6000), box (1.0000, 1.0000, 1.0000), enabled=True, trigger=False
+ArenaPost_3: BoxCollider at (13.0000, 2.0000, 29.0000), scale (0.6000, 4.0000, 0.6000), box (1.0000, 1.0000, 1.0000), enabled=True, trigger=False
+Battlefield: BoxCollider at (0.0000, -0.0800, 18.0000), scale (18.0000, 0.1000, 18.0000), box (1.0000, 1.0000, 1.0000), enabled=True, trigger=False
+Entry: BoxCollider at (0.0000, -0.2500, 3.0000), scale (6.0000, 0.5000, 6.0000), box (1.0000, 1.0000, 1.0000), enabled=True, trigger=False
+Door local: (0.0000, 0.0000, 0.0000) / (0.0000, 0.0000, 0.0000)
+Origin: (0.0000, 0.0000, 0.0000)
+Floor z=0.75: y=0.0000
+Floor z=2.65: y=0.0000
+Floor z=4.25: y=0.0000
+Floor z=5: y=0.0000
+Floor z=7: y=0.0000
+Floor z=9: y=0.0000
+Floor z=18: y=0.0000
+Floor z=27: y=0.0000
+Hand corridor x=-0.55: clear
+Hand corridor x=0: clear
+Hand corridor x=0.55: clear
+Eye-to-ally and eye-to-initial-enemy collider rays: clear

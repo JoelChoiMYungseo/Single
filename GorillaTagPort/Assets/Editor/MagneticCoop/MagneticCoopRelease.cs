@@ -1,0 +1,190 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+public static class MagneticCoopRelease
+{
+    private const BindingFlags Static = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+    private const BindingFlags Instance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+    private const string ScriptPath = "Assets/Port/MagneticCoop/MagneticCoop.asset";
+    private static string Project => Path.GetDirectoryName(Application.dataPath);
+    private static string Output => Path.GetFullPath(Path.Combine(Project,"../GorillaTagPort/Exports/Magnetic-2.0.0-coop-qa"));
+    private static Type Sdk(string name) => Assembly.Load("GT_CustomMapSupportEditor").GetType("GT_CustomMapSupportEditor."+name,true);
+    private static object Call(Type type,string method,params object[] args) => type.GetMethod(method,Static).Invoke(null,args);
+
+    [Serializable] private sealed class Sources { public string version; public int maxPlayers; public string scene; public string[] scripts; }
+    [Serializable] private sealed class NativeReport
+    {
+        public string platform,result,outputPath;
+        public int resultValue;
+        public uint errors,warnings;
+        public ulong bytes;
+    }
+
+    private static void RequireEditor()
+    {
+        if (!Application.isBatchMode || Application.unityVersion!="6000.1.9f1" || Path.GetFileName(Project)!="MagneticCoopVerify")
+            throw new InvalidOperationException("Use MagneticCoopVerify and Unity 6000.1.9f1 batch mode.");
+    }
+
+    public static string Compose()
+    {
+        var manifest=JsonUtility.FromJson<Sources>(File.ReadAllText(Path.Combine(Application.dataPath,"Port/MagneticCoop/Sources.json")));
+        if (manifest.version!="2.0.0-coop-qa" || manifest.maxPlayers!=2 || manifest.scene!="MagneticPort")
+            throw new InvalidDataException("Two-player source identity guard failed.");
+        var fragments=new List<string>();
+        foreach (string file in manifest.scripts)
+        {
+            fragments.Add(File.ReadAllText(Path.Combine(Application.dataPath,"Port",file)));
+            if (file=="HandHit.txt") fragments.Add("build = \""+manifest.version+"\"");
+        }
+        string source=string.Join("\n",fragments);
+        if (!source.Contains("SingleMagneticCoop2") || source.Contains("SingleMagneticNet") || source.Contains("Trial.name=") || source.Contains("CoopAdventure/"))
+            throw new InvalidDataException("Unexpected gameplay source composition.");
+        return source;
+    }
+
+    public static void BuildAndExport()
+    {
+        RequireEditor();
+        Directory.CreateDirectory(Output);
+        using (var sha=SHA256.Create())
+        using (var stream=File.OpenRead(Path.Combine(Application.dataPath,"Scripts/GT_CustomMapSupportEditor.dll")))
+            if (BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","")!="FD6C8C566AE4C65EF0D2F1D4C9EED2296C2A282E399363FD92120B13D9A2756F")
+                throw new InvalidOperationException("Pinned SDK changed.");
+        if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android,BuildTarget.Android) ||
+            !BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone,BuildTarget.StandaloneWindows64))
+            throw new InvalidOperationException("Android and Windows build support are required.");
+        MagneticCoopBuilder.Build();
+        var scene=EditorSceneManager.GetActiveScene();
+        var root=GameObject.Find("MagneticPortContent");
+        var signature=Colliders(root);
+        MagneticCoopArt.Apply(root.transform);
+        if (!signature.SequenceEqual(Colliders(root))) throw new InvalidOperationException("Art reapplication changed gameplay colliders.");
+        foreach (var text in root.GetComponentsInChildren<TextMesh>(true))
+        {
+            if (!text.font || !text.font.material) throw new InvalidOperationException("Missing real font on "+text.name);
+            if (text.transform.lossyScale.x<=0 || text.transform.lossyScale.y<=0 || text.transform.lossyScale.z<=0)
+                throw new InvalidOperationException("Mirrored instruction label "+text.name);
+        }
+        string code=Compose();
+        var script=AssetDatabase.LoadAssetAtPath<TextAsset>(ScriptPath);
+        var updated=new TextAsset(code);
+        if (!script) { AssetDatabase.CreateAsset(updated,ScriptPath); script=AssetDatabase.LoadAssetAtPath<TextAsset>(ScriptPath); }
+        else { EditorUtility.CopySerialized(updated,script); EditorUtility.SetDirty(script); UnityEngine.Object.DestroyImmediate(updated); }
+        var descriptor=scene.GetRootGameObjects().SelectMany(x=>x.GetComponentsInChildren<MonoBehaviour>(true))
+            .Single(x=>x && x.GetType().Name=="MapDescriptor");
+        var serialized=new SerializedObject(descriptor);
+        serialized.FindProperty("CustomGamemode").objectReferenceValue=script;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Configure(script);
+        File.WriteAllText(Path.Combine(Output,"collider-signatures.json"),"[\n"+string.Join(",\n",signature.Select(x=>"\""+x+"\""))+"\n]");
+        File.WriteAllText(Path.Combine(Output,"packaged-source.luau"),code,new UTF8Encoding(false));
+        Capture("entry",new Vector3(0,1.47f,.8f),new Vector3(0,2.1f,9));
+        Capture("holder",new Vector3(-3,1.47f,10.6f),new Vector3(0,1.2f,19));
+        Capture("partner",new Vector3(3,1.47f,23.2f),new Vector3(0,1.5f,12));
+        EditorSceneManager.OpenScene(MagneticCoopBuilder.ScenePath);
+        Type validator=Sdk("MapValidator");
+        if ((bool)Call(validator,"ValidateMap",false,false,false,false)) throw new InvalidOperationException(Messages(validator));
+        Debug.Log("[Magnetic Coop] SDK VALIDATION PASS "+Messages(validator));
+        Type exporter=Sdk("MapExporter");
+        try
+        {
+            Call(exporter,"CreateMissingProjectFolders");
+            Call(exporter,"ResetPerExportValues");
+            Call(validator,"Reset");
+            Call(exporter,"PackageScene_new",MagneticCoopBuilder.ScenePath);
+            if ((bool)Call(validator,"HasErrors")) throw new InvalidOperationException(Messages(validator));
+            string errors=(string)Call(exporter,"GetFormattedExportErrors");
+            if (!string.IsNullOrWhiteSpace(errors)) throw new InvalidOperationException(errors);
+            Call(exporter,"PackageMap",Path.Combine(Output,"MagneticPort.zip"));
+            Debug.Log("[Magnetic Coop] EXPORT COMPLETE maxPlayers2 "+Output);
+        }
+        finally
+        {
+            Sdk("SceneChecker").GetField("disabled",Static).SetValue(null,false);
+            EditorSceneManager.OpenScene(MagneticCoopBuilder.ScenePath);
+        }
+    }
+
+    public static void InspectBuildReport()
+    {
+        RequireEditor();
+        var report=BuildReport.GetLatestReport();
+        if (!report) throw new InvalidOperationException("Missing native BuildReport.");
+        var summary=report.summary;
+        var result=new NativeReport {platform=summary.platform.ToString(),result=summary.result.ToString(),
+            resultValue=(int)summary.result,errors=summary.totalErrors,warnings=summary.totalWarnings,
+            bytes=summary.totalSize,outputPath=summary.outputPath};
+        Directory.CreateDirectory(Output);
+        File.WriteAllText(Path.Combine(Output,"native-build-report.json"),JsonUtility.ToJson(result,true));
+        Debug.Log("[Magnetic Coop] NATIVE REPORT "+JsonUtility.ToJson(result));
+        if (summary.result!=BuildResult.Succeeded || summary.totalErrors!=0)
+            throw new InvalidOperationException("Native bundle build failed.");
+    }
+
+    private static void Configure(TextAsset script)
+    {
+        Type type=Sdk("MapExportSettings");
+        var settings=(UnityEngine.Object)Call(type,"GetOrCreateSettings");
+        void Set(string name,object value)=>type.GetField(name,Instance).SetValue(settings,value);
+        Type mode=type.GetField("defaultGameMode",Instance).FieldType;
+        object custom=Enum.Parse(mode,"Custom",true);
+        var modes=(IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(mode)); modes.Add(custom);
+        Set("scenesToExport",new List<string>{MagneticCoopBuilder.ScenePath});
+        Set("initialScenes",new List<string>{MagneticCoopBuilder.ScenePath});
+        Set("availableGameModes",modes); Set("defaultGameMode",custom);
+        Set("customGamemode",script); Set("maxPlayers",2); Set("allowTwentyPlayerRooms",false);
+        Set("devMode",false); Set("modioModId",0L);
+        EditorUtility.SetDirty(settings); AssetDatabase.SaveAssets();
+    }
+
+    private static string[] Colliders(GameObject root)=>root.GetComponentsInChildren<Collider>(true)
+        .Select(c=>$"{c.name}:{c.isTrigger}:{c.bounds.center:F4}:{c.bounds.size:F4}")
+        .OrderBy(x=>x,StringComparer.Ordinal).ToArray();
+
+    private static string Messages(Type validator)
+    {
+        var messages=new List<string>();
+        foreach (string field in new[]{"validationErrorsByScene","validationWarningsByScene"})
+            foreach (DictionaryEntry entry in (IDictionary)validator.GetField(field,Static).GetValue(null))
+                foreach (object item in (IEnumerable)entry.Value)
+                    messages.Add(entry.Key+": "+item.GetType().GetField("_info",Instance)?.GetValue(item));
+        return messages.Count==0 ? "no SDK validation messages" : string.Join(" | ",messages);
+    }
+
+    private static void Capture(string name,Vector3 eye,Vector3 target)
+    {
+        var rig=new GameObject("Magnetic cooperation verification camera");
+        var camera=rig.AddComponent<Camera>();
+        camera.transform.position=eye; camera.transform.LookAt(target);
+        camera.fieldOfView=78; camera.nearClipPlane=.03f; camera.farClipPlane=150;
+        var buffer=new RenderTexture(1600,1000,24);
+        var image=new Texture2D(1600,1000,TextureFormat.RGB24,false);
+        try
+        {
+            buffer.Create();
+            RenderPipeline.SubmitRenderRequest(camera,new UniversalRenderPipeline.SingleCameraRequest{destination=buffer});
+            RenderTexture.active=buffer; image.ReadPixels(new Rect(0,0,1600,1000),0,0); image.Apply();
+            File.WriteAllBytes(Path.Combine(Output,name+".png"),image.EncodeToPNG());
+        }
+        finally
+        {
+            RenderTexture.active=null; buffer.Release();
+            UnityEngine.Object.DestroyImmediate(buffer); UnityEngine.Object.DestroyImmediate(image); UnityEngine.Object.DestroyImmediate(rig);
+        }
+    }
+}

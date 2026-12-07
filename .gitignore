@@ -113,3 +113,18 @@ InitTestScene*.unity*
 /GT_CustomMapExample-main/
 /GorillaLocomotion-main/
 /claude base (2)/
+
+# Local verification project copies and tool downloads (canonical sources live in GorillaTagPort).
+/.codex/
+/*Verify/
+/UnitySanity/
+/Packages/
+/ProjectSettings/
+/My project/GT_CustomMapExample-main.zip
+/My project/GorillaLocomotion-main.zip
+/My project/Assets/_Recovery/
+/My project/Assets/_Recovery.meta
+
+# Python test caches.
+__pycache__/
+*.py[cod]

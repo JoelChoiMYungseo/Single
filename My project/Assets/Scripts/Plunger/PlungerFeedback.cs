@@ -22,19 +22,30 @@ namespace VRGame.Plunger
         [SerializeField] private AudioClip suctionAttachClip;
         [SerializeField] private AudioClip launchPopClip;
 
-        private PlungerLocomotion boundLocomotion;
+        [SerializeField] private PlungerLocomotion boundLocomotion;
 
-        /// <summary>SceneBuilder가 플레이어 리그를 만든 뒤 호출해 이벤트를 연결한다.</summary>
+        private void OnEnable()
+        {
+            if (boundLocomotion == null)
+                boundLocomotion = GetComponentInChildren<PlungerLocomotion>(true);
+            Subscribe();
+        }
+
+        /// <summary>런타임에 로코모션을 교체할 때 구독 대상을 변경한다.</summary>
         public void Bind(PlungerLocomotion locomotion)
         {
             Unbind();
 
             boundLocomotion = locomotion;
-            if (boundLocomotion == null)
-            {
-                return;
-            }
+            Subscribe();
+        }
 
+        private void Subscribe()
+        {
+            if (boundLocomotion == null || !isActiveAndEnabled) return;
+
+            // 빌더 호출과 OnEnable이 겹쳐도 구독은 한 번만 유지한다.
+            Unbind();
             boundLocomotion.OnStuck += HandleStuck;
             boundLocomotion.OnStateChanged += HandleStateChanged;
             boundLocomotion.OnLaunched += HandleLaunched;
@@ -51,7 +62,7 @@ namespace VRGame.Plunger
             boundLocomotion.OnLaunched -= HandleLaunched;
         }
 
-        private void OnDestroy()
+        private void OnDisable()
         {
             Unbind();
         }

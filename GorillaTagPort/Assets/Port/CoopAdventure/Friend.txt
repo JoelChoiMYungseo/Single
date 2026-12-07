@@ -1,0 +1,361 @@
+-- Shared campaign friend. The campaign authority alone calls step or changes checkpoints.
+local CoopFriendModel = {}
+local function friendVector(value)
+    local ok,x,y,z=pcall(function() return value.x,value.y,value.z end)
+    return ok and type(x)=="number" and type(y)=="number" and type(z)=="number" and
+        x==x and y==y and z==z and math.abs(x)<10000 and math.abs(y)<10000 and math.abs(z)<10000
+end
+local function friendInteger(value,minimum,maximum)
+    return type(value)=="number" and value==value and value%1==0 and value>=minimum and value<=maximum
+end
+local function friendSegment(from,to,point)
+    local movement=to-from
+    local length=movement:dot(movement)
+    local t=length>0 and math.max(0,math.min(1,(point-from):dot(movement)/length)) or 0
+    return (from+movement*t-point):length()
+end
+local friendHandle=Vec3.new(0,-.27,.09)
+local function friendCheek(position,side) return position+Vec3.new(side*.205,.008,-.32) end
+function CoopFriendModel.new(log)
+    local self={mode=0,unlocked=false,revision=0,ownerID=0,bufferID=0,throwerID=0,
+        position=Vec3.new(0,1.1,43),velocity=Vec3.new(0,0,0),buff=0,held=0,flightAge=0,
+        pincher=0,pinchHand=0,pinchSide=0,pull=0,checkpoint=3,pedestal=Vec3.new(0,1.1,43),
+        returnAge=0,groundAge=0,cooldown=0,hitSerial=0,lastTarget=0,lastThrower=0,lastBuffer=0,
+        hitPosition=Vec3.new(0,0,0),previous={},log=log or function() end}
+    function self:clearPinch()
+        self.pincher=0; self.pinchHand=0; self.pinchSide=0; self.pull=0
+    end
+    function self:setCheckpoint(id,pedestal)
+        if self.checkpoint==id then return end
+        self.checkpoint=id; self.pedestal=pedestal; self.revision=self.revision+1
+        -- A held friend travels with its carrier across zone transitions.
+        if self.mode==0 then self.position=pedestal end
+        self.log("FRIEND_CHECKPOINT",id)
+    end
+    function self:unlock()
+        if self.unlocked then return end
+        self.unlocked=true; self.position=self.pedestal; self.revision=self.revision+1
+        self.log("FRIEND_RESCUED",self.checkpoint)
+    end
+    function self:recall(reason)
+        self.mode=0; self.ownerID=0; self.bufferID=0; self.throwerID=0; self.buff=0
+        self.velocity=Vec3.new(0,0,0); self.returnAge=.75; self.groundAge=0; self.flightAge=0
+        self:clearPinch(); self.previous={}; self.revision=self.revision+1
+        self.log(reason,self.checkpoint)
+    end
+    function self:rows(base)
+        return {{base,Vec3.new(self.mode,self.unlocked and 1 or 0,self.revision),self.position,self.velocity},
+            {base+1,Vec3.new(self.ownerID,self.bufferID,self.throwerID),Vec3.new(self.buff,self.held,self.flightAge),
+                Vec3.new(self.pincher,self.pinchHand,self.pinchSide)},
+            {base+2,Vec3.new(self.checkpoint,self.returnAge,self.groundAge),self.pedestal,Vec3.new(self.pull,self.cooldown,self.hitSerial)},
+            {base+3,Vec3.new(self.lastTarget,self.lastThrower,self.lastBuffer),self.hitPosition,0}}
+    end
+    function self:apply(rows,base)
+        local a,b,c,d=rows[base],rows[base+1],rows[base+2],rows[base+3]
+        if not a or not b or not c or not d then return false end
+        for _,row in ipairs({a,b,c}) do for i=1,3 do if not friendVector(row[i]) then return false end end end
+        if not friendVector(d[1]) or not friendVector(d[2]) or d[3]~=0 then return false end
+        local flags,ids,timers,pinch,restore,stretch,hit=a[1],b[1],b[2],b[3],c[1],c[3],d[1]
+        if not friendInteger(flags.x,0,2) or not friendInteger(flags.y,0,1) or not friendInteger(flags.z,0,1e8) or
+            not friendInteger(ids.x,0,1e7) or not friendInteger(ids.y,0,1e7) or not friendInteger(ids.z,0,1e7) or
+            timers.x<0 or timers.x>12 or timers.y<0 or timers.z<0 or timers.z>3.1 or
+            not friendInteger(pinch.x,0,1e7) or not friendInteger(pinch.y,0,2) or not friendInteger(pinch.z,-1,1) or
+            not friendInteger(restore.x,0,16) or restore.y<0 or restore.y>.8 or restore.z<0 or restore.z>.9 or
+            stretch.x<0 or stretch.x>.6 or stretch.y<0 or stretch.y>.5 or not friendInteger(stretch.z,0,1e8) or
+            not friendInteger(hit.x,0,255) or not friendInteger(hit.y,0,1e7) or not friendInteger(hit.z,0,1e7) then return false end
+        if (flags.x==1)~=(ids.x>0) or (pinch.x>0 and (flags.x~=1 or pinch.x==ids.x or pinch.y==0 or pinch.z==0)) or
+            (timers.x>0 and (ids.y==0 or ids.y==ids.x and flags.x==1)) then return false end
+        self.mode=flags.x; self.unlocked=flags.y==1; self.revision=flags.z
+        self.position=a[2]; self.velocity=a[3]; self.ownerID=ids.x; self.bufferID=ids.y; self.throwerID=ids.z
+        self.buff=timers.x; self.held=timers.y; self.flightAge=timers.z
+        self.pincher=pinch.x; self.pinchHand=pinch.y; self.pinchSide=pinch.z
+        self.checkpoint=restore.x; self.returnAge=restore.y; self.groundAge=restore.z
+        self.pedestal=c[2]; self.pull=stretch.x; self.cooldown=stretch.y; self.hitSerial=stretch.z
+        self.lastTarget=hit.x; self.lastThrower=hit.y; self.lastBuffer=hit.z; self.hitPosition=d[2]
+        self.previous={}
+        return true
+    end
+    function self:step(dt,players,targets,paused)
+        local present={}
+        for _,p in ipairs(players) do present[p.id]=p end
+        if self.ownerID>0 then
+            local owner=present[self.ownerID]
+            if not owner or not owner.right or owner.tracking==false then self:recall("FRIEND_OWNER_LOST") end
+        end
+        if self.pincher>0 and (not present[self.pincher] or present[self.pincher].tracking==false) then self:clearPinch() end
+        dt=math.max(0,math.min(dt,.05)); self.revision=self.revision+1
+        if self.returnAge>0 then
+            self.returnAge=math.max(0,self.returnAge-dt)
+            if self.returnAge==0 then
+                self.position=self.pedestal; self.cooldown=.4
+                self.log("FRIEND_RETURNED",self.checkpoint)
+            end
+            self.previous={}; return
+        end
+        if paused then self.previous={}; return end
+        self.buff=math.max(0,self.buff-dt); self.cooldown=math.max(0,self.cooldown-dt)
+        if self.buff==0 then self.bufferID=0 end
+        if not self.unlocked then self.previous={}; return end
+        if self.mode==0 and self.cooldown==0 then
+            local carrier=nil
+            for _,p in ipairs(players) do
+                if p.tracking~=false and p.right and (p.right-(self.position+friendHandle)):length()<.27 and
+                    (not carrier or p.id<carrier.id) then carrier=p end
+            end
+            if carrier then
+                self.ownerID=carrier.id; self.mode=1; self.held=0; self.groundAge=0
+                if self.bufferID==self.ownerID then self.buff=0; self.bufferID=0 end
+                self.log("FRIEND_PICKUP",self.ownerID)
+            end
+        end
+        if self.mode==1 then
+            local owner=present[self.ownerID]
+            self.position=owner.right-friendHandle; self.held=self.held+dt
+            if self.pincher==0 then
+                local candidate=nil
+                for _,p in ipairs(players) do
+                    if p.id~=self.ownerID and p.tracking~=false and (not candidate or p.id<candidate.id) then
+                        for hand=1,2 do
+                            local point=hand==1 and p.left or p.right
+                            if point then
+                                for _,side in ipairs({-1,1}) do
+                                    if (point-friendCheek(self.position,side)):length()<.18 then
+                                        candidate={id=p.id,hand=hand,side=side}; break
+                                    end
+                                end
+                            end
+                            if candidate and candidate.id==p.id then break end
+                        end
+                    end
+                end
+                if candidate then
+                    self.pincher=candidate.id; self.pinchHand=candidate.hand; self.pinchSide=candidate.side
+                    self.log("FRIEND_PARTNER_PINCH",self.pincher)
+                end
+            end
+            if self.pincher>0 then
+                local partner=present[self.pincher]
+                local point=partner and (self.pinchHand==1 and partner.left or partner.right)
+                if not point or partner.tracking==false then self:clearPinch()
+                else
+                    local distance=(point-friendCheek(self.position,self.pinchSide)):length()
+                    self.pull=math.max(0,math.min(.6,distance-.18))
+                    if self.pull>=.28 and distance<=1.1 then
+                        self.bufferID=self.pincher; self.buff=12; self:clearPinch()
+                        self.log("FRIEND_PARTNER_BUFF",self.bufferID)
+                    elseif distance>1.1 then self:clearPinch() end
+                end
+            end
+            local previous=self.previous[self.ownerID]
+            if previous and dt>0 and self.held>.25 then
+                local velocity=(owner.right-previous)/dt
+                if velocity:length()<=12 and velocity.z>1.8 then
+                    self.velocity=velocity+Vec3.new(0,1.5,0)
+                    local speed=self.velocity:length()
+                    if speed>10 then self.velocity=self.velocity*(10/speed) end
+                    self.throwerID=self.ownerID; self.ownerID=0; self.mode=2; self.flightAge=0; self:clearPinch()
+                    self.log("FRIEND_THROW",self.throwerID)
+                end
+            end
+        elseif self.mode==2 then
+            self.flightAge=self.flightAge+dt
+            local previous=self.position
+            self.velocity=self.velocity+Vec3.new(0,-9.8,0)*dt; self.position=self.position+self.velocity*dt
+            if self.buff>0 and self.bufferID~=0 and self.bufferID~=self.throwerID then
+                for _,target in ipairs(targets or {}) do
+                    if target.active and friendSegment(previous,self.position,target.position)<=target.radius and
+                        (not target.thrower or target.thrower==0 or target.thrower==self.throwerID) and
+                        (not target.buffer or target.buffer==0 or target.buffer==self.bufferID) then
+                        self.hitSerial=self.hitSerial+1; self.lastTarget=target.id
+                        self.lastThrower=self.throwerID; self.lastBuffer=self.bufferID; self.hitPosition=self.position
+                        self.log("FRIEND_TARGET_HIT",target.id); self:recall("FRIEND_TARGET_RETURN"); break
+                    end
+                end
+            end
+            if self.mode==2 then
+                if self.position.y<=.25 then self.groundAge=self.groundAge+dt end
+                if self.groundAge>.8 or self.flightAge>=3 or self.position.y < -1 or
+                    math.abs(self.position.x)>12 or self.position.z<0 or self.position.z>90 then self:recall("FRIEND_LOST") end
+            end
+        end
+        self.previous={}
+        for _,p in ipairs(players) do if p.tracking~=false then self.previous[p.id]=p.right end end
+    end
+    return self
+end
+
+-- Campaign registration. No independent lifecycle or transport is installed here.
+local friendModel=CoopFriendModel.new()
+local friendTracked={}
+local friendHeartbeat=0
+local friendPreview=nil
+local friendWasAuthority=false
+local friendAuthoritySince=0
+local friendLastRound=-1
+local friendPedestals={
+    [3]=Vec3.new(0,1.1,43),[4]=Vec3.new(0,1.1,52),[5]=Vec3.new(0,1.1,74),
+}
+local function syncFriend()
+    friendModel.serial=friendModel.hitSerial; friendModel.target=friendModel.lastTarget
+    Adventure.friend=friendModel
+end
+local function friendNotice(event,detail)
+    trace("CoopAdventure",event,tostring(detail or ""))
+    syncFriend(); Adventure.changed()
+    if event=="FRIEND_PARTNER_BUFF" then
+        if LocalPlayer and LocalPlayer.playerID==detail then startVibration(true,.3,.1) end
+        Adventure.emitFeedback(13,Vec3.new(3,detail,friendModel.revision),friendModel.position,friendModel.velocity)
+    end
+end
+friendModel.log=friendNotice
+syncFriend()
+local function friendSetCheckpoint()
+    local checkpoint=math.max(3,Adventure.state.checkpoint)
+    friendModel:setCheckpoint(checkpoint,friendPedestals[checkpoint])
+end
+local function campaignFriendPlayers()
+    local result={}
+    local now=os.clock()
+    for _,player in ipairs(Adventure.players()) do
+        local tracked=friendTracked[player.playerID]
+        local valid=player.rightHandPosition~=nil and player.leftHandPosition~=nil
+        if tracked then valid=valid and tracked.valid and now-tracked.time<1.5
+        elseif now-friendAuthoritySince>1.5 then valid=false end
+        table.insert(result,{id=player.playerID,tracking=valid,
+            right=player.rightHandPosition and player.rightHandPosition-Adventure.origin,
+            left=player.leftHandPosition and player.leftHandPosition-Adventure.origin})
+    end
+    return result
+end
+local function campaignFriendTargets()
+    if Adventure.state.stage==4 then
+        return {{id=1,active=true,position=Vec3.new(0,1.25,63),radius=1.45}}
+    end
+    if Adventure.state.stage==5 then
+        local magnetic=Adventure.modules[1]
+        return {{id=2,active=magnetic and magnetic.exitOpen and magnetic.exitOpen() or false,
+            position=Vec3.new(0,1.2,82),radius=1.2}}
+    end
+    return {}
+end
+local function friendReset(retry)
+    if not retry then
+        friendModel=CoopFriendModel.new(friendNotice)
+        friendTracked={}; friendPreview=nil; friendWasAuthority=false
+    end
+    friendSetCheckpoint()
+    if Adventure.rescued==1 then friendModel:unlock() end
+    if retry then friendModel:recall("FRIEND_CHECKPOINT_RETRY") end
+    syncFriend()
+end
+local function friendValidate(rows)
+    local candidate=CoopFriendModel.new()
+    if not candidate:apply(rows,40) then return false end
+    local shared=rows[3]
+    if not shared or not friendVector(shared[1]) or not friendVector(shared[2]) or not friendVector(shared[3]) then return false end
+    return shared[1].x==candidate.mode and shared[1].y==candidate.ownerID and shared[1].z==candidate.bufferID and
+        (shared[2]-candidate.position):length()<.0001 and shared[3].x==candidate.buff and
+        shared[3].y==candidate.hitSerial and shared[3].z==candidate.lastTarget
+end
+local function friendApply(rows)
+    friendModel:apply(rows,40); syncFriend()
+    if friendPreview and friendPreview.revision<=friendModel.revision then friendPreview=nil end
+end
+local function friendUpdate(dt)
+    if Adventure.state.phase~=1 or Adventure.state.stage<3 then return end
+    if not friendWasAuthority then
+        friendTracked={}; friendAuthoritySince=os.clock(); friendPreview=nil
+        friendWasAuthority=true
+    end
+    if friendLastRound~=Adventure.net.round then
+        friendLastRound=Adventure.net.round; friendTracked={}; friendAuthoritySince=os.clock(); friendPreview=nil
+    end
+    friendSetCheckpoint()
+    if Adventure.rescued==1 then friendModel:unlock() end
+    if not Adventure.motionValid then friendModel.previous={} end
+    local mode,owner,serial=friendModel.mode,friendModel.ownerID,friendModel.hitSerial
+    friendModel:step(dt,campaignFriendPlayers(),campaignFriendTargets(),Adventure.paused)
+    syncFriend()
+    if mode~=friendModel.mode or owner~=friendModel.ownerID then
+        Adventure.emitFeedback(13,Vec3.new(friendModel.mode,friendModel.ownerID,friendModel.revision),
+            friendModel.position,friendModel.velocity)
+    end
+    if friendModel.hitSerial>serial then
+        Adventure.friendHit(friendModel.lastTarget,friendModel.lastThrower,friendModel.lastBuffer,friendModel.hitSerial)
+    end
+    if Adventure.state.stage==3 and friendModel.mode==2 and friendModel.buff>0 and
+        friendModel.bufferID>0 and friendModel.bufferID~=friendModel.throwerID then
+        trace("CoopAdventure","FRIEND_TUTORIAL_COMPLETE","thrower="..friendModel.throwerID.." partner="..friendModel.bufferID)
+        Adventure.complete(3)
+    end
+end
+local function friendInput(player,opcode,a,b)
+    if Adventure.state.phase~=1 or Adventure.state.stage<3 then return end
+    if opcode==1 and (a==0 or a==1) then
+        friendTracked[player.playerID]={valid=a==1,time=os.clock()}
+    end
+end
+local function friendLocalUpdate(dt)
+    if not Adventure.authority() then friendWasAuthority=false end
+    if Adventure.state.phase~=1 or Adventure.state.stage<3 then return end
+    if os.clock()>=friendHeartbeat then
+        friendHeartbeat=os.clock()+.5
+        local tracked=LocalPlayer.rightHandPosition~=nil and LocalPlayer.leftHandPosition~=nil
+        Adventure.request(3,1,tracked and 1 or 0,0)
+    end
+end
+local function friendFeedback(code,a,b,c,round)
+    if Adventure.authority() then return end
+    if code==13 and friendVector(a) and friendVector(b) and friendVector(c) and
+        friendInteger(a.x,0,2) and friendInteger(a.y,0,1e7) and friendInteger(a.z,0,1e8) and
+        (a.x==1)==(a.y>0) and a.z>friendModel.revision then
+        friendPreview={mode=a.x,owner=a.y,revision=a.z,position=b,velocity=c,time=os.clock(),round=round}
+    elseif code==13 and friendVector(a) and a.x==3 and a.y==LocalPlayer.playerID then startVibration(true,.3,.1) end
+end
+local function friendVisibility(name,visible)
+    local object=Adventure.object(name)
+    if object then object:setVisibility(visible) end
+end
+local function friendRender(dt)
+    local mode,owner,position=friendModel.mode,friendModel.ownerID,friendModel.position
+    if friendPreview and friendPreview.round~=Adventure.net.round then friendPreview=nil end
+    if friendPreview and friendPreview.revision>friendModel.revision then
+        mode=friendPreview.mode; owner=friendPreview.owner; position=friendPreview.position
+        if mode==2 then
+            local age=math.min(.6,os.clock()-friendPreview.time)
+            position=position+friendPreview.velocity*age+Vec3.new(0,-4.9*age*age,0)
+        end
+    end
+    if mode==1 then
+        local carrier=Adventure.player(owner)
+        if carrier and carrier.rightHandPosition then position=carrier.rightHandPosition-Adventure.origin-friendHandle end
+    end
+    local friend=Adventure.object("CoopFriend")
+    if friend then
+        friend.position=Adventure.origin+position; friend.scale=Vec3.new(1,1,1)
+        friend.rotation=Quat.new(0,0,0,1)
+        friend:setVisibility(friendModel.unlocked)
+    end
+    friendVisibility("CoopFriend_Art_Charge",friendModel.unlocked and friendModel.buff>0)
+    friendVisibility("CoopFriend_Art_Happy",Adventure.state.phase==2)
+    friendVisibility("CoopFriendTutorialTarget",Adventure.state.stage==3)
+    friendVisibility("CoopFriendExitTarget",Adventure.state.stage==5)
+    for checkpoint=3,5 do
+        friendVisibility("CoopFriendPedestal_"..checkpoint.."_Art_PedestalReady",friendModel.checkpoint==checkpoint)
+    end
+    local exitReady=Adventure.state.stage==5 and Adventure.modules[1] and Adventure.modules[1].exitOpen and Adventure.modules[1].exitOpen()
+    friendVisibility("CoopFriendExitTarget_Art_TargetIdle",not exitReady and Adventure.exitHit~=1)
+    friendVisibility("CoopFriendExitTarget_Art_TargetReady",exitReady and Adventure.exitHit~=1)
+    friendVisibility("CoopFriendExitTarget_Art_TargetSuccess",Adventure.exitHit==1)
+    friendVisibility("CoopFriendTutorialTarget_Art_TargetReady",Adventure.state.stage==3)
+    friendVisibility("CoopFriendTutorialTarget_Art_TargetIdle",Adventure.state.stage<3)
+    friendVisibility("CoopFriendTutorialTarget_Art_TargetSuccess",Adventure.state.stage>3)
+    if Adventure.state.phase==1 and Adventure.state.stage==3 then
+        Adventure.status("ONE CARRIES THE TEAL HANDLE\nPARTNER TOUCHES A YELLOW CHEEK AND PULLS\nCARRIER FLICKS FORWARD WHILE CHARGED")
+    end
+end
+Adventure.register({id=3,firstKey=40,lastKey=49,always=true,
+    reset=friendReset,update=friendUpdate,input=friendInput,
+    rows=function() syncFriend(); return friendModel:rows(40) end,
+    validate=friendValidate,apply=friendApply,localUpdate=friendLocalUpdate,
+    render=friendRender,feedback=friendFeedback})

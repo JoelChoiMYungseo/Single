@@ -1,0 +1,240 @@
+{
+  "version": "1.3.2-solo-qa",
+  "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Squishy-1.3.2-solo-qa\\SquishyPort.zip",
+  "bytes": 979009,
+  "sha256": "81817ad36b45b423688891ad45317517379a6c44c4aac36bdbee59fc7f2580a0",
+  "platforms": {
+    "SquishyPort_win64": {
+      "bytes": 405007,
+      "sha256": "0cd10245a8c3558e9d7847efbf789ebd1bd84476edfd17d1df7bda3d8d26b901",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "Ally",
+        "ArenaFloor",
+        "ArenaPost_0",
+        "ArenaPost_1",
+        "ArenaPost_2",
+        "ArenaPost_3",
+        "Battlefield",
+        "Candy_Entry",
+        "Candy_Landing",
+        "Candy_LeftCandy",
+        "Candy_RearCandy",
+        "Candy_RightCandy",
+        "Enemy_1",
+        "Enemy_2",
+        "Enemy_3",
+        "Enemy_4",
+        "Enemy_5",
+        "Enemy_6",
+        "Enemy_7",
+        "Enemy_8",
+        "Entry",
+        "EntryArrows",
+        "EntryInstruction",
+        "GateTitle",
+        "GestureGuide",
+        "HandPanel",
+        "HandPanelLabel",
+        "LiveHelpTitle",
+        "MapRoot",
+        "PortOrigin",
+        "Skybox",
+        "SoloStep1",
+        "SoloStep2",
+        "SoloStep3",
+        "SoloStep4",
+        "SquishyPortContent",
+        "SquishyScenery",
+        "SquishySquadArt",
+        "SquishyStatus",
+        "SquishySurroundings",
+        "SquishyTrim"
+      ],
+      "fonts": [],
+      "builtin_font_references": {
+        "EntryInstruction": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "GestureGuide": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "LiveHelpTitle": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "HandPanelLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "GateTitle": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SoloStep3": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SoloStep2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SoloStep4": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SquishyStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SoloStep1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "texts": [
+        "FOLLOW THE GREEN ARROWS TO START",
+        "SOLO  1.3.2-solo-qa",
+        "STATUS / HELP",
+        "SWIPE FOR\nNEXT LEVEL",
+        "SQUISHY SQUAD",
+        "3  THROW FORWARD\nInto the green field",
+        "2  BRING HANDS CLOSE, THEN SPREAD\nSpread over 55 cm - powered for 5s",
+        "4  AFTER CLEAR\nHit the hand panel for NEXT",
+        "FOLLOW GREEN ARROWS TO START\nRIGHT HAND PICKS UP THE PINK BODY",
+        "1  PICK UP WITH RIGHT HAND\nTouch the blue body mark"
+      ],
+      "ally_vertices": 6700,
+      "ally_triangles": 3072
+    },
+    "SquishyPort_android": {
+      "bytes": 567479,
+      "sha256": "118f5864bdd6304028f671d1d6a103bacbf891521b360eeabe9656341751a8d3",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "Ally",
+        "ArenaFloor",
+        "ArenaPost_0",
+        "ArenaPost_1",
+        "ArenaPost_2",
+        "ArenaPost_3",
+        "Battlefield",
+        "Candy_Entry",
+        "Candy_Landing",
+        "Candy_LeftCandy",
+        "Candy_RearCandy",
+        "Candy_RightCandy",
+        "Enemy_1",
+        "Enemy_2",
+        "Enemy_3",
+        "Enemy_4",
+        "Enemy_5",
+        "Enemy_6",
+        "Enemy_7",
+        "Enemy_8",
+        "Entry",
+        "EntryArrows",
+        "EntryInstruction",
+        "GateTitle",
+        "GestureGuide",
+        "HandPanel",
+        "HandPanelLabel",
+        "LiveHelpTitle",
+        "MapRoot",
+        "PortOrigin",
+        "Skybox",
+        "SoloStep1",
+        "SoloStep2",
+        "SoloStep3",
+        "SoloStep4",
+        "SquishyPortContent",
+        "SquishyScenery",
+        "SquishySquadArt",
+        "SquishyStatus",
+        "SquishySurroundings",
+        "SquishyTrim"
+      ],
+      "fonts": [],
+      "builtin_font_references": {
+        "EntryInstruction": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "GestureGuide": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "LiveHelpTitle": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "HandPanelLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "GateTitle": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SoloStep3": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SoloStep2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SoloStep4": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SquishyStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SoloStep1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "texts": [
+        "FOLLOW THE GREEN ARROWS TO START",
+        "SOLO  1.3.2-solo-qa",
+        "STATUS / HELP",
+        "SWIPE FOR\nNEXT LEVEL",
+        "SQUISHY SQUAD",
+        "3  THROW FORWARD\nInto the green field",
+        "2  BRING HANDS CLOSE, THEN SPREAD\nSpread over 55 cm - powered for 5s",
+        "4  AFTER CLEAR\nHit the hand panel for NEXT",
+        "FOLLOW GREEN ARROWS TO START\nRIGHT HAND PICKS UP THE PINK BODY",
+        "1  PICK UP WITH RIGHT HAND\nTouch the blue body mark"
+      ],
+      "ally_vertices": 6700,
+      "ally_triangles": 3072
+    }
+  },
+  "source_sha256": "b1b1f6986329cf3de74338045e2ac6188d3d23f5537f050a2b4c9e08563ae1d2",
+  "maxPlayers": 1
+}

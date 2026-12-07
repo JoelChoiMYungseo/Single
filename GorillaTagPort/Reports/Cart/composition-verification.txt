@@ -1,0 +1,4 @@
+PASS Unity-generated TextAsset exact match with canonical MultiplayerSources composition
+Script SHA256 a786881d7be8ce112392bced12582b93a960ef92ae2c873153dfd0af75031710
+MultiplayerCommon SHA256 0536e1fc9abac19b349d7c07d93cd958da01c79a173b58b8277a5a47e4f21355
+PASS official luau-compile --binary (exit 0)

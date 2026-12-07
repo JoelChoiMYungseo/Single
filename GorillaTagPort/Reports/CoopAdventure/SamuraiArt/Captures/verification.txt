@@ -1,0 +1,5 @@
+Unity 6000.1.9f1
+All states active and individually renderable.
+Apply is repeatable. Code collider signatures preserved.
+Combined boss/exit meshes 5177 triangles including mutually exclusive states.
+Preview states staged in Editor. Runtime and Quest checks pending.

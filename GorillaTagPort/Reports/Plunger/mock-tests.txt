@@ -1,0 +1,1 @@
+PASS Plunger real PortNet, 2/4 independent VMs, local launch, distinct sockets, 3 stages, ranks, duplicate/drop/revision recovery, tracking loss, rejected claims, late/lower-ID join, lobby reentry, host migration, restart, launch latency with avatar travel, 14/s envelope

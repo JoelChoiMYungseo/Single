@@ -1,0 +1,367 @@
+-- Check the swept hand path so a fast hit can cross the panel between ticks.
+local previousLeft, previousRight
+local reported = {}
+local lastReported = {}
+local trackingState
+local build = "1.3.2-qa"
+local function trace(name, event, detail)
+    print("[SINGLE QA] " .. name .. " " .. event .. (detail and " " .. detail or ""))
+end
+
+local function traceOnce(name, event, detail)
+    local key = event .. (detail or "")
+    if reported[key] then return end
+    reported[key] = true
+    trace(name, event, detail)
+end
+
+local function traceLimited(name, event, detail, interval)
+    local key = name .. ":" .. event
+    local now = os.clock()
+    if lastReported[key] and now-lastReported[key] < (interval or 10) then return end
+    lastReported[key] = now
+    trace(name, event, detail)
+end
+
+local function positionText(p)
+    return string.format("%.2f,%.2f,%.2f", p.x, p.y, p.z)
+end
+
+local function playerReady(name)
+    if LocalPlayer == nil or LocalPlayer.bodyPosition == nil then
+        traceOnce(name, "WAIT_PLAYER")
+        return false
+    end
+    if LocalPlayer.isInVStump then
+        traceOnce(name, "WAIT_IN_LOBBY")
+        return false
+    end
+    traceOnce(name, "IN_MAP")
+    local tracked = (LocalPlayer.leftHandPosition and "L" or "-") ..
+        (LocalPlayer.rightHandPosition and "R" or "-")
+    if trackingState ~= tracked then
+        trackingState = tracked
+        trace(name, tracked=="LR" and "TRACKING_READY" or "TRACKING_LOST", "hands=" .. tracked)
+    end
+    if LocalPlayer.leftHandPosition == nil and LocalPlayer.rightHandPosition == nil then
+        traceOnce(name, "NO_HAND_TRACKING")
+    end
+    return true
+end
+local function handHitsPanel(center)
+    local left, right = LocalPlayer.leftHandPosition, LocalPlayer.rightHandPosition
+    local function crosses(previous, current)
+        if not center or not previous or not current then return false end
+        local offset, movement = center - previous, current - previous
+        local length = movement:length()
+        if length < .025 or length > .9 or offset:length() <= .36 then return false end
+        local fraction = math.max(0, math.min(1, offset:dot(movement) / (length * length)))
+        return (offset - movement * fraction):length() <= .36
+    end
+    local hit = crosses(previousLeft, left) or crosses(previousRight, right)
+    previousLeft, previousRight = left, right
+    return hit
+end
+
+local function clearHandHit()
+    previousLeft, previousRight = nil, nil
+end
+
+local function reportBoot(name)
+    trace(name, "BOOT", "build=" .. build)
+end
+
+-- One protected tick per frame. A fault stops this run to avoid replaying a
+-- partially completed attack/reset. Re-entering the room starts a clean script.
+local function installDiagnostics(mapName, readState)
+    local run = tick
+    local faulted, previousClock = false, nil
+    local nextHeartbeat = 0
+    tick = function(frameDt)
+        if faulted then return end
+        local name = type(mapName)=="function" and mapName() or mapName
+        local ok, message = pcall(function()
+            local now = os.clock()
+            local elapsed = previousClock and now-previousClock or 0
+            previousClock = now
+            if elapsed > .25 then
+                traceLimited(name, "FRAME_GAP", string.format("seconds=%.3f", elapsed))
+            end
+            if now >= nextHeartbeat then
+                nextHeartbeat = now+15
+                local body = LocalPlayer and LocalPlayer.bodyPosition
+                trace(name, "HEARTBEAT", "build=" .. build .. " " .. readState() ..
+                    " body=" .. (body and positionText(body) or "missing"))
+            end
+            run(frameDt)
+        end)
+        if not ok then
+            faulted = true
+            trace(name, "RUNTIME_ERROR", "build=" .. build .. " " .. tostring(message))
+            trace(name, "RUN_STOPPED", "save log and rejoin room")
+            -- Best-effort feedback even if the gameplay label caused the fault.
+            pcall(function()
+                for i=1,5 do
+                    local key = name=="Samurai" and "SamuraiStatus_"..i or
+                        (name=="Tower" and (i==1 and "TowerStatus" or "TowerStatus_L"..i) or name.."Status")
+                    local label = GameObject.findGameObject(key)
+                    if label then label:setText("SCRIPT ERROR\nSAVE QUEST LOG - REJOIN ROOM") end
+                    if name~="Samurai" and name~="Tower" then break end
+                end
+            end)
+        end
+    end
+end
+
+-- Frozen solo baseline with map-owned lifecycle. Official hoverboards stay SDK-owned.
+local Cart = {state="ready", level=1, gate=0, time=0, countdown=0, objects={}}
+local limits = {90, 65, 45}
+local required = {"PortOrigin", "CartStatus", "CartTopStatus", "CartFinishStatus",
+    "CartStartPanel", "CartStartLabel", "HandPanel", "HandPanelLabel",
+    "Checkpoint_1", "Checkpoint_2", "Checkpoint_3"}
+local origin, previousClock, previousBody
+local previousHands = {nil, nil}
+local nextPreflight, lastProgress, lastText = 0, 0, nil
+local objectsReady, paused, resultPosition = false, false, nil
+local startPosition = Vec3.new(0, 8.8, 6)
+local entryCenter, entryHalf = Vec3.new(0, 1.2, 4), Vec3.new(3, 2.1, 2)
+
+local function inside(p, center, half)
+    return math.abs(p.x-center.x)<=half.x and math.abs(p.y-center.y)<=half.y and math.abs(p.z-center.z)<=half.z
+end
+local function object(name) return Cart.objects[name] end
+local function show(text)
+    if text==lastText then return end
+    for _, name in ipairs({"CartStatus", "CartTopStatus", "CartFinishStatus"}) do
+        local label=object(name)
+        if label then label:setText(text) end
+    end
+    lastText=text
+end
+local function panelVisible(start, result)
+    for _, name in ipairs({"CartStartPanel", "CartStartLabel"}) do
+        if object(name) then object(name):setVisibility(start) end
+    end
+    for _, name in ipairs({"HandPanel", "HandPanelLabel"}) do
+        if object(name) then object(name):setVisibility(result) end
+    end
+end
+local function preflight(now)
+    if now<nextPreflight then return objectsReady end
+    nextPreflight=now+.5
+    local missing={}
+    for _, name in ipairs(required) do
+        Cart.objects[name]=GameObject.findGameObject(name)
+        if not object(name) then table.insert(missing, name) end
+    end
+    objectsReady=#missing==0
+    if not objectsReady then
+        traceLimited("Cart", "OBJECT_MISSING", table.concat(missing, ","), 5)
+        show("MAP OBJECT MISSING\nSAVE LOG AND REJOIN MAP")
+    end
+    return objectsReady
+end
+local function resetMotion()
+    previousBody=nil
+    previousHands={nil,nil}
+    clearHandHit()
+end
+local function teleport(position)
+    setPlayerPosition(origin+position, false)
+    resetMotion()
+end
+local function transition(state, reason)
+    trace("Cart", "STATE", Cart.state.." -> "..state.." reason="..reason.." level="..Cart.level)
+    Cart.state=state
+    resetMotion()
+    lastProgress=os.clock()
+end
+local function board(reason)
+    Cart.gate=0
+    Cart.time=0
+    Cart.countdown=0
+    transition("boarding", reason)
+    teleport(startPosition)
+    panelVisible(true, false)
+    object("CartStartLabel"):setText("SWIPE TO\nSTART")
+    trace("Cart", "BOARDING", "take official board at top, then swipe visible START panel")
+end
+local function fail(reason)
+    transition("failed", reason)
+    trace("Cart", "FAIL", reason.." gate="..Cart.gate.." time="..string.format("%.2f", Cart.time))
+    panelVisible(false, false)
+    teleport(Vec3.new(0, 1.2, 1.25))
+end
+local function finish()
+    transition("clear", "finish_after_three_gates")
+    trace("Cart", "CLEAR", "level="..Cart.level.." seconds="..string.format("%.2f", Cart.time))
+    resultPosition=LocalPlayer.bodyPosition+Vec3.new(0, .2, .8)
+    object("HandPanel").position=resultPosition
+    object("HandPanelLabel").position=resultPosition+Vec3.new(0, 0, -.09)
+    object("HandPanelLabel"):setText(Cart.level<3 and "SWIPE FOR\nNEXT LEVEL" or "SWIPE TO\nREPLAY")
+    panelVisible(false, true)
+    startVibration(true, .3, .08)
+    startVibration(false, .3, .08)
+end
+local function gatePosition(index)
+    local z=20+(index-1)*20
+    return Vec3.new(index%2==1 and -1.4 or 1.4, 5-(z-35)*.13165, z)
+end
+local function crossed(previous, current, center, half)
+    if inside(current, center, half) then return true end
+    if not previous then return false end
+    local low, high=0, 1
+    for _, axis in ipairs({"x", "y", "z"}) do
+        local delta=current[axis]-previous[axis]
+        if math.abs(delta)<.00001 then
+            if math.abs(previous[axis]-center[axis])>half[axis] then return false end
+        else
+            local a=(center[axis]-half[axis]-previous[axis])/delta
+            local b=(center[axis]+half[axis]-previous[axis])/delta
+            low=math.max(low, math.min(a,b))
+            high=math.min(high, math.max(a,b))
+            if low>high then return false end
+        end
+    end
+    return true
+end
+local function motionValid(elapsed)
+    if elapsed<=0 or elapsed>.1 then
+        if elapsed>.1 then traceLimited("Cart", "INPUT_BLOCKED", "frame_gap seconds="..elapsed, 5) end
+        resetMotion()
+        return false
+    end
+    local valid=true
+    for index, hand in ipairs({"leftHandPosition", "rightHandPosition"}) do
+        local current=LocalPlayer[hand]
+        local previous=previousHands[index]
+        if current and previous and (current-previous):length()>.9 then
+            traceLimited("Cart", "INPUT_BLOCKED", "hand_tracking_jump side="..index, 5)
+            valid=false
+        end
+        previousHands[index]=current
+    end
+    if not valid then clearHandHit() end
+    return valid
+end
+local function run()
+    local now=os.clock()
+    if not preflight(now) then
+        previousClock=nil
+        resetMotion()
+        return
+    end
+    if not origin then
+        origin=object("PortOrigin").position
+        panelVisible(false, false)
+        object("CartStartPanel"):setCollision(false)
+        object("HandPanel"):setCollision(false)
+        trace("Cart", "ORIGIN_READY", positionText(origin))
+    end
+    if not playerReady("Cart") then
+        paused=true
+        previousClock=nil
+        resetMotion()
+        show("WAITING FOR BODY TRACKING\nSTAND STILL TO RESUME")
+        return
+    end
+    if paused then
+        paused=false
+        trace("Cart", "TRACKING_RECOVER", "body ready, discard old motion")
+    end
+    local elapsed=previousClock and math.max(0, now-previousClock) or 0
+    previousClock=now
+    local motion=motionValid(elapsed)
+    local body=LocalPlayer.bodyPosition-origin
+    if Cart.state=="ready" then
+        if inside(body, entryCenter, entryHalf) then
+            trace("Cart", "ENTRY_START", positionText(body))
+            board("entry")
+        else
+            show("WALK THROUGH GREEN ARROWS\nTO GO TO THE BOARD STATION")
+            traceLimited("Cart", "WAIT_ENTRY", "walk into marked green entry", 10)
+        end
+        return
+    end
+    if Cart.state=="failed" then
+        if inside(body, entryCenter, entryHalf) then
+            trace("Cart", "RESTART", "same_level="..Cart.level)
+            board("retry_entry")
+        else show("RACE FAILED - TRY AGAIN\nWALK BACK THROUGH GREEN ARROWS") end
+        return
+    end
+    if Cart.state=="clear" then
+        show(Cart.level<3 and "LEVEL CLEAR - GREAT RIDE\nSWIPE FLOATING PANEL FOR NEXT" or
+            "ALL 3 LEVELS CLEAR\nSWIPE FLOATING PANEL TO REPLAY")
+        if (LocalPlayer.bodyPosition-resultPosition):length()>2.5 then
+            resultPosition=LocalPlayer.bodyPosition+Vec3.new(0,.2,.8)
+            object("HandPanel").position=resultPosition
+            object("HandPanelLabel").position=resultPosition+Vec3.new(0,0,-.09)
+            clearHandHit()
+            traceLimited("Cart", "PANEL_RECOVER", "moved next to player", 5)
+        end
+        if motion and handHitsPanel(resultPosition) then
+            local replay=Cart.level==3
+            Cart.level=Cart.level%3+1
+            trace("Cart", replay and "REPLAY" or "NEXT_LEVEL", "level="..Cart.level)
+            board(replay and "replay_swipe" or "next_swipe")
+        else traceLimited("Cart", "PANEL_WAIT", "swipe visible panel with either hand", 8) end
+        return
+    end
+    if body.y< -3 or math.abs(body.x)>5 or body.z<1 or body.z>75 then fail("out_of_bounds"); return end
+    if Cart.state=="boarding" then
+        show("TAKE BOARD FROM THE STATION\nSWIPE THE VISIBLE START PANEL\nEITHER HAND - NO BUTTON NEEDED")
+        if body.z>12 then
+            teleport(startPosition)
+            traceLimited("Cart", "START_BLOCKED", "swipe START before descending", 5)
+            return
+        end
+        if motion and handHitsPanel(object("CartStartPanel").position) then
+            Cart.countdown=3
+            transition("countdown", "start_panel_swipe")
+            panelVisible(false, false)
+            trace("Cart", "START_PANEL_HIT", "countdown=3")
+        else traceLimited("Cart", "START_WAIT", "take board then swipe START", 8) end
+        return
+    end
+    if Cart.state=="countdown" then
+        Cart.countdown=math.max(0, Cart.countdown-elapsed)
+        show("START IN "..math.ceil(Cart.countdown).."\nWAIT AT THE BOARD STATION\nTHEN PASS GATE 1")
+        if body.z>12 then teleport(startPosition) end
+        if Cart.countdown<=0 then
+            transition("running", "countdown_finished")
+            trace("Cart", "START", "level="..Cart.level.." limit="..limits[Cart.level])
+        end
+        return
+    end
+    Cart.time=Cart.time+elapsed
+    if Cart.time>=limits[Cart.level] then fail("timer_expired"); return end
+    local validBody=previousBody and motion and (body-previousBody):length()<=6
+    if previousBody and not validBody then traceLimited("Cart", "BODY_SAMPLE_SKIPPED", "frame gap or position jump", 5) end
+    local index=Cart.gate+1
+    if index<=3 and crossed(validBody and previousBody or nil, body, gatePosition(index), Vec3.new(1.5,2,2)) then
+        Cart.gate=index
+        lastProgress=now
+        trace("Cart", "GATE", "index="..index.." time="..string.format("%.2f",Cart.time))
+        startVibration(false, .3, .08)
+    end
+    if inside(body, Vec3.new(0,1,68), Vec3.new(4,2,3)) then
+        if Cart.gate==3 then finish(); return end
+        traceLimited("Cart", "FINISH_BLOCKED", "missing_gate="..(Cart.gate+1).." action=return_through_next_gate", 5)
+        show("FINISH NEEDS ALL THREE GATES\nRETURN THROUGH GATE "..(Cart.gate+1).." FIRST")
+    else
+        local remaining=math.ceil(math.max(0, limits[Cart.level]-Cart.time))
+        local nextAction=Cart.gate<3 and "AIM FOR GATE "..(Cart.gate+1).." IN ORDER" or "CROSS THE CHECKERED FINISH"
+        show("L"..Cart.level.."  GATES "..Cart.gate.."/3  TIME "..remaining.."s\n"..nextAction..
+            (now-lastProgress>10 and "\nMISSED IT? RETURN TO THAT GATE" or ""))
+    end
+    if now-lastProgress>10 then
+        traceLimited("Cart", "PROGRESS_STALLED", "next="..(Cart.gate+1).." body="..positionText(body).." seconds="..math.floor(now-lastProgress), 10)
+    end
+    previousBody=body
+end
+function tick() run() end
+installDiagnostics("Cart", function()
+    return "state="..Cart.state.." level="..Cart.level.." gate="..Cart.gate.." time="..string.format("%.2f",Cart.time)
+end)
+reportBoot("Cart")

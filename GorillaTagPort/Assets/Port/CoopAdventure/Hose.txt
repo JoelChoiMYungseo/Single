@@ -1,0 +1,299 @@
+-- Authority-only state reducer. The campaign adapter validates SDK poses first.
+local HoseRescueModel = {}
+local CLEAN_SECONDS = 3
+local REVEAL_SECONDS = 6
+
+function HoseRescueModel.new()
+    return {phase=1, dirt={1,1}, water={1,1}, exposure=0, elapsed=0, revision=0}
+end
+
+function HoseRescueModel.roles(state)
+    local side = state.phase<=2 and 1 or 2
+    return side, side, 3-side
+end
+
+function HoseRescueModel.update(state, dt, together, intents)
+    if not together or state.phase==5 then return nil end
+    dt=math.max(0, math.min(dt, .1))
+    state.elapsed=state.elapsed+dt
+    state.revision=state.revision+1
+    local side, cleaner, rescuer = HoseRescueModel.roles(state)
+    local revealed=state.phase%2==0
+    for slot=1,2 do
+        local input=intents[slot] or {}
+        if input.spraying and input.tracked then
+            local spent=math.min(dt, state.water[slot]/.15)
+            state.water[slot]=math.max(0, state.water[slot]-spent*.15)
+            if slot==cleaner and input.target==side and input.aimValid and spent>0 then
+                state.dirt[side]=math.max(0, state.dirt[side]-spent/CLEAN_SECONDS)
+                if state.dirt[side]==0 then state.exposure=REVEAL_SECONDS end
+            end
+        else
+            state.water[slot]=math.min(1, state.water[slot]+dt*.4)
+        end
+    end
+    if not revealed and state.dirt[side]==0 then
+        state.phase=state.phase+1
+        return "revealed"
+    end
+    if revealed then
+        state.exposure=math.max(0, state.exposure-dt)
+        if state.exposure==0 then
+            state.phase=state.phase-1
+            state.dirt[side]=.45
+            return "covered"
+        end
+        local input=intents[rescuer] or {}
+        if input.tracked and input.pullComplete then
+            state.phase=state.phase+1
+            state.exposure=0
+            return state.phase==5 and "rescued" or "roleSwap"
+        end
+    end
+    return nil
+end
+
+function HoseRescueModel.rows(state)
+    return {
+        {state.phase, state.exposure, state.elapsed},
+        {state.dirt[1], state.dirt[2], state.revision},
+        {state.water[1], state.water[2], 0},
+    }
+end
+
+function HoseRescueModel.restore(rows)
+    local function finite(value, minimum, maximum)
+        return type(value)=="number" and value==value and value>=minimum and value<=maximum
+    end
+    if type(rows)~="table" or #rows~=3 then return nil end
+    for _,row in ipairs(rows) do if type(row)~="table" or #row~=3 then return nil end end
+    local phase, exposure, elapsed = rows[1][1], rows[1][2], rows[1][3]
+    local first, second, revision = rows[2][1], rows[2][2], rows[2][3]
+    if not finite(phase, 1, 5) or phase%1~=0 or not finite(exposure, 0, REVEAL_SECONDS) or
+        not finite(elapsed, 0, 100000000) or not finite(first, 0, 1) or not finite(second, 0, 1) or
+        not finite(revision, 0, 100000000) or revision%1~=0 or
+        not finite(rows[3][1], 0, 1) or not finite(rows[3][2], 0, 1) then return nil end
+    if (phase>=2 and first~=0) or (phase>=4 and second~=0) or
+        (phase%2==0 and exposure<=0) or (phase%2==1 and exposure~=0) then return nil end
+    return {phase=phase, dirt={first,second}, water={rows[3][1],rows[3][2]},
+        exposure=exposure, elapsed=elapsed, revision=revision}
+end
+
+local hoseState=HoseRescueModel.new()
+local hoseInputs, hosePulls, hosePrevious = {}, {}, {}
+local localSpray, sendAge, changeAge = 0, 0, 0
+local localClock, previousHand, updateClock
+local lastFeedbackRound, lastFeedbackRevision = -1, -1
+local lastInstruction
+local INPUT_LIFETIME=.9
+
+local function hoseLog(event, detail) trace("CoopAdventure", "HOSE_"..event, detail) end
+local function hoseNumber(value, minimum, maximum)
+    return type(value)=="number" and value==value and value>=minimum and value<=maximum
+end
+local function hoseVector(value)
+    local ok,x,y,z=pcall(function() return value.x,value.y,value.z end)
+    return ok and hoseNumber(x,-100000000,100000000) and
+        hoseNumber(y,-100000000,100000000) and hoseNumber(z,-100000000,100000000)
+end
+local function hoseWithin(player)
+    local p=Adventure.localPosition(player)
+    return p and math.abs(p.x)<=6 and p.y>=-2 and p.y<=6 and p.z>=28 and p.z<=48
+end
+local function hoseHit(player, side)
+    if not hoseWithin(player) or not player.rightHandPosition or not player.rightHandRotation then return nil end
+    local panel=Adventure.object("WashDirt_"..side)
+    if not panel then return nil end
+    local direction=Vec3.rotate(Vec3.new(0,0,1),player.rightHandRotation)
+    local hit=rayCast(player.rightHandPosition,direction)
+    if not hit or not hit.object or hit.player~=nil or not hoseNumber(hit.distance,0,8) then return nil end
+    local offset=hit.point-panel.position
+    if math.abs(offset.x)>.67 or math.abs(offset.y)>.72 or math.abs(offset.z)>.1 then return nil end
+    return hit
+end
+local function clearHoseMotion()
+    hoseInputs, hosePulls, hosePrevious = {}, {}, {}
+    localSpray=0; previousHand=nil; localClock=nil; updateClock=nil
+end
+local function hoseUnpack(rows)
+    local first,second,third=rows[30],rows[31],rows[32]
+    if not first or not second or not third or not hoseVector(first[1]) or
+        not hoseVector(second[1]) or not hoseVector(third[1]) then return nil end
+    return HoseRescueModel.restore({
+        {first[1].x,first[1].y,first[1].z},
+        {second[1].x,second[1].y,second[1].z},
+        {third[1].x,third[1].y,third[1].z},
+    })
+end
+local function hosePull(player, slot, side, now, validMotion)
+    local handle=Adventure.object("RescueHandle_"..side)
+    local positions={left=player.leftHandPosition,right=player.rightHandPosition}
+    local previous=hosePrevious[slot] or {}
+    local pull=hosePulls[slot]
+    local complete=false
+    if not handle or not hoseWithin(player) or not validMotion then
+        pull=nil
+    elseif pull then
+        local hand=positions[pull.hand]
+        local last=previous[pull.hand]
+        if not hand or not last or (hand-last):length()>.9 or now-pull.started>1.25 or
+            math.abs(hand.x-pull.origin.x)>.45 or math.abs(hand.y-pull.origin.y)>.45 then
+            pull=nil
+        elseif pull.origin.z-hand.z>=.35 then
+            complete=true; pull=nil
+        end
+    else
+        for _,which in ipairs({"left","right"}) do
+            local hand,last=positions[which],previous[which]
+            if hand and last and (hand-last):length()<=.9 and (hand-handle.position):length()<=.35 then
+                pull={hand=which,origin=hand,started=now}
+                hoseLog("PULL_ARMED","slot="..slot.." hand="..which)
+                break
+            end
+        end
+    end
+    hosePrevious[slot]=positions
+    hosePulls[slot]=pull
+    return complete
+end
+local function hoseReset(retry)
+    local keepFirst=retry and hoseState.phase>=3
+    local revision=hoseState.revision+1
+    hoseState=HoseRescueModel.new()
+    hoseState.revision=revision
+    if keepFirst then hoseState.phase=3; hoseState.dirt[1]=0 end
+    clearHoseMotion()
+    lastInstruction=nil
+    if Adventure.state.stage==2 then Adventure.rescued=0 end
+    hoseLog("RESET","checkpoint="..tostring(retry).." firstLatch="..tostring(keepFirst))
+end
+local function hoseUpdate(dt)
+    local now=os.clock()
+    local validMotion=updateClock~=nil and now-updateClock>0 and now-updateClock<=.15
+    updateClock=now
+    local side,cleaner,rescuer=HoseRescueModel.roles(hoseState)
+    local intents={}
+    for slot=1,2 do
+        local player=Adventure.player(Adventure.duo[slot])
+        local input=hoseInputs[slot]
+        local current=player and input and now<=input.expires and hoseWithin(player)
+        local tracked=current and player.rightHandPosition~=nil and player.rightHandRotation~=nil
+        local revealed=hoseState.phase%2==0
+        local pulled=false
+        if current and slot==rescuer and revealed then
+            pulled=hosePull(player,slot,side,now,validMotion)
+        else
+            hosePulls[slot]=nil; hosePrevious[slot]={}
+        end
+        intents[slot]={tracked=tracked or false, spraying=current and input.active==1,
+            target=current and input.target or 0,
+            aimValid=current and slot==cleaner and hoseHit(player,side)~=nil,
+            pullComplete=pulled}
+        -- A left-hand pull remains valid while the right hand is unavailable.
+        if current and slot==rescuer and player.leftHandPosition then intents[slot].tracked=true end
+    end
+    local result=HoseRescueModel.update(hoseState,dt,#Adventure.players()==2,intents)
+    changeAge=changeAge+dt
+    if result then
+        hosePulls, hosePrevious = {}, {}
+        hoseLog(string.upper(result),"side="..side.." cleaner="..cleaner.." rescuer="..rescuer)
+        local feedback=result=="revealed" and 1 or (result=="covered" and 2 or (result=="roleSwap" and 3 or 4))
+        Adventure.emitFeedback(12,feedback,side,hoseState.revision)
+        Adventure.changed()
+        if result=="rescued" then
+            Adventure.rescued=1
+            Adventure.complete(2)
+        end
+    elseif changeAge>=.25 then
+        changeAge=0
+        Adventure.changed()
+    end
+end
+local function hoseInput(player,opcode,a,b)
+    if opcode~=1 or not hoseNumber(a,0,1) or a%1~=0 or not hoseNumber(b,0,2) or b%1~=0 then return end
+    local slot=Adventure.slot(player)
+    if not slot or not hoseWithin(player) then return end
+    hoseInputs[slot]={active=a,target=b,expires=os.clock()+INPUT_LIFETIME}
+end
+local function hoseLocalUpdate(dt)
+    local now=os.clock()
+    local elapsed=localClock and now-localClock or 0
+    localClock=now
+    local hand=LocalPlayer.rightHandPosition
+    local tracked=hand~=nil and LocalPlayer.rightHandRotation~=nil
+    localSpray=math.max(0,localSpray-dt)
+    if not tracked or elapsed<=0 or elapsed>.1 or not Adventure.motionValid then
+        localSpray=0; previousHand=nil
+    end
+    if tracked and previousHand and (hand-previousHand):length()/elapsed>1.1 then localSpray=.65 end
+    previousHand=tracked and hand or nil
+    local side,cleaner=HoseRescueModel.roles(hoseState)
+    local slot=Adventure.slot(LocalPlayer)
+    local spraying=slot==cleaner and localSpray>0
+    local hit=spraying and hoseHit(LocalPlayer,side) or nil
+    sendAge=sendAge+dt
+    if sendAge>=.3 then
+        sendAge=0
+        Adventure.request(2,1,spraying and 1 or 0,hit and side or 0)
+    end
+    local marker=Adventure.object("CoopHoseAim")
+    if marker then marker:setVisibility(hit~=nil and hoseState.water[slot or 1]>0); if hit then marker.position=hit.point end end
+end
+local function hoseRender()
+    for side=1,2 do
+        local panel=Adventure.object("WashDirt_"..side)
+        if panel then
+            panel:setVisibility(hoseState.dirt[side]>0)
+            panel:setColor(Vec3.new(.2+.2*hoseState.dirt[side],.8-.58*hoseState.dirt[side],.7-.6*hoseState.dirt[side]))
+        end
+        local handle=Adventure.object("RescueHandle_"..side)
+        if handle then handle:setVisibility(hoseState.dirt[side]==0) end
+    end
+    local gate=Adventure.object("RescueGate")
+    if gate then gate:setVisibility(hoseState.phase~=5); gate:setCollision(hoseState.phase~=5) end
+    if Adventure.state.stage~=2 or Adventure.state.phase~=1 or Adventure.paused then
+        previousHand=nil; localSpray=0; localClock=nil
+        hosePulls, hosePrevious = {}, {}
+        local marker=Adventure.object("CoopHoseAim")
+        if marker then marker:setVisibility(false) end
+        return
+    end
+    local side,cleaner,rescuer=HoseRescueModel.roles(hoseState)
+    local slot=Adventure.slot(LocalPlayer)
+    local action=slot==cleaner and "SWEEP YOUR RIGHT HAND TO WASH\nPAUSE TO REFILL" or
+        "PARTNER WASHES - TOUCH THE HANDLE\nPULL TOWARD YOU WHEN EXPOSED"
+    if hoseState.phase%2==0 then
+        action=slot==cleaner and "KEEP THE HANDLE CLEAN\nYOUR PARTNER PULLS IT OPEN" or
+            "TOUCH THE EXPOSED HANDLE\nPULL BACK TO OPEN THE LATCH"
+    end
+    local text="LATCH "..side.."/2 | YOU "..(slot==cleaner and "WASH" or "RESCUE")..
+        " | WATER "..math.floor(hoseState.water[slot or 1]*100).."%\n"..action
+    Adventure.status(text)
+    if text~=lastInstruction then
+        local label=Adventure.object("RescueStatus")
+        if label then label:setText(text) end
+        lastInstruction=text
+    end
+end
+Adventure.register({
+    id=2,firstKey=30,lastKey=39,
+    reset=hoseReset,update=hoseUpdate,input=hoseInput,localUpdate=hoseLocalUpdate,render=hoseRender,
+    rows=function()
+        local data=HoseRescueModel.rows(hoseState)
+        local rows={}
+        for i=1,3 do rows[i]={29+i,Vec3.new(data[i][1],data[i][2],data[i][3]),0,0} end
+        return rows
+    end,
+    validate=function(rows) return hoseUnpack(rows)~=nil end,
+    apply=function(rows)
+        hoseState=hoseUnpack(rows)
+        clearHoseMotion()
+    end,
+    feedback=function(code,a,b,c,round)
+        if code~=12 or not hoseNumber(a,1,4) or not hoseNumber(b,1,2) or not hoseNumber(c,0,100000000) then return end
+        if round~=lastFeedbackRound then lastFeedbackRound=round; lastFeedbackRevision=-1 end
+        if c<=lastFeedbackRevision then return end
+        lastFeedbackRevision=c
+        if Adventure.slot(LocalPlayer) then startVibration(false,.25,.08) end
+    end,
+})

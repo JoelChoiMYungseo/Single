@@ -1,0 +1,246 @@
+-- Plunger Launch 1.3.2-qa. Standalone revision of the shipped one-player rules.
+local Trial={name="Plunger",version="1.3.2-qa",state="ready",level=1,score=0,time=0,hint=""}
+local objects,reported={},{}
+local origin,anchor,previousHand,previousClock,lastText,lastMissing,tracking
+local cooldown,lastProgress,heartbeat,nextCheck=0,0,0,0
+local panelPosition,panelLeft,panelRight
+local faulted=false
+local function log(event,detail,interval)
+    local now=os.clock()
+    if interval and reported[event] and now-reported[event]<interval then return end
+    reported[event]=now
+    print("[PLUNGER QA] "..Trial.version.." "..event..(detail and " "..detail or ""))
+end
+local function object(name) return objects[name] end
+local function show(a,b,c)
+    local text=a..(b and "\n"..b or "")..(c and "\n"..c or "")
+    if text~=lastText then
+        local label=object("PlungerStatus") or GameObject.findGameObject("PlungerStatus")
+        if label then label:setText(text); lastText=text end
+    end
+end
+local function hint(text)
+    Trial.hint=text
+    Trial.hintUntil=os.clock()+2
+end
+local function inside(point,center,half)
+    return math.abs(point.x-center.x)<=half.x and math.abs(point.y-center.y)<=half.y and math.abs(point.z-center.z)<=half.z
+end
+local function hidePanel()
+    for _,name in ipairs({"HandPanel","HandPanelLabel"}) do
+        local item=object(name)
+        if item then item:setVisibility(false) end
+    end
+    panelPosition=nil; panelLeft=nil; panelRight=nil
+end
+local function clearMotion(reason)
+    if anchor then log("LATCH_CANCEL",reason) end
+    anchor=nil; previousHand=nil; panelLeft=nil; panelRight=nil
+    local marker=object("AimMarker")
+    if marker then marker:setVisibility(false) end
+end
+local function checkObjects(now)
+    if now<nextCheck and lastMissing=="" then return true end
+    nextCheck=now+.5
+    local names={"PortOrigin","PlungerStatus","AimMarker","HandPanel","HandPanelLabel","GoalPad"}
+    for i=0,4 do names[#names+1]="Anchor_"..i end
+    local missing={}
+    for _,name in ipairs(names) do
+        objects[name]=GameObject.findGameObject(name)
+        if not objects[name] then missing[#missing+1]=name end
+    end
+    local key=table.concat(missing,",")
+    if key~=lastMissing then
+        log(key=="" and "OBJECTS_READY" or "OBJECT_MISSING",key)
+        clearMotion("objects_changed"); hidePanel(); lastText=nil
+        lastMissing=key
+    end
+    if #missing>0 then
+        show("MAP OBJECT MISSING",missing[1],"REJOIN OR RESTORE MAP")
+        log("INPUT_BLOCKED",key,5)
+        return false
+    end
+    origin=object("PortOrigin").position
+    return true
+end
+local used={}
+local function begin(reason)
+    Trial.state="running"; Trial.score=0; Trial.time=0; Trial.hint=""
+    used={}; cooldown=0; lastProgress=os.clock()
+    clearMotion("start"); hidePanel()
+    setPlayerPosition(origin+Vec3.new(0,1.2,5),false)
+    log("START","level="..Trial.level.." reason="..reason)
+end
+local function fail(reason)
+    Trial.state="failed"
+    clearMotion(reason); hidePanel()
+    setPlayerPosition(origin+Vec3.new(0,1.2,1.25),false)
+    log("FAIL",reason)
+end
+local function swept(previous,current,center)
+    if not previous or not current then return false end
+    local movement=current-previous
+    local distance=movement:length()
+    if distance<.025 or distance>.8 or inside(previous,center,Vec3.new(.33,.24,.07)) then return false end
+    local low,high=0,1
+    for _,axis in ipairs({"x","y","z"}) do
+        local half=axis=="x" and .33 or (axis=="y" and .24 or .07)
+        if math.abs(movement[axis])<.000001 then
+            if math.abs(previous[axis]-center[axis])>half then return false end
+        else
+            local a=(center[axis]-half-previous[axis])/movement[axis]
+            local b=(center[axis]+half-previous[axis])/movement[axis]
+            low=math.max(low,math.min(a,b)); high=math.min(high,math.max(a,b))
+        end
+    end
+    return low<=high
+end
+local function clearPanel(validMotion)
+    if not panelPosition or (LocalPlayer.bodyPosition-panelPosition):length()>2.5 then
+        panelPosition=LocalPlayer.bodyPosition+Vec3.new(0,.2,.8)
+        panelLeft=nil; panelRight=nil
+        log("PANEL_READY","level="..Trial.level)
+    end
+    local plate,label=object("HandPanel"),object("HandPanelLabel")
+    plate.position=panelPosition; label.position=panelPosition+Vec3.new(0,0,-.09)
+    label:setText(Trial.level<3 and "SWIPE FOR\nNEXT LEVEL" or "SWIPE TO\nREPLAY")
+    plate:setVisibility(true); label:setVisibility(true)
+    local left,right=LocalPlayer.leftHandPosition,LocalPlayer.rightHandPosition
+    local hit=validMotion and (swept(panelLeft,left,panelPosition) or swept(panelRight,right,panelPosition))
+    panelLeft=left; panelRight=right
+    if hit then
+        log("PANEL_HIT","level="..Trial.level)
+        log(Trial.level<3 and "NEXT_LEVEL" or "REPLAY")
+        Trial.level=Trial.level%3+1; begin("panel")
+    else log("PANEL_WAIT","swipe through visible green panel",10) end
+end
+local function finish()
+    Trial.state="clear"; lastProgress=os.clock()
+    clearMotion("clear"); panelPosition=nil
+    startVibration(true,.3,.08); startVibration(false,.3,.08)
+    log("CLEAR","level="..Trial.level.." sockets="..Trial.score)
+end
+local function runMotion(dt,elapsed,validMotion)
+    local hand,rotation=LocalPlayer.rightHandPosition,LocalPlayer.rightHandRotation
+    local present=hand~=nil and rotation~=nil
+    if tracking~=present then
+        tracking=present; log(present and "TRACKING_READY" or "TRACKING_LOST","right_hand")
+    end
+    if not present then
+        clearMotion("tracking_lost")
+        show("RIGHT HAND TRACKING LOST","BRING RIGHT HAND INTO VIEW","WAIT FOR TRACKING TO RETURN")
+        return
+    end
+    local displacement=previousHand and (hand-previousHand):length() or 0
+    if not validMotion or displacement>.6 or (elapsed>0 and displacement/elapsed>20) then
+        if previousHand then log("MOTION_SKIPPED","frame_gap_or_pose_jump",5) end
+        clearMotion("invalid_motion_sample"); previousHand=hand
+        show("LEVEL "..Trial.level.." | SOCKETS "..Trial.score.."/"..(Trial.level+1),"HAND MOTION RESET","MOVE HAND STEADILY AND TRY AGAIN")
+        return
+    end
+    local velocity=previousHand and (hand-previousHand)/elapsed or Vec3.new(0,0,0)
+    previousHand=hand
+    cooldown=math.max(0,cooldown-dt)
+    local direction=Vec3.rotate(Vec3.new(0,0,1),rotation)
+    if not anchor and cooldown==0 then
+        local hit=rayCast(hand,direction)
+        if hit and hit.object and not hit.player and hit.distance<=12 then
+            local targetID=nil
+            for i=0,4 do
+                local target=object("Anchor_"..i)
+                if hit.object==target and inside(hit.point,target.position,Vec3.new(.77,1.52,.77)) then targetID=i; break end
+            end
+            if targetID and velocity:dot(direction)>1.4 then
+                anchor={point=hit.point,id=targetID,initial=(hit.point-hand):length(),time=0}
+                startVibration(false,.3,.08); log("LATCH","socket="..targetID)
+            elseif targetID then log("INPUT_REJECTED","flick_speed_under_1.4",5)
+            else log("INPUT_REJECTED","hit_is_not_a_socket",5) end
+        elseif velocity:dot(direction)>1.4 then
+            hint("AIM CLOSER AT AN ORANGE SOCKET")
+            log("INPUT_REJECTED",hit and "socket_beyond_12m_or_player" or "no_ray_target",5)
+        end
+    end
+    if anchor then
+        anchor.time=anchor.time+dt
+        local stretch=(anchor.point-hand):length()-anchor.initial
+        if stretch>.27 then
+            local delta=anchor.point-LocalPlayer.bodyPosition
+            if delta:length()<.1 then
+                log("INPUT_REJECTED","body_at_socket",5); clearMotion("body_at_socket")
+            else
+                local speed=math.min(5+stretch*4,12)
+                setPlayerVelocity(delta:getSafeNormal()*speed)
+                if not used[anchor.id] then
+                    used[anchor.id]=true; Trial.score=Trial.score+1; lastProgress=os.clock()
+                    log("SOCKET_USED","socket="..anchor.id.." score="..Trial.score)
+                else log("SOCKET_REUSED","socket="..anchor.id); hint("USE A DIFFERENT ORANGE SOCKET") end
+                log("LAUNCH","socket="..anchor.id.." stretch="..stretch.." speed="..speed)
+                startVibration(false,.3,.08); anchor=nil; cooldown=.5
+            end
+        elseif anchor.time>3 then
+            log("LATCH_TIMEOUT","pull_back_27cm_within_3s"); anchor=nil
+            hint("LATCH AGAIN THEN PULL BACK 27 CM")
+        else log("PULL_WAIT","stretch="..stretch,5) end
+    end
+    local marker=object("AimMarker")
+    marker:setVisibility(anchor~=nil)
+    if anchor then marker.position=anchor.point end
+    local p=LocalPlayer.bodyPosition-origin
+    if inside(p,Vec3.new(0,1,51),Vec3.new(3,2,2)) then
+        if Trial.score>=Trial.level+1 then finish(); return end
+        hint("USE MORE DIFFERENT SOCKETS FIRST")
+        log("FINISH_REJECTED","score="..Trial.score.." need="..(Trial.level+1),5)
+    end
+    if os.clock()-lastProgress>=15 then
+        log("PROGRESS_STALLED","level="..Trial.level.." score="..Trial.score.." latched="..tostring(anchor~=nil),10)
+    end
+    local title="LEVEL "..Trial.level.." | SOCKETS "..Trial.score.."/"..(Trial.level+1)
+    if anchor then show(title,"SOCKET "..(anchor.id+1).." LATCHED","PULL RIGHT HAND BACK 27 CM")
+    elseif Trial.hintUntil and os.clock()<Trial.hintUntil then show(title,Trial.hint,"FLICK THEN PULL TO LAUNCH")
+    elseif Trial.score>=Trial.level+1 then show(title,"ENOUGH SOCKETS USED","FOLLOW TUNNEL TO EXIT")
+    else show(title,"AIM AT AN ORANGE SOCKET","FLICK RIGHT HAND FORWARD") end
+end
+local function update()
+    local now=os.clock()
+    local elapsed=previousClock and now-previousClock or 0
+    previousClock=now
+    local validMotion=elapsed>0 and elapsed<=.1
+    local dt=math.min(math.max(elapsed,0),.05)
+    if not LocalPlayer or not LocalPlayer.bodyPosition or LocalPlayer.isInVStump then
+        clearMotion("waiting_for_player"); hidePanel()
+        log("WAIT_PLAYER","load map in CUSTOM",10); return
+    end
+    if not checkObjects(now) then return end
+    if now>=heartbeat then
+        heartbeat=now+15
+        log("HEARTBEAT","state="..Trial.state.." level="..Trial.level.." score="..Trial.score)
+    end
+    local p=LocalPlayer.bodyPosition-origin
+    if Trial.state=="ready" or Trial.state=="failed" then
+        hidePanel()
+        if inside(p,Vec3.new(0,1.2,4),Vec3.new(3,2.1,2)) then
+            log(Trial.state=="failed" and "RECOVER" or "ENTRY_START")
+            begin(Trial.state=="failed" and "retry" or "entry")
+        else
+            show(Trial.state=="failed" and "TRY AGAIN" or "PLUNGER LAUNCH 1.3.2-qa","FOLLOW GREEN ARROWS TO START","RIGHT HAND: FLICK THEN PULL")
+            log("WAIT_ENTRY","walk through green arrows",10)
+        end
+        return
+    end
+    if Trial.state=="clear" then
+        show(Trial.level<3 and "LEVEL CLEAR" or "ALL 3 LEVELS CLEAR","SWIPE THE GREEN PANEL",Trial.level<3 and "NEXT LEVEL" or "REPLAY FROM LEVEL 1")
+        clearPanel(validMotion); return
+    end
+    if p.y< -3 or math.abs(p.x)>4 or p.z<1 or p.z>55 then fail("out_of_bounds"); return end
+    hidePanel(); Trial.time=Trial.time+dt
+    runMotion(dt,elapsed,validMotion)
+end
+function tick()
+    if faulted then return end
+    local ok,message=pcall(update)
+    if not ok then
+        faulted=true; log("RUNTIME_ERROR",tostring(message)); log("RUN_STOPPED","save_log_and_rejoin")
+        pcall(function() clearMotion("exception"); hidePanel(); show("SCRIPT ERROR","SAVE LOG AND REJOIN ROOM") end)
+    end
+end
+log("BOOT","one_player_shipped_rules_revision")

@@ -1,0 +1,73 @@
+{
+  "name": "Build AssetBundles",
+  "summary": {
+    "buildStartTime": {
+      "ticks": 639312746034448237
+    },
+    "buildGUID": {
+      "data[0]": 0,
+      "data[1]": 0,
+      "data[2]": 0,
+      "data[3]": 0
+    },
+    "platformName": "Android",
+    "platformGroupName": "Android",
+    "subtarget": 0,
+    "options": 0,
+    "assetBundleOptions": 0,
+    "outputPath": "C:/Users/USER/Single/SquishyVerify/TempSquishySoloSDK/Another Axiom/GorillaTagCustomMapExample",
+    "crc": 2362756022,
+    "totalSize": 570003,
+    "totalTimeTicks": 171980366,
+    "totalErrors": 0,
+    "totalWarnings": 0,
+    "buildType": 2,
+    "buildResult": 1,
+    "multiProcessEnabled": false
+  },
+  "messages": [],
+  "files": [
+    {
+      "path": "C:/Users/USER/Single/SquishyVerify/squishyport_android/BuildPlayer-SquishyPort",
+      "role": "Scene",
+      "id": 0,
+      "totalSize": 43024
+    },
+    {
+      "path": "C:/Users/USER/Single/SquishyVerify/squishyport_android/BuildPlayer-SquishyPort.sharedAssets",
+      "role": "SharedAssets",
+      "id": 1,
+      "totalSize": 3190068
+    },
+    {
+      "path": "C:/Users/USER/Single/SquishyVerify/squishyport_android",
+      "role": "AssetBundle",
+      "id": 2,
+      "totalSize": 567479
+    },
+    {
+      "path": "C:/Users/USER/Single/SquishyVerify/squishyport_android.manifest",
+      "role": "AssetBundleTextManifest",
+      "id": 3,
+      "totalSize": 1304
+    },
+    {
+      "path": "C:/Users/USER/Single/SquishyVerify/GorillaTagCustomMapExample/CAB-4fb01d6466b3e0a86bebd5a39a0c1e77",
+      "role": "ResourcesFile",
+      "id": 4,
+      "totalSize": 4232
+    },
+    {
+      "path": "C:/Users/USER/Single/SquishyVerify/GorillaTagCustomMapExample",
+      "role": "ManifestAssetBundle",
+      "id": 5,
+      "totalSize": 1032
+    },
+    {
+      "path": "C:/Users/USER/Single/SquishyVerify/GorillaTagCustomMapExample.manifest",
+      "role": "AssetBundleTextManifest",
+      "id": 6,
+      "totalSize": 188
+    }
+  ]
+}

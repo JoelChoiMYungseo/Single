@@ -1,0 +1,40 @@
+Trial.name="Plunger"; Trial.width=4; Trial.depth=55
+Trial.help="PLUNGER: FLICK YOUR RIGHT HAND AT AN ANCHOR.\nPULL THAT HAND BACK TO LAUNCH. USE 2 / 3 / 4 ANCHORS, THEN EXIT."
+local anchor,used,cooldown=nil,{},0
+function Trial.reset() anchor=nil; used={}; cooldown=0 end
+function Trial.update(dt)
+ local hand=LocalPlayer.rightHandPosition
+ if not hand then anchor=nil; return end
+ local direction=forward(false)
+ cooldown=math.max(0,cooldown-dt)
+ if not anchor and cooldown==0 and direction and Trial.rightVelocity:dot(direction)>1.4 then
+  local hit=aim(false,12)
+  if hit then
+   for i=0,4 do
+    local t=object("Anchor_"..i)
+    if t and inside(hit.point,t.position,Vec3.new(.77,1.52,.77)) then
+     anchor={point=hit.point,id=i,initial=(hit.point-hand):length(),time=0}; trace(Trial.name, "LATCH", "anchor=" .. i); vibrate(false); break
+    end
+   end
+  end
+ end
+ if anchor then
+  local delta=anchor.point-LocalPlayer.bodyPosition
+  local stretch=(anchor.point-hand):length()-anchor.initial
+  anchor.time=anchor.time+dt
+  if stretch>.27 then
+    trace(Trial.name, "LAUNCH", "anchor=" .. anchor.id)
+    setPlayerVelocity(cap(delta:getSafeNormal()*(5+stretch*4),12))
+    if not used[anchor.id] then used[anchor.id]=true; Trial.score=Trial.score+1 end
+    vibrate(false)
+    anchor=nil; cooldown=.5
+  elseif anchor.time>3 then
+    trace(Trial.name, "LATCH_TIMEOUT", "anchor=" .. anchor.id)
+    anchor=nil
+  end
+ end
+ local marker=object("AimMarker")
+ if marker then marker:setVisibility(anchor~=nil); if anchor then marker.position=anchor.point end end
+ if Trial.score>=Trial.level+1 and inside(localBody(),Vec3.new(0,1,51),Vec3.new(3,2,2)) then Trial.finish() end
+end
+function Trial.hud() return "DISTINCT LAUNCHES "..Trial.score.."/"..(Trial.level+1) end

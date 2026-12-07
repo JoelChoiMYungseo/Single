@@ -1,0 +1,83 @@
+{
+  "results": [
+    {
+      "test": "Tests/test_tower_rules.py",
+      "exit": 0,
+      "tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.764s\n\nOK\n"
+    },
+    {
+      "test": "Tests/test_cart_multiplayer.py",
+      "exit": 0,
+      "tail": "PASS four clients ordered checkpoints, ranks, timeout, <=14 events/s\nPASS same-sample tie order, old round replay rejection, countdown departure cancellation\nPASS late spectator, authority departure, DNF, state recovery, next level\nPASS duplicate/dropped/reordered events, body and hand tracking interruption\nPASS sparse rows, old snapshots after phase signals, wrong round, malformed rows\nPASS repeated lobby return and fresh lower-ID authority recovery\n"
+    },
+    {
+      "test": "Tests/test_survivor_multiplayer.py",
+      "exit": 0,
+      "tail": "tate serialization across independent VMs\nPASS malformed snapshot safely preserves committed state\nPASS active roster cap and deterministic participant order\nPASS reordered commit/rows/begin apply atomically with duplicates\nPASS combat signal during snapshot does not change or roll back HP\nPASS all three shared waves and replay generation\nPASS ten-entry numeric/vector/player payloads, rolling event budget and rejection logs\nPASS lobby leave/reentry recovers on existing client VM\nPASS lower-ID late authority recovers existing committed round\nPASS admitted-ready, combat, wave-clear and failed state recover after low-ID join plus old-owner exit\n"
+    },
+    {
+      "test": "Tests/test_squishy_multiplayer.py",
+      "exit": 0,
+      "tail": "   \"late join restores clear state and fifth participant spectates\",\n    \"shared next-round restart rejects delayed previous-round events\",\n    \"delayed duplicate events converge; lost tracking recovers; departed owner releases ally\",\n    \"authority exit resumes complete shared state on next client\",\n    \"priority ownership revision survives older snapshot without mutating recovery model\",\n    \"reordered begin/rows/commit and lost ownership signal/row recover atomically\",\n    \"Virtual Stump exit and re-entry converge through the current common module\",\n    \"stateless lower-ID entrant inherits the running room before becoming authority\"\n  ]\n}\n"
+    },
+    {
+      "test": "Tests/test_hose_multiplayer.py",
+      "exit": 0,
+      "tail": "ion stops authoritative cleaning\nPASS four-client late join, authority departure, delayed departed-owner packets\nPASS lost snapshots recover and converge\nPASS team clear, hand-panel restart retries after packet loss, stale generation rejection\nPASS per-player exhaustion and refill after empty tank\nPASS lobby leave/re-entry recovers current authority term\nPASS fresh low-ID authority recovers level, round and participants from peers\nPASS tracking resume after a long frame creates no spray\nPASS malformed semantic snapshot rejects atomically without state mutation\nPASS fixed ten-field numeric/vector/player payload, <=14 events per rolling second\n"
+    },
+    {
+      "test": "Tests/test_plunger_multiplayer.py",
+      "exit": 0,
+      "tail": "PASS Plunger real PortNet, 2/4 independent VMs, local launch, distinct sockets, 3 stages, ranks, duplicate/drop/revision recovery, tracking loss, rejected claims, late/lower-ID join, lobby reentry, host migration, restart, launch latency with avatar travel, 14/s envelope\n"
+    },
+    {
+      "test": "Tests/Magnetic/run_multiplayer.py",
+      "exit": 0,
+      "tail": "PASS Magnetic: four independent clients, SDK pull/push, ordered gates, 3 levels, winner, duplicates, delayed/reordered packets, tracking loss/stall, late spectator, authority handoff, DNF, restart, <=20 events/s\nPASS Magnetic: two-client race, dropped transaction recovery, lobby exit/rejoin\nPASS Magnetic: lower-ID late authority recovery\nPASS Magnetic: first entrant generation, pre-race lower-ID recovery and waiting entrant departure\n"
+    },
+    {
+      "test": "Tests/Echo/test_multiplayer.py",
+      "exit": 0,
+      "tail": "PASS two independent clients, remote movement and pulse, duplicate events and state convergence\nPASS tracking loss and resumed discontinuity without false pulse\nPASS cover blocks hunter and synchronized pursuit state\nPASS four-client midround join, partial exit waits and shared team clear\nPASS shared restart, progression, delayed old-round snapshots and signals\nPASS authority departure, slot removal and old-authority rejection\nPASS packet loss recovery and shared out-of-bounds failure\nPASS numeric/Vec3/Player payloads, ten-item limit and <=14 events/client/second\n"
+    },
+    {
+      "test": "Tools/FightingTraining/test_multiplayer.py",
+      "exit": 0,
+      "tail": "rticipation without hardware buttons\"\n  ],\n  \"independent_vms\": 4,\n  \"source_sha256\": {\n    \"HandHit.txt\": \"7d1409cbd257660f00154eb3a2142ebf3d8e26c4e50d7a6b57fe8d622658aa6c\",\n    \"MultiplayerCommon.txt\": \"3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a\",\n    \"FightingDuel.txt\": \"e1daa3f714fde7a47729869913a2a6da899a94ad02264167cebc20c8e75deee8\",\n    \"FightingRun.txt\": \"ed3fd9f8f4fa6ee3a776f7f6fa7339d1de1146273e28aea9fc02e47d38875977\",\n    \"MultiplayerSources.json\": \"f70420fb3f9f26d2102bf268362a75f04c61c213027c4ec1068c2ec09f2eb835\"\n  },\n  \"sdk_validation\": \"separate Unity-SDK-validation.log\",\n  \"quest_two_devices\": \"not run\"\n}\n"
+    },
+    {
+      "test": "Tests/test_samurai.py",
+      "exit": 0,
+      "tail": "PASS remote participant sword, shared authoritative kill/XP and peer blade\nPASS simultaneous cut exactly once; tracking loss/resume has no phantom cut\nPASS shared wave transition and independent power/reach upgrades\nPASS four fighters, fifth spectator, fixed enemy pool and full late snapshot\nPASS low-ID recovery, host exit, delayed previous owner and lobby return\nPASS restart generations, dropped snapshots/signals recover and <=14 events/s\n"
+    },
+    {
+      "test": "Tests/test_multiplayer_common.py",
+      "exit": 0,
+      "tail": "PASS PortNet sparse snapshots, reordered duplicates, signal preemption, lobby/authority return, lower-ID recovery, stale authority and rolling budget\n"
+    },
+    {
+      "test": "Tests/test_diagnostics.py",
+      "exit": 0,
+      "tail": "PASS: diagnostics heartbeat, tracking recovery, frame gap, one fault and stopped partial run\n"
+    }
+  ],
+  "source_sha256": {
+    "CartRun.txt": "05092acddc7b20ee949a7bb3c40f7cba10524cef6072ac3130d94e9cc79367b0",
+    "EchoRun.txt": "b919fce6fd763e3a5ceac3d082b2ea6976120dc2dc11f8da9ac49097d80c95cc",
+    "FightingDuel.txt": "e1daa3f714fde7a47729869913a2a6da899a94ad02264167cebc20c8e75deee8",
+    "FightingRun.txt": "ed3fd9f8f4fa6ee3a776f7f6fa7339d1de1146273e28aea9fc02e47d38875977",
+    "HandHit.txt": "7d1409cbd257660f00154eb3a2142ebf3d8e26c4e50d7a6b57fe8d622658aa6c",
+    "HoseCleanerRun.txt": "c51e36f2e3d8df0d7242eb062477bd5c332876bfd52ea7882c1d1ab5aeeb382c",
+    "MagneticRun.txt": "550bac75327efc1193d54838296c0c9d04366d8acc44e094909abb0a90ee099a",
+    "MultiplayerCommon.txt": "3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a",
+    "PlungerMultiplayer.txt": "da095eaee8a06df1fb82f72d5c43176727cab4e418702dd11cbbb4f4317351ef",
+    "PlungerRun.txt": "24e33c34afb9bf6816f3e6dcde496a9f0d76821a1760fe478f3df3722f3d7652",
+    "SamuraiRun.txt": "efb242e3bb87c37975508fd338e8c346be581215e4ddb5fb4cc2748a9f86fb27",
+    "SquishyRun.txt": "9239dc011ac60cb646a6eb3bdfd329088d69a759ecba3de745ef513114cd3cae",
+    "SurvivorRun.txt": "207ecae3a67bbaccb045b8aefb1f924b8c6f26fc57a0d7d247a5847b9abfe021",
+    "TowerRun.txt": "3e511ffe7c9f0b7a432c85454c74100bb1ec53de2675e5b4069961ec3f1f5a86",
+    "TrialCommon.txt": "6404f7423a0076512f75b3bdc8f660bba8de637ffcbd7cddda6f38c25066a3d1",
+    "MultiplayerSources.json": "f70420fb3f9f26d2102bf268362a75f04c61c213027c4ec1068c2ec09f2eb835"
+  },
+  "changed_during_tests": []
+}

@@ -1,0 +1,6 @@
+PASS four clients ordered checkpoints, ranks, timeout, <=14 events/s
+PASS same-sample tie order, old round replay rejection, countdown departure cancellation
+PASS late spectator, authority departure, DNF, state recovery, next level
+PASS duplicate/dropped/reordered events, body and hand tracking interruption
+PASS sparse rows, old snapshots after phase signals, wrong round, malformed rows
+PASS repeated lobby return and fresh lower-ID authority recovery

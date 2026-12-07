@@ -1,0 +1,5 @@
+# Large SDK example scenes and baked textures are stored in Git LFS.
+GorillaTagPort/Assets/Scenes/Deprecated/ExampleMap_Uber.unity filter=lfs diff=lfs merge=lfs -text
+GorillaTagPort/Assets/Scenes/FunctionalityOverview_StartingZone.unity filter=lfs diff=lfs merge=lfs -text
+GorillaTagPort/Assets/OfficialMaps/Rotating_ProtoMines/Rotating_LM0_dir.tga filter=lfs diff=lfs merge=lfs -text
+GorillaTagPort/Assets/OfficialMaps/Rotating_Taiga/Rotating_LM0_dir.tga filter=lfs diff=lfs merge=lfs -text

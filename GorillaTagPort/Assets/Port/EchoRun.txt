@@ -1,0 +1,260 @@
+-- Compose HandHit + MultiplayerCommon + EchoRun. Coordinates below are map-local.
+local Echo = {
+    phase=0, level=1, result=0, elapsed=0, alert=0, pulse=0, target=0, blocked=0,
+    slots={0,0,0,0}, escaped=0, grace={0,0,0,0},
+    hunter=Vec3.new(0,1,30), heard=Vec3.new(0,1,30), revision=0,
+}
+local origin, net, lastClock
+local appliedRound, appliedSlot, appliedPhase = -1,0,-1
+local samples, objects = {},{}
+local nextPublish, nextInput, resultAge = 0,0,0
+local lastLabel, tracking, pulseUntil, pulseRevision = nil,nil,0,-1
+local nextPulseSignal=0
+local function log(event, detail) trace("Echo",event,detail) end
+local function object(name)
+    if not objects[name] then objects[name]=GameObject.findGameObject(name) end
+    return objects[name]
+end
+local function inside(p, center, half)
+    return math.abs(p.x-center.x)<=half.x and math.abs(p.y-center.y)<=half.y and math.abs(p.z-center.z)<=half.z
+end
+local function slotFor(id)
+    for i=1,4 do if Echo.slots[i]==id and id~=0 then return i end end
+    return 0
+end
+local function escaped(slot) return math.floor(Echo.escaped/2^(slot-1))%2==1 end
+local function livePlayer(id)
+    for _, player in ipairs(net:players()) do if player.playerID==id then return player end end
+    return nil
+end
+local function atEntry(player)
+    return player.bodyPosition and inside(player.bodyPosition-origin,Vec3.new(0,1.2,4),Vec3.new(3,2.1,2))
+end
+local function pack()
+    return {
+        {1,Vec3.new(Echo.phase,Echo.level,Echo.result),Vec3.new(Echo.elapsed,Echo.alert,Echo.pulse),Vec3.new(Echo.target,Echo.blocked,Echo.revision)},
+        {2,Echo.hunter,Echo.heard,resultAge},
+        {3,Vec3.new(Echo.slots[1],Echo.slots[2],Echo.slots[3]),Vec3.new(Echo.slots[4],Echo.escaped,0),0},
+        {4,Vec3.new(Echo.grace[1],Echo.grace[2],Echo.grace[3]),Echo.grace[4],0},
+    }
+end
+local function integer(v, low, high) return type(v)=="number" and v==v and v>=low and v<=high and v%1==0 end
+local function vector(v, maximum)
+    if type(v)~="userdata" and type(v)~="table" then return false end
+    local ok,x,y,z=pcall(function() return v.x,v.y,v.z end)
+    return ok and type(x)=="number" and type(y)=="number" and type(z)=="number"
+        and x==x and y==y and z==z
+        and math.abs(x)<=maximum and math.abs(y)<=maximum and math.abs(z)<=maximum
+end
+local function apply(rows)
+    local keyed,count={},0
+    for key,row in pairs(rows) do keyed[key]={key,row[1],row[2],row[3]}; count=count+1 end
+    local main,positions,roster,grace=keyed[1],keyed[2],keyed[3],keyed[4]
+    if count~=4 or not main or not positions or not roster or not grace then return end
+    local mode,timers,pursuit=main[2],main[3],main[4]
+    if not vector(mode,3) or not integer(mode.x,0,3) or not integer(mode.y,1,3) or not integer(mode.z,0,3)
+        or not vector(timers,10000000) or timers.x<0 or timers.y<0 or timers.y>5 or timers.z<0 or timers.z>1.5
+        or not vector(pursuit,2147483647) or not integer(pursuit.x,0,2147483647) or not integer(pursuit.y,0,1)
+        or not integer(pursuit.z,0,2147483647) or not vector(positions[2],100000) or not vector(positions[3],100000)
+        or type(positions[4])~="number" or positions[4]<0 or positions[4]>10000000
+        or not vector(roster[2],2147483647) or not vector(roster[3],2147483647) or not integer(roster[3].y,0,15)
+        or not vector(grace[2],2) or grace[2].x<0 or grace[2].y<0 or grace[2].z<0
+        or type(grace[3])~="number" or grace[3]<0 or grace[3]>2 then log("SNAPSHOT_INVALID","fields"); return end
+    local ids={roster[2].x,roster[2].y,roster[2].z,roster[3].x}
+    local seen={}
+    for _,id in ipairs(ids) do
+        if not integer(id,0,2147483647) or (id~=0 and seen[id]) then log("SNAPSHOT_INVALID","roster"); return end
+        seen[id]=true
+    end
+    Echo.phase,Echo.level,Echo.result=mode.x,mode.y,mode.z
+    Echo.elapsed,Echo.alert,Echo.pulse=timers.x,timers.y,timers.z
+    Echo.target,Echo.blocked,Echo.revision=pursuit.x,pursuit.y,pursuit.z
+    Echo.hunter,Echo.heard,resultAge=positions[2],positions[3],positions[4]
+    Echo.slots,Echo.escaped=ids,roster[3].y
+    Echo.grace={grace[2].x,grace[2].y,grace[2].z,grace[3]}
+end
+local function roster()
+    local present={}
+    for _,player in ipairs(net:players()) do present[player.playerID]=true end
+    for i=1,4 do
+        local id=Echo.slots[i]
+        if id~=0 and not present[id] then
+            log("PARTICIPANT_LEFT",tostring(id)); samples[id]=nil
+            if escaped(i) then Echo.escaped=Echo.escaped-2^(i-1) end
+            Echo.slots[i]=0; Echo.grace[i]=0
+        end
+    end
+    for _,player in ipairs(net:players()) do
+        if slotFor(player.playerID)==0 then
+            for i=1,4 do
+                if Echo.slots[i]==0 then
+                    Echo.slots[i]=player.playerID; Echo.grace[i]=2
+                    log("PARTICIPANT_JOIN",tostring(player.playerID)); break
+                end
+            end
+        end
+    end
+end
+local function begin()
+    if Echo.phase==1 then return end
+    Echo.level=Echo.phase==2 and Echo.level%3+1 or Echo.level
+    net:newRound()
+    Echo.phase=1; Echo.result=0; Echo.elapsed=0; Echo.alert=0; Echo.pulse=0
+    Echo.hunter=Vec3.new(0,1,30); Echo.heard=Echo.hunter
+    Echo.target=0; Echo.blocked=0; Echo.escaped=0; Echo.revision=0
+    samples={}; resultAge=0; pulseUntil=0; pulseRevision=-1
+    for i=1,4 do Echo.grace[i]=2 end
+    log("ROUND_START","round="..net.round.." level="..Echo.level)
+    net:publish(pack())
+end
+local function finish(phase,reason)
+    Echo.phase=phase; Echo.result=reason; Echo.alert=0; resultAge=0
+    log(phase==2 and "TEAM_CLEAR" or "TEAM_FAIL","reason="..reason)
+    net:publish(pack())
+end
+net=PortNet.new({
+    tag="SingleEchoNet",
+    log=function(event,detail) traceLimited("Echo",event,tostring(detail),2) end,
+    onSnapshot=function(rows) apply(rows) end,
+    onSignal=function(code,a,b,c,round)
+        -- A signal affects pulse presentation only. Gameplay always recovers atomically.
+        if code==1 and round==net.round and vector(a,2147483647) and integer(a.x,0,2147483647)
+            and a.x>pulseRevision then
+            pulseRevision=a.x; pulseUntil=os.clock()+1.5
+            if LocalPlayer and a.y==LocalPlayer.playerID then startVibration(false,.3,.08) end
+        end
+    end,
+    onAuthority=function(isLocal,previousID)
+        samples={}; pulseUntil=0; pulseRevision=-1
+        log("AUTHORITY_CHANGE",tostring(isLocal).." previous="..tostring(previousID))
+    end,
+    onRoster=function(players) log("ROSTER_CHANGED","count="..#players) end,
+    onInput=function(player,code)
+        if not origin or code~=1 or slotFor(player.playerID)==0 then return end
+        if Echo.phase~=1 and (Echo.phase==0 or resultAge>=2) and atEntry(player) then begin() end
+    end,
+})
+local function hear(player,pulse)
+    Echo.alert=2+Echo.level
+    local p=player.bodyPosition-origin
+    Echo.heard=Vec3.new(p.x,1,p.z); Echo.target=player.playerID
+    if pulse then
+        Echo.pulse=1.5; Echo.revision=Echo.revision+1
+        log("PULSE","player="..player.playerID)
+        if os.clock()>=nextPulseSignal then
+            nextPulseSignal=os.clock()+.25
+            if not net:signal(1,Vec3.new(Echo.revision,player.playerID,0),0,0) then log("PULSE_SIGNAL_COALESCED") end
+        end
+    end
+end
+local function simulate(dt,motionValid)
+    Echo.elapsed=Echo.elapsed+dt
+    Echo.alert=math.max(0,Echo.alert-dt); Echo.pulse=math.max(0,Echo.pulse-dt)
+    local count,exits=0,0
+    for i=1,4 do
+        local player=livePlayer(Echo.slots[i])
+        if player then
+            count=count+1; Echo.grace[i]=math.max(0,Echo.grace[i]-dt)
+            if escaped(i) then exits=exits+1
+            elseif player.bodyPosition and Echo.grace[i]==0 then
+                local p=player.bodyPosition-origin
+                if Echo.grace[i]==0 and (p.y< -3 or math.abs(p.x)>4 or p.z<1 or p.z>55) then finish(3,2); return end
+                if inside(p,Vec3.new(0,1,51),Vec3.new(3,2,2)) then
+                    Echo.escaped=Echo.escaped+2^(i-1); exits=exits+1
+                    log("PARTICIPANT_ESCAPED",tostring(player.playerID))
+                else
+                    local sample=samples[player.playerID] or {}
+                    local hand=player.rightHandPosition
+                    if (hand~=nil)~=sample.tracked then log(hand and "INPUT_TRACKING_READY" or "INPUT_TRACKING_LOST",tostring(player.playerID)) end
+                    local movement=hand and sample.hand and hand-sample.hand
+                    local swinging=motionValid and movement and movement:length()<=.8 and movement:length()/dt>2.4
+                    if swinging and not sample.swinging then hear(player,true) end
+                    if player.velocity and player.velocity:length()>2.5-Echo.level*.3 then hear(player,false) end
+                    sample.hand=hand; sample.swinging=swinging and true or false; sample.tracked=hand~=nil
+                    samples[player.playerID]=sample
+                end
+            end
+        end
+    end
+    if count==0 then Echo.phase=0; Echo.alert=0; return end
+    if exits==count then finish(2,0); return end
+    Echo.blocked=0
+    if Echo.alert>0 then
+        local delta=Echo.heard-Echo.hunter
+        local nextPos=Echo.hunter+delta:getSafeNormal()*math.min(delta:length(),dt*(1+Echo.level*.5))
+        for i=0,4 do
+            local cover=object("SoundCover_"..i)
+            if cover and inside(nextPos,cover.position-origin,Vec3.new(1.35,2,1.35)) then Echo.blocked=1 end
+        end
+        if Echo.blocked==0 then Echo.hunter=nextPos end
+    end
+    for i=1,4 do
+        local player=livePlayer(Echo.slots[i])
+        if player and player.bodyPosition and not escaped(i) and Echo.grace[i]==0
+            and (Echo.hunter-(player.bodyPosition-origin)):length()<.85 then finish(3,1); return end
+    end
+end
+local function render()
+    local slot=slotFor(LocalPlayer.playerID)
+    local changed=appliedRound~=net.round or appliedSlot~=slot
+    if Echo.phase==1 and slot>0 and changed then
+        setPlayerPosition(origin+Vec3.new((slot-2.5)*.55,1.2,5),false)
+        log("LOCAL_JOIN","slot="..slot.." round="..net.round)
+    elseif Echo.phase==3 and slot>0 and (changed or appliedPhase~=3) then
+        setPlayerPosition(origin+Vec3.new((slot-2.5)*.55,1.2,1.25),false)
+    end
+    if appliedRound~=net.round then pulseUntil=0; pulseRevision=-1 end
+    if Echo.phase==2 and appliedPhase~=2 and slot>0 then startVibration(false,.3,.08) end
+    appliedRound,appliedSlot,appliedPhase=net.round,slot,Echo.phase
+    local enemy=object("Opponent")
+    if enemy then enemy.position=origin+Echo.hunter end
+    for i=0,4 do
+        local cover=object("SoundCover_"..i)
+        if cover then cover:setVisibility(Echo.phase==1 and (Echo.pulse>0 or os.clock()<pulseUntil)) end
+    end
+    local count,exits=0,0
+    for i=1,4 do if Echo.slots[i]~=0 then count=count+1; if escaped(i) then exits=exits+1 end end end
+    local text="CO-OP ECHO | "..count.."/4\nFOLLOW GREEN ARROWS TO START"
+    if Echo.phase==1 then
+        text="L"..Echo.level.." | ESCAPED "..exits.."/"..count.."\n"..
+            (Echo.alert>0 and (Echo.blocked==1 and "HUNTER BLOCKED BY COVER" or "HEARD! SLOW DOWN / HIDE") or "QUIET - REACH EXIT")
+        if slot==0 then text=text.."\nSPECTATING - ROOM FULL" elseif escaped(slot) then text=text.."\nWAIT FOR YOUR TEAM" end
+    elseif Echo.phase==2 then text="TEAM ESCAPED!\nRETURN TO GREEN ARROWS FOR "..(Echo.level<3 and "NEXT LEVEL" or "REPLAY")
+    elseif Echo.phase==3 then text="TEAM FAILED\nRETURN TO GREEN ARROWS TO RETRY" end
+    if not net.ready then text="SYNCING CO-OP ROOM..." end
+    local label=object("EchoStatus")
+    if label and text~=lastLabel then label:setText(text); lastLabel=text end
+end
+function onEvent(tag,data) net:onEvent(tag,data) end
+function tick()
+    local now=os.clock()
+    local elapsed=lastClock and now-lastClock or 0
+    lastClock=now
+    local dt=math.min(math.max(elapsed,0),.05)
+    net:tick(dt)
+    if not playerReady("Echo") then origin=nil; samples={}; appliedSlot=0; return end
+    if not origin then
+        local marker=object("PortOrigin")
+        if not marker then log("ORIGIN_MISSING"); return end
+        origin=marker.position
+        for _,name in ipairs({"HandPanel","HandPanelLabel"}) do
+            local panel=object(name)
+            if panel then panel:setVisibility(false) end
+        end
+    end
+    local tracked=LocalPlayer.rightHandPosition~=nil
+    if tracking~=tracked then tracking=tracked; log(tracked and "TRACKING_READY" or "TRACKING_LOST") end
+    if elapsed>.1 then samples={}; traceLimited("Echo","MOTION_SKIPPED",tostring(elapsed),2) end
+    if not net.ready then render(); return end
+    if net:isAuthority() then
+        roster()
+        if Echo.phase==1 then simulate(dt,elapsed>0 and elapsed<=.1) else resultAge=resultAge+dt end
+    end
+    if atEntry(LocalPlayer) and Echo.phase~=1 and now>=nextInput then net:input(1,0,0,0); nextInput=now+.5 end
+    render()
+    if net:isAuthority() and now>=nextPublish then net:publish(pack()); nextPublish=now+.25 end
+end
+installDiagnostics("Echo",function()
+    return "phase="..Echo.phase.." round="..net.round.." authority="..tostring(net:isAuthority()).." ready="..tostring(net.ready)
+end)
+reportBoot("Echo")

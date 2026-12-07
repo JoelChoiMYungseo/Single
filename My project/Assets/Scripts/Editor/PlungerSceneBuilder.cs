@@ -137,8 +137,8 @@ public static class PlungerSceneBuilder
         var feedbackSo = new SerializedObject(feedback);
         MakeAssetsUtil.SetRef(feedbackSo, "leftHandAudio", leftAudio);
         MakeAssetsUtil.SetRef(feedbackSo, "rightHandAudio", rightAudio);
+        MakeAssetsUtil.SetRef(feedbackSo, "boundLocomotion", locomotion);
         feedbackSo.ApplyModifiedPropertiesWithoutUndo();
-        feedback.Bind(locomotion);
 
         // root는 래퍼(player)가 아니라 autoHandPlayer.gameObject다 — PlungerLocomotion이 실제로
         // 그 오브젝트의 Rigidbody를 움직이므로, 래퍼를 넣으면 Position/Teleport가 스폰 위치에 얼어붙는다.
@@ -191,8 +191,8 @@ public static class PlungerSceneBuilder
         var faceStick = faceGo.AddComponent<MonsterFaceStick>();
         var faceStickSo = new SerializedObject(faceStick);
         MakeAssetsUtil.SetRef(faceStickSo, "monster", monster);
+        MakeAssetsUtil.SetRef(faceStickSo, "boundLocomotion", locomotion);
         faceStickSo.ApplyModifiedPropertiesWithoutUndo();
-        faceStick.Bind(locomotion);
     }
 }
 #endif

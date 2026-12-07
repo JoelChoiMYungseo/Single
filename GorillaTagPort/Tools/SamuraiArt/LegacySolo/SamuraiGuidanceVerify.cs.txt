@@ -1,0 +1,175 @@
+// Copy into Assets/Editor of the dedicated SamuraiArtVerify project.
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+public static class SamuraiGuidanceVerify
+{
+    private static string Output => Environment.GetEnvironmentVariable("SAMURAI_ART_OUTPUT")
+        ?? Path.Combine(Path.GetDirectoryName(Application.dataPath),"SamuraiArtEvidence");
+    private static Transform Arena => GameObject.Find("SamuraiPortContent").transform;
+
+    public static void Run()
+    {
+        Directory.CreateDirectory(Output);
+        SamuraiPortBuilder.Build();
+        string before=ColliderSignature();
+        string markers=MarkerSignature();
+        SamuraiGuidanceArt.Apply(Arena);
+        SamuraiGuidanceArt.Apply(Arena);
+        Require(before==ColliderSignature(),"Gameplay collider signature changed.");
+        Require(markers==MarkerSignature(),"Gameplay/status transforms changed.");
+        Require(Arena.Cast<Transform>().Count(t=>t.name==SamuraiGuidanceArt.RootName)==1,"Duplicate guidance root.");
+        Require(Arena.Cast<Transform>().Count(t=>t.name=="SamuraiHelp")==1,"Duplicate SamuraiHelp.");
+        foreach(var node in Arena.GetComponentsInChildren<Transform>(true))
+            Require(node.localScale.x>0 && node.localScale.y>0 && node.localScale.z>0,"Non-positive scale "+node.name);
+        foreach(var text in Arena.GetComponentsInChildren<TextMesh>(true))
+        {
+            CheckText(text);
+            Require(text.GetComponent<MeshRenderer>().sharedMaterial.shader.name=="GUI/Depth Text Shader","Text lacks depth background occlusion "+text.name);
+        }
+
+        var camera=new GameObject("SamuraiArtQA Camera").AddComponent<Camera>();
+        camera.fieldOfView=66;
+        camera.nearClipPlane=.05f;
+        camera.farClipPlane=150;
+        camera.transform.position=new Vector3(0,1.62f,1);
+        var worst=string.Join("\n",Enumerable.Repeat(new string('W',36),3));
+        for(int i=1;i<=5;i++)
+        {
+            var text=GameObject.Find("SamuraiStatus_"+i).GetComponent<TextMesh>();
+            text.text=worst;
+            Measure(text,6.05f,1.30f,camera);
+        }
+        var help=GameObject.Find("SamuraiHelp").GetComponent<TextMesh>();
+        help.text=worst;
+        Measure(help,6.05f,1.30f,camera);
+        foreach(var name in new[]{"SamuraiSwordGuide","SamuraiUpgradeGuide"})
+        {
+            var text=GameObject.Find(name).GetComponent<TextMesh>();
+            Measure(text,name=="SamuraiSwordGuide"?3.15f:5.60f,
+                name=="SamuraiSwordGuide"?1.05f:1.30f,camera);
+        }
+        SetStatus("SAMURAI BAMBOO\nWALK THROUGH GREEN ARROWS\nBODY ENTRY STARTS THE RUN",true);
+        help.text="RIGHT HAND: SWING TO CUT\nKEEP MOVING AND WATCH YOUR HP\nCLEAR THE WAVE CUT TARGET";
+        EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        Render(camera,new Vector3(0,1.62f,.62f),new Vector3(0,1.95f,5.75f),"01-entry.png");
+        Render(camera,new Vector3(-.25f,1.62f,1.9f),new Vector3(-4.10f,1.67f,1.45f),"02-right-hand-guide.png");
+        Render(camera,new Vector3(-3.3f,1.62f,12f),new Vector3(-7.05f,1.9f,7.30f),"03-help.png");
+
+        SetStatus("WAVE 3/3 | 60s | CUT 0/7\nHP 6/6 | XP 0/8\nPOWER 1 | REACH 0.96m",false);
+        for(int i=1;i<=3;i++)
+        {
+            var spirit=GameObject.Find("SamuraiSpirit_"+i).transform;
+            spirit.position=new Vector3((i-2)*2.3f,0,21.5f);
+            spirit.rotation=Quaternion.Euler(0,180,0);
+        }
+        Render(camera,new Vector3(0,1.62f,15.5f),new Vector3(0,1.85f,26.8f),"04-wave.png");
+        for(int i=1;i<=3;i++) GameObject.Find("SamuraiSpirit_"+i).transform.position=new Vector3(0,-30,0);
+        foreach(var key in new[]{"Power","Reach"})
+        {
+            float x=key=="Power"?-3.7f:3.7f;
+            GameObject.Find("Samurai"+key+"Pad").transform.position=new Vector3(x,.035f,9);
+            GameObject.Find("Samurai"+key+"Label").transform.position=new Vector3(x,1.4f,7.52f);
+        }
+        SetStatus("UPGRADE | 18s\nGOLD POWER / BLUE REACH\nSTEP OUT THEN ENTER A CIRCLE",false);
+        help.text="WALK INTO ONE COLORED CIRCLE\nIF INSIDE, STEP OUT THEN REENTER\nGOLD POWER / BLUE +0.32m REACH";
+        Render(camera,new Vector3(0,1.62f,13.7f),new Vector3(0,1.5f,7.6f),"05-upgrade.png");
+        Render(camera,new Vector3(4,1.62f,12f),new Vector3(7.05f,1.9f,7.17f),"06-upgrade-guide.png");
+        SetStatus("TEAM DEFEATED\nBACK AT THE ENTRY\nFOLLOW GREEN ARROWS TO RETRY",true);
+        Render(camera,new Vector3(0,1.62f,1.25f),new Vector3(0,2.0f,5.75f),"07-retry.png");
+        SetStatus("MAP PAUSED - MISSING OBJECT\nSamuraiReachLabel\nRELOAD MAP IN CUSTOM MODE",true);
+        Render(camera,new Vector3(0,1.62f,1.25f),new Vector3(0,2.0f,5.75f),"08-missing-object.png");
+
+        Physics.SyncTransforms();
+        var hits=Physics.CapsuleCastAll(new Vector3(0,.5f,.62f),new Vector3(0,1.5f,.62f),.3f,
+            Vector3.forward,10.3f,~0,QueryTriggerInteraction.Ignore);
+        Require(!hits.Any(h=>h.collider.transform.IsChildOf(Arena)),"Entry-to-arena lane blocked.");
+        var guide=Arena.Find(SamuraiGuidanceArt.RootName);
+        Require(guide.GetComponentsInChildren<Collider>(true).Length==0,"Guidance has collision.");
+        foreach(var point in new[]{new Vector3(-3.7f,1.2f,9),new Vector3(3.7f,1.2f,9)})
+            Require(!Physics.CheckSphere(point,.4f,~0,QueryTriggerInteraction.Ignore),"Upgrade body centre obstructed.");
+        File.WriteAllText(Path.Combine(Output,"verification.txt"),
+            "Unity "+Application.unityVersion+"\n"+
+            "PASS Apply twice, one root/help, gameplay colliders and marker transforms preserved.\n"+
+            "PASS all text ASCII, built-in font, depth shader and positive scales.\n"+
+            "PASS 3x36 widest glyphs fit all five status boards and SamuraiHelp.\n"+
+            "PASS entry-to-arena capsule and both upgrade body centres.\n"+
+            "All captures use eye height 1.62m. States staged in Editor. Quest gameplay pending.\n");
+        Debug.Log("[SamuraiGuidanceQA] PASS - source guidance and eight eye-height captures.");
+        AssetDatabase.SaveAssets();
+    }
+
+    private static string ColliderSignature() => string.Join("|",Arena.GetComponentsInChildren<Collider>(true)
+        .OrderBy(c=>c.name).Select(c=>c.name+":"+c.transform.localPosition+":"+c.transform.localRotation+
+            ":"+c.transform.localScale+":"+EditorJsonUtility.ToJson(c)));
+
+    private static string MarkerSignature() => string.Join("|",Arena.GetComponentsInChildren<Transform>(true)
+        .Where(t=>t.name=="Blade" || t.name.StartsWith("Blade_") || t.name.StartsWith("SamuraiSpirit_") ||
+            t.name.StartsWith("SamuraiStatus_") || t.name=="Entry" || t.name=="Courtyard" ||
+            t.name.StartsWith("SamuraiPower") || t.name.StartsWith("SamuraiReach"))
+        .OrderBy(t=>t.name).Select(t=>t.name+":"+t.localPosition+":"+t.localRotation+":"+t.localScale));
+
+    private static void CheckText(TextMesh text)
+    {
+        string[] lines=text.text.Split('\n');
+        Require(lines.Length<=3,"More than three text lines "+text.name);
+        Require(lines.All(line=>line.Length<=36),"Text wider than contract "+text.name);
+        Require(text.text.All(c=>c=='\n'|| c>=32 && c<=126),"Non-ASCII text "+text.name);
+        Require(text.text.Where(c=>c!='\n').All(c=>text.font.HasCharacter(c)),"Missing built-in font glyph "+text.name);
+    }
+
+    private static void Measure(TextMesh text,float width,float height,Camera camera)
+    {
+        var temp=new RenderTexture(128,128,24);
+        camera.targetTexture=temp;
+        camera.Render();
+        camera.targetTexture=null;
+        Object.DestroyImmediate(temp);
+        Bounds bounds=text.GetComponent<Renderer>().bounds;
+        var local=text.transform.parent.InverseTransformVector(bounds.size);
+        // Bounds are world AABBs. Project the eight world corners into the text's frame.
+        Vector3 min=new Vector3(float.PositiveInfinity,float.PositiveInfinity,float.PositiveInfinity);
+        Vector3 max=-min;
+        foreach(int x in new[]{-1,1})
+        foreach(int y in new[]{-1,1})
+        foreach(int z in new[]{-1,1})
+        {
+            Vector3 p=text.transform.InverseTransformPoint(bounds.center+Vector3.Scale(bounds.extents,new Vector3(x,y,z)));
+            min=Vector3.Min(min,p); max=Vector3.Max(max,p);
+        }
+        Vector3 dimensions=Vector3.Scale(max-min,text.transform.lossyScale);
+        Require(dimensions.x<=width && dimensions.y<=height,
+            $"Clipped text {text.name}: {dimensions} within {width}x{height}");
+        Debug.Log($"[SamuraiGuidanceQA] Text {text.name} world bounds {dimensions}");
+    }
+
+    private static void SetStatus(string message,bool entry)
+    {
+        for(int i=1;i<=5;i++)
+            GameObject.Find("SamuraiStatus_"+i).GetComponent<TextMesh>().text=((i==1)==entry)?message:"";
+    }
+
+    private static void Require(bool condition,string message)
+    {
+        if(!condition) throw new InvalidOperationException(message);
+    }
+
+    private static void Render(Camera camera,Vector3 point,Vector3 target,string file)
+    {
+        camera.transform.SetPositionAndRotation(point,Quaternion.LookRotation(target-point));
+        var texture=new RenderTexture(1600,1000,24){antiAliasing=4};
+        camera.targetTexture=texture;
+        camera.Render();
+        RenderTexture.active=texture;
+        var image=new Texture2D(1600,1000,TextureFormat.RGB24,false);
+        image.ReadPixels(new Rect(0,0,1600,1000),0,0); image.Apply();
+        File.WriteAllBytes(Path.Combine(Output,file),image.EncodeToPNG());
+        camera.targetTexture=null; RenderTexture.active=null;
+        Object.DestroyImmediate(image); Object.DestroyImmediate(texture);
+    }
+}

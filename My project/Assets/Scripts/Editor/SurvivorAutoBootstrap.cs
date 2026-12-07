@@ -1,21 +1,19 @@
 #if UNITY_EDITOR
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>씬 구성을 자동으로 한 번만 실행하는 부트스트랩. 사용자가 메뉴를 직접 누르지 않아도
-/// 에디터가 스크립트를 로드하는 시점에 SurvivorSceneBuilder를 돌려 플레이 가능한 상태로 만든다.
-///
-/// 한 번 실행되면 EditorPrefs에 표시를 남겨 다시는 동작하지 않는다. 즉 매 도메인 리로드마다
-/// 씬을 덮어쓰지 않는다. 역할을 다한 뒤에는 이 파일을 삭제해도 무방하며, 다시 구성하고 싶으면
-/// Tools > Survivor > Build Game 메뉴를 쓰면 된다.</summary>
+/// <summary>GAME1 씬이 없는 최초 설치에만 씬을 생성한다.
+/// 기존 씬은 사용자가 명시적으로 Build Game을 선택한 경우에만 재구성한다.</summary>
 public static class SurvivorAutoBootstrap
 {
     private const string DoneKey = "VRGame.Survivor.AutoBootstrapDone.v1";
+    private const string ScenePath = "Assets/Scenes/Game1 tang.unity";
 
     [InitializeOnLoadMethod]
     private static void OnLoad()
     {
-        if (EditorPrefs.GetBool(DoneKey, false))
+        if (EditorPrefs.GetBool(DoneKey, false) || File.Exists(ScenePath))
         {
             return;
         }
@@ -26,7 +24,7 @@ public static class SurvivorAutoBootstrap
 
     private static void RunOnce()
     {
-        if (EditorPrefs.GetBool(DoneKey, false))
+        if (EditorPrefs.GetBool(DoneKey, false) || File.Exists(ScenePath))
         {
             return;
         }
@@ -37,11 +35,12 @@ public static class SurvivorAutoBootstrap
             return;
         }
 
-        EditorPrefs.SetBool(DoneKey, true);
-
         try
         {
             SurvivorSceneBuilder.BuildGame();
+            if (!File.Exists(ScenePath))
+                throw new System.InvalidOperationException($"씬 생성 후에도 {ScenePath}를 찾을 수 없습니다.");
+            EditorPrefs.SetBool(DoneKey, true);
             Debug.Log("[Survivor] 자동 구성 완료 — ▶ Play 를 누르고 WASD 로 이동하세요.");
         }
         catch (System.Exception exception)
@@ -55,7 +54,7 @@ public static class SurvivorAutoBootstrap
     private static void ResetFlag()
     {
         EditorPrefs.DeleteKey(DoneKey);
-        Debug.Log("[Survivor] 부트스트랩 플래그를 초기화했습니다. 다음 스크립트 리로드 때 다시 구성됩니다.");
+        Debug.Log("[Survivor] 부트스트랩 플래그를 초기화했습니다. GAME1 씬이 없을 때만 다음 스크립트 리로드에서 구성됩니다.");
     }
 }
 #endif

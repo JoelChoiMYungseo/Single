@@ -1,0 +1,248 @@
+-- Magnetic Run standalone release, based on the shipped one-player course.
+local build="1.3.2-qa"
+local Trial={name="Magnetic",state="ready",level=1,score=0,time=0,objects={}}
+local origin,lastClock,lastText,panelPosition
+local previous,handCooldown,polarity={},{0,0},{1,1}
+local panelPrevious,used={},{}
+local notices,objectState={},nil
+local trackingState,lastProgress,lastHeartbeat="",0,0
+local missingScan,missingName=0,nil
+local zero=Vec3.new(0,0,0)
+local required={"PortOrigin","MagneticStatus","HandPanel","HandPanelLabel",
+    "MetalGate_0","MetalGate_1","MetalGate_2","GravityZone_0","GravityZone_1","GravityZone_2",
+    "StartPad","Runway","GoalPad"}
+
+local function trace(event,detail)
+    print("[SINGLE QA] Magnetic "..event.." build="..build..(detail and " "..detail or ""))
+end
+local function limited(event,detail,interval)
+    local now=os.clock()
+    local key=event..":"..(event=="OBJECT_MISSING" and (detail or "") or "")
+    if notices[key] and now-notices[key]<(interval or 6) then return end
+    notices[key]=now
+    trace(event,detail)
+end
+local function object(name)
+    if not Trial.objects[name] then Trial.objects[name]=GameObject.findGameObject(name) end
+    return Trial.objects[name]
+end
+local function inside(point,center,half)
+    return point and math.abs(point.x-center.x)<=half.x and math.abs(point.y-center.y)<=half.y and math.abs(point.z-center.z)<=half.z
+end
+local function cap(value,maximum)
+    local length=value:length()
+    return length>maximum and value*(maximum/length) or value
+end
+local function show(text)
+    if text==lastText then return end
+    local label=object("MagneticStatus") or object("EntryInstruction")
+    if label then label:setText(text); lastText=text end
+end
+local function panel(action)
+    local plate,label=object("HandPanel"),object("HandPanelLabel")
+    if not plate or not label then return false end
+    plate:setVisibility(action~=nil); label:setVisibility(action~=nil)
+    if not action then panelPrevious={}; return false end
+    plate.position=panelPosition
+    label.position=panelPosition+Vec3.new(0,0,-.09)
+    label:setText(action)
+    local hit=false
+    for hand=1,2 do
+        local point=hand==1 and LocalPlayer.leftHandPosition or LocalPlayer.rightHandPosition
+        local last=panelPrevious[hand]
+        if point and last then
+            local movement=point-last
+            local length=movement:length()
+            local offset=panelPosition-last
+            if length>=.025 and length<=.9 and offset:length()>.36 then
+                local fraction=math.max(0,math.min(1,offset:dot(movement)/(length*length)))
+                if (offset-movement*fraction):length()<=.36 then hit=true end
+            end
+        end
+        panelPrevious[hand]=point
+    end
+    return hit
+end
+local function checkObjects(now)
+    if now<missingScan then return missingName==nil end
+    missingScan=now+.5
+    missingName=nil
+    for _,name in ipairs(required) do
+        local found=GameObject.findGameObject(name)
+        Trial.objects[name]=found
+        if not found then
+            limited("OBJECT_MISSING",name,10)
+            if not missingName then missingName=name end
+        end
+    end
+    local ready=missingName==nil
+    if ready~=objectState then
+        objectState=ready
+        trace(ready and "OBJECTS_READY" or "INPUT_BLOCKED",ready and "all course references resolved" or "required object missing")
+        lastText=nil
+    end
+    if ready then origin=object("PortOrigin").position end
+    return ready
+end
+local function begin(reason)
+    Trial.state="running"; Trial.score=0; Trial.time=0
+    used={}; previous={}; handCooldown={0,0}; polarity={1,1}
+    panelPrevious={}; lastProgress=os.clock()
+    setPlayerPosition(origin+Vec3.new(0,1.2,5),false)
+    panel(nil)
+    trace("START","level="..Trial.level.." reason="..reason)
+end
+local function fail(reason)
+    Trial.state="failed"
+    previous={}; panelPrevious={}
+    setPlayerPosition(origin+Vec3.new(0,1.2,1.25),false)
+    panelPosition=origin+Vec3.new(0,1.4,2.2)
+    trace("FAIL","level="..Trial.level.." reason="..reason.." score="..Trial.score)
+end
+local function finish()
+    Trial.state="clear"
+    panelPosition=LocalPlayer.bodyPosition+Vec3.new(0,.2,.8)
+    panelPrevious={}; previous={}
+    startVibration(true,.3,.08); startVibration(false,.3,.08)
+    trace("CLEAR","level="..Trial.level.." panels="..Trial.score.." seconds="..string.format("%.1f",Trial.time))
+end
+local function nextPanel()
+    local closest,distance=1,math.huge
+    for index=0,2 do
+        if not used[index] then
+            local gate=object("MetalGate_"..index)
+            local range=(gate.position-LocalPlayer.bodyPosition):length()
+            if range<distance then closest=index+1; distance=range end
+        end
+    end
+    return closest
+end
+local function gesture(hand,point,direction,speed)
+    if handCooldown[hand]>0 then limited("INPUT_REJECT","hand="..hand.." cooldown",5); return end
+    local hit=rayCast(point,direction)
+    if not hit or not hit.object then limited("INPUT_REJECT","hand="..hand.." no surface in aim",5); return end
+    if hit.player then limited("INPUT_REJECT","hand="..hand.." aimed at player",5); return end
+    if hit.distance>16 then limited("INPUT_REJECT","hand="..hand.." target beyond16m",5); return end
+    local index
+    for candidate=0,2 do
+        if inside(hit.point,object("MetalGate_"..candidate).position,Vec3.new(.52,1.22,2.52)) then index=candidate; break end
+    end
+    if index==nil then limited("INPUT_REJECT","hand="..hand.." surface is not a metal panel",5); return end
+    polarity[hand]=speed<0 and 1 or -1
+    handCooldown[hand]=.3
+    startVibration(hand==1,.3,.08)
+    local force=(hit.point-LocalPlayer.bodyPosition):getSafeNormal()*polarity[hand]*math.min(5,2+math.abs(speed))
+    -- Local SDK movement remains responsive for repeat use of an already counted panel.
+    setPlayerVelocity(cap(LocalPlayer.velocity+force,10))
+    if not used[index] then
+        used[index]=true; Trial.score=Trial.score+1; lastProgress=os.clock()
+        trace("PROGRESS","level="..Trial.level.." panel="..(index+1).." count="..Trial.score.." action="..(polarity[hand]==1 and "pull" or "push"))
+    else limited("MAGNET_REPEAT","panel="..(index+1).." action="..(polarity[hand]==1 and "pull" or "push"),3) end
+end
+local function motion(elapsed)
+    local valid=elapsed>0 and elapsed<=.1
+    for hand=1,2 do
+        local point=hand==1 and LocalPlayer.leftHandPosition or LocalPlayer.rightHandPosition
+        local rotation=hand==1 and LocalPlayer.leftHandRotation or LocalPlayer.rightHandRotation
+        local sample=previous[hand]
+        handCooldown[hand]=math.max(0,handCooldown[hand]-math.min(elapsed,.1))
+        if point and rotation and sample and valid then
+            -- Subtract body translation so ordinary locomotion cannot fabricate a hand stroke.
+            local delta=(point-LocalPlayer.bodyPosition)-(sample.point-sample.body)
+            if delta:length()<=.6 then
+                local direction=Vec3.rotate(Vec3.new(0,0,1),rotation)
+                local speed=(delta/elapsed):dot(direction)
+                if math.abs(speed)>1.35 and math.abs(speed)<=24 then gesture(hand,point,direction,speed)
+                else limited("INPUT_WAIT","aim at metal then move hand along aim axis",8) end
+            else limited("MOTION_SKIPPED","hand="..hand.." position discontinuity",5) end
+        end
+        previous[hand]=point and rotation and {point=point,body=LocalPlayer.bodyPosition} or nil
+    end
+end
+local function run()
+    local now=os.clock()
+    local elapsed=lastClock and math.max(0,now-lastClock) or 0
+    lastClock=now
+    if not LocalPlayer or not LocalPlayer.bodyPosition or not LocalPlayer.velocity then
+        previous={}; panelPrevious={}; limited("WAIT_PLAYER","SDK body or velocity unavailable",10); return
+    end
+    if LocalPlayer.isInVStump then
+        previous={}; panelPrevious={}; limited("WAIT_IN_LOBBY","enter CUSTOM map",10); return
+    end
+    if not checkObjects(now) then
+        previous={}; panelPrevious={}
+        show("MAP OBJECT MISSING\n"..(missingName or "UNKNOWN").."\nREJOIN AFTER THE MAP IS FIXED")
+        return
+    end
+    local tracked=(LocalPlayer.leftHandPosition and LocalPlayer.leftHandRotation and "L" or "-")..
+        (LocalPlayer.rightHandPosition and LocalPlayer.rightHandRotation and "R" or "-")
+    if tracked~=trackingState then
+        trackingState=tracked
+        trace(tracked=="LR" and "TRACKING_READY" or "TRACKING_LOST","hands="..tracked)
+    end
+    if elapsed>.1 then
+        previous={}; panelPrevious={}
+        limited("MOTION_SKIPPED","frame gap="..string.format("%.3f",elapsed),5)
+    end
+    if now>=lastHeartbeat then
+        lastHeartbeat=now+15
+        trace("HEARTBEAT","state="..Trial.state.." level="..Trial.level.." score="..Trial.score.." hands="..tracked)
+    end
+    local position=LocalPlayer.bodyPosition-origin
+    local entry=inside(position,Vec3.new(0,1.2,4),Vec3.new(3,2.1,2))
+    if Trial.state=="ready" then
+        panel(nil)
+        show("MAGNETIC RUN | 3 LEVELS\nENTER THE GREEN START AREA\nAIM AT METAL THEN PULL OR PUSH")
+        if entry then begin("entry") else limited("WAIT_ENTRY","walk into green start area z2..6",10) end
+        return
+    end
+    if Trial.state=="failed" then
+        show("OUTSIDE THE COURSE\nRETURN TO THE GREEN START AREA\nOR SWIPE THE RETRY PANEL")
+        if entry or panel("SWIPE TO\nRETRY") then trace("RECOVERY","restart current level"); begin("retry") end
+        return
+    end
+    if Trial.state=="clear" then
+        if Trial.level<3 then show("LEVEL "..Trial.level.." CLEAR\nSWIPE THE FLOATING GREEN PANEL\nFOR LEVEL "..(Trial.level+1))
+        else show("ALL 3 LEVELS CLEAR\nSWIPE THE FLOATING GREEN PANEL\nTO PLAY AGAIN") end
+        if panel(Trial.level<3 and "SWIPE FOR\nNEXT LEVEL" or "SWIPE TO\nREPLAY") then
+            local replay=Trial.level==3
+            Trial.level=Trial.level%3+1
+            trace(replay and "REPLAY" or "NEXT_LEVEL","level="..Trial.level)
+            begin(replay and "replay" or "next level")
+        else limited("PANEL_WAIT","swipe through visible panel at z="..string.format("%.1f",panelPosition.z-origin.z),10) end
+        return
+    end
+    if position.y< -3 or math.abs(position.x)>4 or position.z<1 or position.z>60 then fail("out_of_bounds"); return end
+    Trial.time=Trial.time+math.min(elapsed,.1)
+    if tracked=="--" then
+        previous={}; panelPrevious={}
+        show("HANDS NOT TRACKED\nBRING HANDS INTO HEADSET VIEW\nPROGRESS IS SAVED")
+        limited("INPUT_BLOCKED","both hands missing",8)
+        return
+    end
+    motion(elapsed)
+    if Trial.score>=Trial.level then
+        show("PANELS READY "..Trial.score.."/"..Trial.level.."\nGO TO THE GREEN EXIT RING\nAT THE END OF THE HALL")
+        if inside(position,Vec3.new(0,1,55),Vec3.new(3.5,2,2)) then finish() end
+    else
+        local target=nextPanel()
+        show("LEVEL "..Trial.level.." | METAL PANELS "..Trial.score.."/"..Trial.level..
+            "\nAIM AT PANEL "..target.." WITH EITHER HAND\nPULL BACK OR PUSH FORWARD")
+    end
+    if now-lastProgress>=20 then
+        limited("PROGRESS_STALLED","state="..Trial.state.." score="..Trial.score.."/"..Trial.level..
+            " next="..(Trial.score>=Trial.level and "exit z55" or "panel "..nextPanel()).." bodyZ="..string.format("%.1f",position.z),10)
+    end
+end
+local faulted=false
+function tick()
+    if faulted then return end
+    local ok,message=pcall(run)
+    if not ok then
+        faulted=true
+        trace("RUNTIME_ERROR",tostring(message))
+        trace("RUN_STOPPED","save log and rejoin room")
+        pcall(function() show("SCRIPT ERROR\nSAVE LOG AND REJOIN THE ROOM\nYOUR MAP NEEDS A RESTART") end)
+    end
+end
+trace("BOOT","standalone one-player 3-level course")

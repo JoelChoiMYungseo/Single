@@ -1,0 +1,50 @@
+[
+  {
+    "path": "Assets/Editor/FightingTraining/FightingTrainingCoopArt.cs",
+    "sha256": "59a8e9cc9bd5b51e356930c60e42c197df86f0ea207521ce2cdaf0198ecbb4de"
+  },
+  {
+    "path": "Tools/FightingTraining/FightingCoopArtVerify.cs",
+    "sha256": "18f57f22f48bb0a0b99c60bf306739b65d608807a3ee5601006cd1454f8c092a"
+  },
+  {
+    "path": "Assets/Port/FightingTraining/CoopBoard.mat",
+    "sha256": "3a1a4bd1e73df155aef37f773ca4cc493816e6299fa90dfadfa8163411b73234"
+  },
+  {
+    "path": "Assets/Port/FightingTraining/CoopBoard.mat.meta",
+    "sha256": "4346dbbbe98610f630d04ad4df7b7dba8548bba8f809a2d46a17763c95a5b1d8"
+  },
+  {
+    "path": "Assets/Port/FightingTraining/CoopCounter.mat",
+    "sha256": "39435da20b5ca547db41c1eeb9537db9f5fbc4f954659020ed24b094a4782888"
+  },
+  {
+    "path": "Assets/Port/FightingTraining/CoopCounter.mat.meta",
+    "sha256": "9f8d8dc458ead581e9501e4708b58e44ad7c137ad7305f6ecfd01f8d16ed88c4"
+  },
+  {
+    "path": "Assets/Port/FightingTraining/CoopGuard.mat",
+    "sha256": "26c4882fd866c07972dcfddb3c29ad8bdab97c6298c06374b2746454de24af19"
+  },
+  {
+    "path": "Assets/Port/FightingTraining/CoopGuard.mat.meta",
+    "sha256": "4641fac767d44207cae47f7b654c8ed0897abc1f3c48ba16e2fba16dc1afd5f6"
+  },
+  {
+    "path": "Assets/Port/FightingTraining/CoopSlot.mat",
+    "sha256": "a6584e0b58ebdac9a1d9c712f28b8cb91615a64a6592f17f571bd61d762e0f8a"
+  },
+  {
+    "path": "Assets/Port/FightingTraining/CoopSlot.mat.meta",
+    "sha256": "c98d945b5e6eba69aed7381660439fa627de724c44c07b7eb091025d707bc986"
+  },
+  {
+    "path": "Assets/Port/FightingTraining/CoopStartRing.asset",
+    "sha256": "93222a4fff0ef3bfe47a943e7200fc863255263bffcda1b079fd512e4c1e7048"
+  },
+  {
+    "path": "Assets/Port/FightingTraining/CoopStartRing.asset.meta",
+    "sha256": "94244b2c23b7a6cb201e61956844fcfe84b4b9ba553e559ffa5be536f84f4586"
+  }
+]

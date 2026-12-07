@@ -1,0 +1,419 @@
+-- Concatenate after HandHit.txt and before the map adapter. No runtime require.
+local PortNet = {}
+local Net = {}
+Net.__index = Net
+
+local function finite(value)
+    return type(value)=="number" and value==value and math.abs(value)<1e9
+end
+
+local function integer(value, minimum, maximum)
+    return finite(value) and value%1==0 and value>=minimum and value<=maximum
+end
+
+function PortNet.new(options)
+    return setmetatable({
+        options=options, tag=options.tag, round=0, term=0, ready=false,
+        roster={}, owner=nil, age=0, sinceSend=1, sinceRequest=10,
+        sinceReplay=10, settle=0, sequence=0, inputSequence=0,
+        receivedSequence=0, receivedInputs={}, notices={}, inputAge=1,
+        signals={}, signalSequence=0, receivedSignal=0, signalAge=1,
+        knownTerms={}, knownFrames={}, maxTerm=0, lastOwnerID=nil,
+    }, Net)
+end
+
+function Net:log(event, detail)
+    if self.options.log then self.options.log(event,detail or "") end
+end
+
+function Net:reject(reason)
+    if not self.notices[reason] or self.age-self.notices[reason]>3 then
+        self.notices[reason]=self.age
+        self:log("NET_REJECT",reason)
+    end
+end
+
+function Net:players() return self.roster end
+
+function Net:isAuthority()
+    return self.owner~=nil and LocalPlayer~=nil and
+        self.owner.playerID==LocalPlayer.playerID and self.settle>=1 and self.ready
+end
+
+function Net:member(player)
+    for _, current in ipairs(self.roster) do
+        if player==current then return true end
+    end
+    return false
+end
+
+function Net:value(value)
+    if finite(value) or self:member(value) then return true end
+    if type(value)~="userdata" and type(value)~="table" then return false end
+    local ok, x,y,z,w = pcall(function() return value.x,value.y,value.z,value.w end)
+    return ok and finite(x) and finite(y) and finite(z) and (w==nil or finite(w))
+end
+
+function Net:invalidate()
+    self.owner, self.ready, self.pending, self.outgoing, self.waiting = nil,false,nil,nil,nil
+    self.roster, self.receivedInputs = {},{}
+    self.donation=nil
+    self.receivedSequence, self.settle = 0,0
+    self.signals,self.receivedSignal,self.signalSequence={},0,0
+end
+
+function Net:publish(rows)
+    if not self:isAuthority() or type(rows)~="table" or #rows>48 then return false end
+    local copy, keys = {},{}
+    for i,row in ipairs(rows) do
+        if type(row)~="table" or #row~=4 or not integer(row[1],1,512) or keys[row[1]] or
+            not self:value(row[2]) or not self:value(row[3]) or not self:value(row[4]) then
+            self:reject("publish_shape")
+            return false
+        end
+        copy[i]={row[1],row[2],row[3],row[4]}
+        keys[row[1]]=true
+    end
+    self.waiting=copy
+    self.latest=copy
+    self.hasSnapshot=true
+    return true
+end
+
+function Net:newRound()
+    if not self:isAuthority() then return self.round end
+    self.round=self.round+1
+    self.outgoing,self.waiting,self.latest=nil,nil,nil
+    self.pending=nil
+    self.signals={}
+    self:log("NET_ROUND",tostring(self.round))
+    return self.round
+end
+
+function Net:input(code,a,b,c)
+    if not self.ready or not integer(code,1,255) or
+        not self:value(a) or not self:value(b) or not self:value(c) then return false end
+    if self:isAuthority() then
+        if self.options.onInput then self.options.onInput(LocalPlayer,code,a,b,c) end
+        return true
+    end
+    self.intent={code,a,b,c}
+    return true
+end
+
+function Net:signal(code,a,b,c)
+    if not self:isAuthority() or not integer(code,1,255) or #self.signals>=16 or
+        not self:value(a) or not self:value(b) or not self:value(c) then return false end
+    self.signalSequence=self.signalSequence+1
+    table.insert(self.signals,{code,a,b,c,self.signalSequence,self.round})
+    if self.options.onSignal then self.options.onSignal(code,a,b,c,self.round) end
+    return true
+end
+
+function Net:requestSync()
+    self.syncWanted=true
+end
+
+function Net:packet(kind,key,a,b,c,sequence)
+    return {1,LocalPlayer,self.term,self.round,sequence,kind,key,a,b,c}
+end
+
+function Net:emit(packet)
+    emitEvent(self.tag,packet)
+    self.sinceSend=0
+end
+
+function Net:tick(dt)
+    dt=finite(dt) and math.max(0,math.min(dt,.1)) or 0
+    self.age,self.sinceSend,self.inputAge = self.age+dt,self.sinceSend+dt,self.inputAge+dt
+    self.signalAge=self.signalAge+dt
+    self.sinceRequest,self.sinceReplay=self.sinceRequest+dt,self.sinceReplay+dt
+    if not LocalPlayer or LocalPlayer.isInVStump or not LocalPlayer.bodyPosition then
+        if self.owner then self:log("NET_LEAVE","local") end
+        self:invalidate()
+        return
+    end
+    local roster,seen={},{}
+    for _, player in ipairs(Players or {}) do
+        if player and player.bodyPosition and not player.isInVStump and
+            integer(player.playerID,1,1e7) and not seen[player.playerID] then
+            table.insert(roster,player)
+            seen[player.playerID]=true
+        end
+    end
+    if not seen[LocalPlayer.playerID] then table.insert(roster,LocalPlayer) end
+    table.sort(roster,function(a,b) return a.playerID<b.playerID end)
+    local rosterChanged=#roster~=#self.roster
+    for i,player in ipairs(roster) do
+        if not self.roster[i] or self.roster[i].playerID~=player.playerID then rosterChanged=true end
+    end
+    self.roster=roster
+    local elected=roster[1]
+    if not self.owner or elected.playerID~=self.owner.playerID then
+        local previous=self.owner and self.owner.playerID or 0
+        local recoveryRows=self.latest or self.committedRows
+        if self.owner and recoveryRows and elected.playerID~=LocalPlayer.playerID then
+            self.donation={rows=recoveryRows,index=0,sequence=self.sequence+1,term=self.term,round=self.round}
+        end
+        local known=self.knownTerms[elected.playerID] or 0
+        local changedOwner=self.lastOwnerID and self.lastOwnerID~=elected.playerID
+        self.owner=elected
+        if elected.playerID==LocalPlayer.playerID then
+            self.term=math.max(self.maxTerm,known)+1
+            self.knownTerms[elected.playerID]=self.term
+            self.maxTerm=self.term
+        else
+            -- Rejoining the same authority must reuse its term, while an actual
+            -- authority transfer requires a strictly newer epoch.
+            self.term=changedOwner and math.max(self.maxTerm+1,known+1) or known
+        end
+        self.lastOwnerID=elected.playerID
+        self.pending,self.outgoing,self.waiting,self.latest=nil,nil,nil,nil
+        local committed=self.knownFrames[elected.playerID]
+        self.receivedSequence=committed and committed.term==self.term and committed.seq or 0
+        self.receivedInputs,self.sequence={},0
+        self.intent=nil
+        self.signals,self.receivedSignal,self.signalSequence={},0,0
+        self.ready=false
+        self.settle=0
+        self.sinceRequest=10
+        self:log("NET_AUTHORITY",previous.." -> "..elected.playerID.." term="..self.term)
+        self.authorityNotice=previous
+        self.recovering=false
+        self.discovery={}
+        self.needsDiscovery=elected.playerID==LocalPlayer.playerID and #roster>1 and
+            (previous==0 or not self.hasSnapshot)
+        self.recoveryDonor=nil
+        self.recoveryFrame=nil
+        self.recoveryDone=nil
+    end
+    self.settle=self.settle+dt
+    local discovered=true
+    if self.needsDiscovery then
+        for _,peer in ipairs(roster) do
+            if peer.playerID~=LocalPlayer.playerID and not self.discovery[peer.playerID] then discovered=false end
+        end
+    end
+    if self.settle>=1 and self.authorityNotice~=nil and not self.recovering and discovered then
+        if elected.playerID==LocalPlayer.playerID then
+            self.ready=true
+        end
+        self.recovering=false
+        self.needsDiscovery=false
+        if self.options.onAuthority then
+            self.options.onAuthority(elected.playerID==LocalPlayer.playerID,self.authorityNotice)
+        end
+        self.authorityNotice=nil
+    end
+    if rosterChanged then
+        self:log("NET_ROSTER","count="..#roster)
+        if self.options.onRoster then self.options.onRoster(roster) end
+        self:requestSync()
+    end
+    if self.sinceSend<.075 or (self.settle<1 and not self.donation) then return end
+    if self.donation then
+        local frame=self.donation
+        local packet
+        if frame.index==0 then
+            packet=self:packet(6,#frame.rows,0,0,0,frame.sequence)
+        elseif frame.index<=#frame.rows then
+            local row=frame.rows[frame.index]
+            packet=self:packet(7,row[1],row[2],row[3],row[4],frame.sequence)
+        else packet=self:packet(8,#frame.rows,0,0,0,frame.sequence) end
+        packet[3],packet[4]=frame.term,frame.round
+        self:emit(packet)
+        frame.index=frame.index+1
+        if frame.index>#frame.rows+1 then frame.index=0 end
+        return
+    end
+    if self:isAuthority() then
+        if #self.signals>0 and self.signalAge>=.125 then
+            local signal=table.remove(self.signals,1)
+            local packet=self:packet(5,signal[1],signal[2],signal[3],signal[4],signal[5])
+            packet[4]=signal[6]
+            self:emit(packet)
+            self.signalAge=0
+            return
+        end
+        if not self.outgoing then
+            local rows=self.waiting
+            if not rows and self.sinceReplay>=1 then rows=self.latest end
+            if rows then
+                self.sequence=self.sequence+1
+                self.outgoing={rows=rows,index=0,sequence=self.sequence,round=self.round}
+                self.waiting=nil
+                self.sinceReplay=0
+            end
+        end
+        local frame=self.outgoing
+        if frame then
+            local index=frame.index
+            local packet
+            if index==0 then
+                packet=self:packet(0,#frame.rows,0,0,0,frame.sequence)
+            elseif index<=#frame.rows then
+                local row=frame.rows[index]
+                packet=self:packet(1,row[1],row[2],row[3],row[4],frame.sequence)
+            else
+                packet=self:packet(2,#frame.rows,0,0,0,frame.sequence)
+            end
+            packet[4]=frame.round
+            self:emit(packet)
+            frame.index=index+1
+            if frame.index>#frame.rows+1 then self.outgoing=nil end
+        end
+    elseif self.intent and self.inputAge>=.25 and self.ready then
+        self.inputSequence=self.inputSequence+1
+        local intent=self.intent
+        self:emit(self:packet(3,intent[1],intent[2],intent[3],intent[4],self.inputSequence))
+        self.intent=nil
+        self.inputAge=0
+    elseif self.sinceRequest>= ((self.syncWanted or not self.ready) and 1 or 4) then
+        self:emit(self:packet(4,0,self.hasSnapshot and 1 or 0,0,0,0))
+        self.sinceRequest=0
+        self.syncWanted=false
+    end
+end
+
+function Net:onEvent(tag,data)
+    if tag~=self.tag then return false end
+    if type(data)~="table" or #data~=10 or data[1]~=1 or not self:member(data[2]) or
+        not integer(data[3],0,1e7) or not integer(data[4],0,1e7) or
+        not integer(data[5],0,1e8) or not integer(data[6],0,8) or
+        not integer(data[7],0,512) or not self:value(data[8]) or
+        not self:value(data[9]) or not self:value(data[10]) then
+        self:reject("payload")
+        return true
+    end
+    local player,term,round,seq,kind,key = data[2],data[3],data[4],data[5],data[6],data[7]
+    if kind>=6 then
+        local completed=self.recoveryDone
+        if completed and completed.player==player.playerID and completed.term==term and seq<=completed.seq then return true end
+        if (not self.needsDiscovery and not self.recovering) or not self.owner or
+            self.owner.playerID~=LocalPlayer.playerID or
+            player.playerID==self.owner.playerID or round<self.round or
+            (not self.recovering and self.authorityNotice==nil) then return true end
+        if self.recoveryDone then return true end
+        if self.recoveryDonor and self.recoveryDonor~=player.playerID then return true end
+        self.recoveryDonor=player.playerID
+        self.discovery[player.playerID]=true
+        self.recovering=true
+        local frame=self.recoveryFrame
+        if not frame or frame.player~=player.playerID or seq>frame.sequence then
+            frame={player=player.playerID,sequence=seq,round=round,rows={},count=0}
+            self.recoveryFrame=frame
+        end
+        if seq~=frame.sequence or round~=frame.round then return true end
+        if kind==6 or kind==8 then
+            if key>48 or (frame.expected and key~=frame.expected) then return true end
+            frame.expected=key
+            if kind==6 then frame.begun=true else frame.committed=true end
+        elseif key>0 then
+            if not frame.rows[key] then frame.count=frame.count+1 end
+            frame.rows[key]={data[8],data[9],data[10]}
+        end
+        if frame.begun and frame.committed and frame.count==frame.expected then
+            local accepted=not self.options.onSnapshot or self.options.onSnapshot(frame.rows,round)~=false
+            if accepted then
+                self.round=round
+                self.term=math.max(self.term,term+1)
+                self.maxTerm=math.max(self.maxTerm,self.term)
+                self.knownTerms[LocalPlayer.playerID]=self.term
+                self.hasSnapshot=true
+                self.recoveryDone={player=player.playerID,term=term,seq=seq}
+                self.recovering=false
+                self.needsDiscovery=false
+                self:log("NET_AUTHORITY_RECOVERY","donor="..player.playerID.." round="..round)
+            end
+            self.recoveryFrame=nil
+        end
+        return true
+    end
+    if kind==4 then
+        if self.discovery then self.discovery[player.playerID]=true end
+        if self.needsDiscovery and data[8]==1 and not self.recoveryDone then self.recovering=true end
+        if self:isAuthority() then self.waiting=self.latest end
+        return true
+    end
+    if kind==3 then
+        if not self:isAuthority() or term~=self.term or round~=self.round or key<1 or key>255 then
+            self:reject("input_generation")
+            return true
+        end
+        local previous=self.receivedInputs[player.playerID]
+        if previous and (seq<=previous.seq or self.age-previous.time<.20) then
+            self:reject("input_duplicate_or_rate")
+            return true
+        end
+        self.receivedInputs[player.playerID]={seq=seq,time=self.age}
+        if self.options.onInput then self.options.onInput(player,key,data[8],data[9],data[10]) end
+        return true
+    end
+    if not self.owner or player.playerID~=self.owner.playerID or self:isAuthority() then
+        self:reject("snapshot_owner")
+        return true
+    end
+    if kind==5 then
+        if term~=self.term or round<self.round or seq<=self.receivedSignal or key<1 or key>255 then
+            self:reject("signal_stale")
+            return true
+        end
+        self.receivedSignal=seq
+        if self.ready and self.options.onSignal then
+            self.options.onSignal(key,data[8],data[9],data[10],round)
+        end
+        return true
+    end
+    if term<self.term or round<self.round or seq<=self.receivedSequence then
+        self:reject("snapshot_stale")
+        return true
+    end
+    if term>self.term then
+        self.term=term
+        self.knownTerms[player.playerID]=term
+        self.maxTerm=math.max(self.maxTerm,term)
+        self.pending=nil
+        self.receivedSequence=0
+    end
+    local frame=self.pending
+    if not frame or seq>frame.sequence then
+        frame={sequence=seq,round=round,rows={},count=0}
+        self.pending=frame
+    end
+    if seq~=frame.sequence or round~=frame.round then self:reject("snapshot_delayed"); return true end
+    if kind==0 or kind==2 then
+        if key>48 or (frame.expected and frame.expected~=key) then
+            self:reject("snapshot_count")
+            self.pending=nil
+            return true
+        end
+        frame.expected=key
+        if kind==0 then frame.begun=true else frame.committed=true end
+    else
+        if key<1 then self:reject("snapshot_key"); return true end
+        if not frame.rows[key] then frame.count=frame.count+1 end
+        frame.rows[key]={data[8],data[9],data[10]}
+    end
+    if frame.begun and frame.committed and frame.count==frame.expected then
+        self.donation=nil
+        self.round,self.receivedSequence=round,seq
+        self.knownTerms[player.playerID]=term
+        self.maxTerm=math.max(self.maxTerm,term)
+        self.knownFrames[player.playerID]={term=term,seq=seq}
+        self.pending=nil
+        self.ready=true
+        self.hasSnapshot=true
+        self.committedRows={}
+        for rowKey,row in pairs(frame.rows) do
+            table.insert(self.committedRows,{rowKey,row[1],row[2],row[3]})
+        end
+        table.sort(self.committedRows,function(a,b) return a[1]<b[1] end)
+        if self.options.onSnapshot and self.options.onSnapshot(frame.rows,round)==false then
+            self.ready=false
+            self:requestSync()
+        end
+        self:log("NET_SNAPSHOT","round="..round.." revision="..seq)
+    end
+    return true
+end
+

@@ -1,0 +1,125 @@
+{
+  "version": "1.3.1-qa",
+  "packages": [
+    {
+      "game": "Tower",
+      "source": "Exports\\Tower-Climb-art-local\\TowerPort.zip",
+      "zip": "TowerPort.zip",
+      "bytes": 407313,
+      "sha256": "d26931ce38c4195625abd397de3961f8b6054c8e9ed690ff6426c4923e48039e",
+      "script_sha256": "261d419dd4aa872b8bee4bfbadbfc4e674ca35d33444d2e522ecba550462a28d",
+      "bundles": {
+        "TowerPort_win64": "daf30c338a6a12b4b0531227ee0c1a51aba03227ba744075132fc856a3a3dabb",
+        "TowerPort_android": "4063510bb2d1e790e5414d5727de1a756242ae45befbd1305904929990ebb2c3"
+      }
+    },
+    {
+      "game": "Magnetic",
+      "source": "Exports\\Magnetic-Run-art-local\\MagneticPort.zip",
+      "zip": "MagneticPort.zip",
+      "bytes": 216327,
+      "sha256": "9b7efb5e6c3ef8b5f46d9805d0133dc9f5f1e315e8580ade82625002ca828dfd",
+      "script_sha256": "30a318ed218c0471a57d9f90d0089afced3f8371cd9909eb007e08ca80077036",
+      "bundles": {
+        "MagneticPort_win64": "e6a620398c35cbc65ecef31fcfe563b45649785eb1b0792c052f4c1eaaeb5eb6",
+        "MagneticPort_android": "33cdc36c9b36fbf3ea5c4eb79b452e7bd6036b6793bda7ae4ba495ad27167210"
+      }
+    },
+    {
+      "game": "Cart",
+      "source": "Exports\\Cart-Downhill-art-local\\CartPort.zip",
+      "zip": "CartPort.zip",
+      "bytes": 675772,
+      "sha256": "a4d9bb5c88e7cf556859c0fbb1085b4d960047cb81cf4955674c55e2b78d4540",
+      "script_sha256": "ca8896f1c96d8d78aaa480be2cee010331cf88c8363b45f6fc5ba84fcf92074c",
+      "bundles": {
+        "CartPort_win64": "da2cf7170e469c5f1305662c5676d86849a954bd66858a6cc539a3f661672ee9",
+        "CartPort_android": "835d61f5b77e36a1cfd2fa3268d97d15103b9827bc95d1a08acdb05a59d863b8"
+      }
+    },
+    {
+      "game": "Survivor",
+      "source": "Exports\\Survivor-Arena-art-local\\SurvivorPort.zip",
+      "zip": "SurvivorPort.zip",
+      "bytes": 1514734,
+      "sha256": "cd0f29af111133ef866d61362b2c4f0e52db76f57f7c26db8e0c7f21937175d6",
+      "script_sha256": "ddbff4fc8e8f804fe0f72e63a45e4f007e55c299bfeb5753c65e674967ca061f",
+      "bundles": {
+        "SurvivorPort_win64": "6e4a89a8a535d150f11c279f6638bd19cf3993602d69865a1fdd6c20dfc1e1d7",
+        "SurvivorPort_android": "9d2a7177e8830a6794fa486c07e73c89286343d2b6c8f9df536e0f9886403bf8"
+      }
+    },
+    {
+      "game": "Samurai",
+      "source": "Exports\\Samurai-Bamboo-art-local\\SamuraiPort.zip",
+      "zip": "SamuraiPort.zip",
+      "bytes": 953068,
+      "sha256": "3ddb44b087336d8b2e5afa27957fd4d28f92719dd4d997b7051afbb55cffdf22",
+      "script_sha256": "5101a1fdbca3e0ae7e5969c20679c475c99d49c74956bd1b8ccc50a6169f8d5c",
+      "bundles": {
+        "SamuraiPort_win64": "f17ef4e26706cfc9df43ea282d19389a4ae064aa6cb73024dc6d5e42828206fb",
+        "SamuraiPort_android": "7b7c5e33c0f68f3185021623f8b518ab9b6b2eb176304361cee57ca6bb02f2de"
+      }
+    },
+    {
+      "game": "Echo",
+      "source": "Exports\\Echo-Escape-art-local\\EchoPort.zip",
+      "zip": "EchoPort.zip",
+      "bytes": 424041,
+      "sha256": "92b6b6b5f36cb8fb67cb9330ebc725ed7e50b226956284b6a5435e059c2a9b8c",
+      "script_sha256": "3424135c39dac3d00d8744283865fe9237f290afe7e06a93d71de2197bbff30a",
+      "bundles": {
+        "EchoPort_win64": "b5db0b22552ecf2ab16852f72065960fee185e7a905dbf6965b9b2d83ebfa579",
+        "EchoPort_android": "23308082828a2bb1cd5b523fad00caa0494bb0d927d711e483370367184c72b3"
+      }
+    },
+    {
+      "game": "HoseCleaner",
+      "source": "Exports\\HoseCleaner-art-local\\HoseCleanerPort.zip",
+      "zip": "HoseCleanerPort.zip",
+      "bytes": 219187,
+      "sha256": "0542677a5ac7beb3cb993d3b539666d93270e9a0f84a1daf68c8c2e9f83f035e",
+      "script_sha256": "21f13150b77fffa2dfcf4611be85c1b7b9ec72423c3fc916d27a89af22fbd82b",
+      "bundles": {
+        "HoseCleanerPort_win64": "c11e1b7609a08bd859bcdddc758714f2059737dda166432718c3869b0f66b8dd",
+        "HoseCleanerPort_android": "15a4e05fed4c8234f90ba2cb659a03fa8f040912a5f40e7ca8b052eb054019bd"
+      }
+    },
+    {
+      "game": "Plunger",
+      "source": "Exports\\Plunger-Launch-art-local\\PlungerPort.zip",
+      "zip": "PlungerPort.zip",
+      "bytes": 190459,
+      "sha256": "8255ec18946a40e8c06768cfaa4fefceb6ab92eae1f0c5ed1e7c67aac319514a",
+      "script_sha256": "7ad7835554dda8e619a4524e6e98d8f122f70e7acf2365f42164047487491abf",
+      "bundles": {
+        "PlungerPort_win64": "75b3e0728197f71efd352b321797fbdb566cb63a0df7521692185913854df29c",
+        "PlungerPort_android": "03f77154eb355578930391b297a6c2e085fe6c95150336c8ba9c992cf78c0756"
+      }
+    },
+    {
+      "game": "Squishy",
+      "source": "Exports\\SquishySquad-art-local\\SquishyPort.zip",
+      "zip": "SquishyPort.zip",
+      "bytes": 954153,
+      "sha256": "e61a999c2ddeec8c0981db19f5a75874b8b20058a12afa57ac1daa5715642147",
+      "script_sha256": "b1fc834746a7f8bd489481a931f72e30c227b6b837bcba72a838d4f9102c8dee",
+      "bundles": {
+        "SquishyPort_win64": "5ee012a433f27fe8934b05228394a93bf8ded043a9c153a99420c3400952868a",
+        "SquishyPort_android": "61774cb5111a39e5f02674fafe06edf4778bd63ba5e09c27257b9a795dfeee7e"
+      }
+    },
+    {
+      "game": "Fighting",
+      "source": "Exports\\Fighting-Training-art-local\\FightingPort.zip",
+      "zip": "FightingPort.zip",
+      "bytes": 574807,
+      "sha256": "b2659d9494dc095ac49bb540a3fb64e6ee5a1933fb5009867eebe24d1062d904",
+      "script_sha256": "056cd5c4b16e368ac12a80d1f1d619a96899cf4bf52f0564dfac9fff6b135362",
+      "bundles": {
+        "FightingPort_win64": "00da6727900ee6bfd9573b592a219bad906acae390ae9e45a66c0110dbf0130c",
+        "FightingPort_android": "1c858845a8a1946bfb34fc7e41b341178f75ebcfcd7996c95f6e039455b6ba46"
+      }
+    }
+  ]
+}

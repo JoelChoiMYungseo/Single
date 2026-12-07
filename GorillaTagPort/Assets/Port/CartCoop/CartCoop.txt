@@ -1,0 +1,280 @@
+-- Two-role cooperative delivery. Compose HandHit + MultiplayerCommon + this file.
+build="2.0.0-coop-qa"
+local Coop={phase=0,stage=1,left=75,open=0,ready1=0,ready2=0,token=0,revision=0,done=0,id1=0,id2=0,replay1=0,replay2=0,passed=0,round=0}
+local net,origin,lastClock,lastPublished,lastInput,lastProgress
+local placedToken=-1
+local objects={}
+local previousLeft,previousRight
+local dirty=true
+local required={"PortOrigin","CartCoopStatus","CartCoopRole_1","CartCoopRole_2","CartCoopCargo"}
+for i=1,2 do
+ table.insert(required,"CartCoopReady_"..i)
+ table.insert(required,"CartCoopReplay_"..i)
+ table.insert(required,"CartCoopReadyLabel_"..i)
+ table.insert(required,"CartCoopReplayLabel_"..i)
+end
+for i=1,3 do table.insert(required,"CartCoopSwitch_"..i); table.insert(required,"CartCoopBarrier_"..i) end
+local function log(event,detail) trace("Cart",event,detail) end
+local function finite(n) return type(n)=="number" and n==n and math.abs(n)<1e7 end
+local function integer(n,a,b) return finite(n) and n%1==0 and n>=a and n<=b end
+local function vector(v)
+ local ok,x,y,z=pcall(function() return v.x,v.y,v.z end)
+ return ok and finite(x) and finite(y) and finite(z)
+end
+local function changed(event,detail)
+ Coop.revision=Coop.revision+1; dirty=true; lastProgress=os.clock(); log(event,detail)
+end
+local function driverSlot() return Coop.stage%2==1 and 1 or 2 end
+local function playerFor(id)
+ for _,p in ipairs(Players or {}) do if p.playerID==id and not p.isInVStump then return p end end
+ if LocalPlayer and LocalPlayer.playerID==id and not LocalPlayer.isInVStump then return LocalPlayer end
+end
+local function slotFor(id)
+ if Coop.id1==id then return 1 end
+ if Coop.id2==id then return 2 end
+ return 0
+end
+local function surface(z) return 5-(z-35)*.13165 end
+local function gate(index)
+ local z=index*20
+ return Vec3.new(index%2==1 and -1.4 or 1.4,surface(z),z)
+end
+local function spawn(slot)
+ if slot==driverSlot() then
+  local z=Coop.stage==1 and 6 or (Coop.stage-1)*20+4
+  return Vec3.new(0,surface(z),z)
+ end
+ local z=Coop.stage*20-4.5
+ return Vec3.new(5.2,surface(z),z)
+end
+local function inside(p,c,h)
+ return p and math.abs(p.x-c.x)<=h.x and math.abs(p.y-c.y)<=h.y and math.abs(p.z-c.z)<=h.z
+end
+local function prepare(reason)
+ Coop.phase=1; Coop.open=0; Coop.left=75; Coop.ready1=0; Coop.ready2=0
+ Coop.passed=0; Coop.replay1=0; Coop.replay2=0
+ Coop.token=Coop.token+1
+ changed("CHECKPOINT_RECOVER",reason.." stage="..Coop.stage)
+end
+local function rows()
+ return {{1,Vec3.new(Coop.phase,Coop.stage,Coop.left),Vec3.new(Coop.open,Coop.ready1,Coop.ready2),Vec3.new(Coop.token,Coop.revision,Coop.done)},
+  {2,Vec3.new(Coop.id1,Coop.id2,Coop.replay1),Vec3.new(Coop.replay2,Coop.passed,0),0}}
+end
+local function apply(rows,round)
+ local a,b=rows[1],rows[2]
+ if not a or not b or not vector(a[1]) or not vector(a[2]) or not vector(a[3]) or not vector(b[1]) or not vector(b[2]) then return false end
+ local state,progress,meta,ids,replay=a[1],a[2],a[3],b[1],b[2]
+ if not integer(state.x,0,5) or not integer(state.y,1,3) or state.z<0 or state.z>75 or progress.x<0 or progress.x>12 or
+  not integer(progress.y,0,1) or not integer(progress.z,0,1) or not integer(meta.x,0,1e6) or not integer(meta.y,0,1e6) or not integer(meta.z,0,3) or
+  not integer(ids.x,0,1e7) or not integer(ids.y,0,1e7) or not integer(ids.z,0,1) or not integer(replay.x,0,1) or not integer(replay.y,0,1) then return false end
+ if ids.x~=0 and ids.x==ids.y then return false end
+ if round==Coop.round and meta.y<Coop.revision then return false end
+ Coop.phase=state.x; Coop.stage=state.y; Coop.left=state.z
+ Coop.open=progress.x; Coop.ready1=progress.y; Coop.ready2=progress.z
+ Coop.token=meta.x; Coop.revision=meta.y; Coop.done=meta.z
+ Coop.id1=ids.x; Coop.id2=ids.y; Coop.replay1=ids.z; Coop.replay2=replay.x; Coop.passed=replay.y; Coop.round=round
+ return true
+end
+local function nearPanel(player,panel)
+ if not player.bodyPosition or (player.bodyPosition-panel):length()>3 then return false end
+ local left,right=player.leftHandPosition,player.rightHandPosition
+ return left and (left-panel):length()<.9 or right and (right-panel):length()<.9
+end
+local function reject(reason) traceLimited("Cart","INPUT_REJECT",reason,5) end
+local function input(player,code,stage,token,unused)
+ if not net:isAuthority() or not origin or not player.bodyPosition or player.isInVStump then return end
+ local slot=slotFor(player.playerID)
+ if code==1 and (Coop.phase==0 or Coop.phase==4) and slot==0 then
+  if not inside(player.bodyPosition-origin,Vec3.new(0,1.2,4),Vec3.new(3,2.1,2)) then reject("join_requires_green_entry"); return end
+  if Coop.id1~=0 and Coop.id2~=0 then reject("two_slots_full"); return end
+  if Coop.round==0 then Coop.round=net:newRound() end
+  if Coop.id1==0 then Coop.id1=player.playerID else Coop.id2=player.playerID end
+  changed("PARTNER_JOIN","player="..player.playerID)
+  return
+ end
+ if slot==0 or stage~=Coop.stage or token~=Coop.token then reject("wrong_slot_stage_or_checkpoint"); return end
+ if code==2 and Coop.phase==1 then
+  local center=origin+spawn(slot)+Vec3.new(0,.2,1)
+  if not nearPanel(player,center) then reject("ready_requires_visible_panel_contact"); return end
+  if slot==1 then Coop.ready1=1 else Coop.ready2=1 end
+  changed("ROLE_READY","slot="..slot)
+ elseif code==3 and Coop.phase==2 then
+  if slot==driverSlot() then reject("only_path_partner_opens_route"); return end
+  local panel=objects["CartCoopSwitch_"..Coop.stage].position
+  if not nearPanel(player,panel) then reject("switch_requires_front_panel_contact"); return end
+  Coop.open=12
+  changed("ROUTE_OPEN","partner="..player.playerID.." stage="..Coop.stage)
+ elseif code==4 and Coop.phase==3 then
+  if not nearPanel(player,objects["CartCoopReplay_"..slot].position) then reject("replay_requires_panel_contact"); return end
+  if slot==1 then Coop.replay1=1 else Coop.replay2=1 end
+  changed("REPLAY_READY","slot="..slot)
+ else reject("action_wrong_phase") end
+end
+net=PortNet.new({tag="CartCoopNet",onInput=input,onSnapshot=apply,
+ onAuthority=function(localOwner,old) dirty=true; log("AUTHORITY","local="..tostring(localOwner).." old="..tostring(old)) end,
+ onRoster=function(players) log("ROSTER","count="..#players) end,log=log})
+local function simulate(dt)
+ local p1,p2=playerFor(Coop.id1),playerFor(Coop.id2)
+ local missing=(Coop.id1~=0 and not p1) or (Coop.id2~=0 and not p2)
+ if missing then
+  if not p1 then Coop.id1=0 end
+  if not p2 then Coop.id2=0 end
+  Coop.phase=4; Coop.open=0; Coop.ready1=0; Coop.ready2=0; Coop.token=Coop.token+1
+  changed("PARTNER_LEFT","pause and restore checkpoint stage="..Coop.stage)
+  return
+ end
+ if not p1 or not p2 then return end
+ if not p1.bodyPosition or not p2.bodyPosition then
+  if Coop.phase~=4 then Coop.phase=4; Coop.open=0; changed("TRACKING_PAUSE","body pose unavailable") end
+  return
+ end
+ if Coop.phase==0 or Coop.phase==4 then prepare("both_partners_present"); return end
+ if Coop.phase==1 then
+  if Coop.ready1==1 and Coop.ready2==1 then Coop.phase=2; changed("START","stage="..Coop.stage.." driver_slot="..driverSlot()) end
+  return
+ end
+ if Coop.phase==5 then
+  Coop.left=math.max(0,Coop.left-dt)
+  if Coop.left<=0 then prepare("team_failure_retry") end
+  return
+ end
+ if Coop.phase==3 then
+  if Coop.replay1==1 and Coop.replay2==1 then
+   Coop.round=net:newRound(); Coop.stage=1; Coop.done=0; Coop.replay1=0; Coop.replay2=0
+   prepare("both_players_replay"); changed("RESTART","new_round="..Coop.round)
+  end
+  return
+ end
+ Coop.left=math.max(0,Coop.left-dt)
+ Coop.open=math.max(0,Coop.open-dt)
+ local driver=driverSlot()==1 and p1 or p2
+ local partner=driverSlot()==1 and p2 or p1
+ local body=driver.bodyPosition-origin
+ local operator=partner.bodyPosition-origin
+ local failure=Coop.left<=0 and "timer_expired" or
+  (body.y< -3 or math.abs(body.x)>3 or body.z<1 or body.z>75) and "cargo_left_track" or
+  (operator.y< -3 or math.abs(operator.x)>8 or operator.z<1 or operator.z>75) and "partner_fell"
+ if failure then
+  Coop.phase=5; Coop.left=2; Coop.open=0
+  changed("TEAM_FAIL",failure.." restore_checkpoint="..(Coop.stage-1))
+  return
+ end
+ if body.z>=Coop.stage*20 and inside(body,gate(Coop.stage),Vec3.new(1.5,2,1)) then
+  if Coop.open<=0 and Coop.passed==0 then traceLimited("Cart","GATE_BLOCKED","partner must swipe front switch",5); return end
+  if Coop.stage<3 then
+   Coop.done=Coop.stage
+   changed("JOINT_CHECKPOINT","stage="..Coop.stage.." driver="..driver.playerID.." opener="..partner.playerID)
+   Coop.stage=Coop.stage+1; prepare("roles_swap"); changed("ROLE_SWAP","driver_slot="..driverSlot())
+  elseif Coop.passed==0 then
+   Coop.passed=1; changed("FINAL_GATE","both partners must reach finish dock")
+  end
+ end
+ if Coop.stage==3 and Coop.passed==1 and inside(body,Vec3.new(0,1,68.5),Vec3.new(4,2,3)) and
+  inside(operator,Vec3.new(5.2,1,68.5),Vec3.new(1.2,2,3)) then
+  Coop.done=3; Coop.phase=3; Coop.open=0; Coop.token=Coop.token+1
+  changed("COOP_CLEAR","both roles delivered cargo to finish dock")
+ end
+end
+local function render()
+ local slot=slotFor(LocalPlayer.playerID)
+ if slot~=0 and placedToken~=Coop.token and Coop.phase~=0 then
+  local target=Coop.phase==3 and Vec3.new(slot==1 and -1.6 or 1.6,1.2,68.5) or spawn(slot)
+  setPlayerPosition(origin+target,false)
+  placedToken=Coop.token
+  clearHandHit(); previousLeft=nil; previousRight=nil
+  log("CHECKPOINT_PLACED","slot="..slot.." stage="..Coop.stage)
+ end
+ for i=1,2 do
+  local ready=objects["CartCoopReady_"..i]
+  ready.position=origin+spawn(i)+Vec3.new(0,.2,1)
+  ready:setVisibility(Coop.phase==1); ready:setCollision(false)
+  local readyLabel=objects["CartCoopReadyLabel_"..i]
+  if readyLabel then readyLabel.position=ready.position+Vec3.new(0,0,-.09); readyLabel:setVisibility(Coop.phase==1) end
+  local replayLabel=objects["CartCoopReplayLabel_"..i]
+  if replayLabel then replayLabel:setVisibility(Coop.phase==3) end
+  objects["CartCoopReplay_"..i]:setVisibility(Coop.phase==3)
+  objects["CartCoopReplay_"..i]:setCollision(false)
+ end
+ for i=1,3 do
+  local open=i<Coop.stage or i==Coop.stage and Coop.phase==2 and Coop.open>0
+  objects["CartCoopBarrier_"..i]:setVisibility(not open)
+  objects["CartCoopBarrier_"..i]:setCollision(not open)
+  objects["CartCoopSwitch_"..i]:setColor(i==Coop.stage and Vec3.new(.1,.9,.5) or Vec3.new(.3,.3,.3))
+ end
+ local driverID=driverSlot()==1 and Coop.id1 or Coop.id2
+ local driver=playerFor(driverID)
+ local cargo=objects.CartCoopCargo
+ cargo:setVisibility(Coop.id1~=0 and Coop.id2~=0)
+ if driver and driver.bodyPosition then cargo.position=driver.bodyPosition+Vec3.new(0,0,-.7) end
+ local text
+ if Coop.phase==0 or Coop.phase==4 then text="TWO PLAYER CARGO DELIVERY\nWAIT FOR PARTNER AT GREEN ENTRY\nONE PLAYER CANNOT COMPLETE"
+ elseif Coop.phase==1 then text="CHECKPOINT "..Coop.done.." - ROLES SET\nBOTH SWIPE YOUR READY PANELS\nDRIVER TAKES OFFICIAL BOARD"
+ elseif Coop.phase==2 then text="STAGE "..Coop.stage.."  TIME "..math.ceil(Coop.left).."s\nDRIVER: PASS THE OPEN GATE\nPARTNER: SWIPE FRONT SWITCH"
+ elseif Coop.phase==5 then text="TEAM FAILED - RECOVERING\nRETURN TO SHARED CHECKPOINT\nBOTH SWIPE READY TO TRY AGAIN"
+ else text="COOPERATIVE DELIVERY COMPLETE\nBOTH SWIPE REPLAY PANELS\nTO START A NEW DELIVERY" end
+ if Coop.phase==2 and Coop.stage==3 and Coop.passed==1 then
+  text="FINAL DELIVERY - TIME "..math.ceil(Coop.left).."s\nDRIVER: CARRY CARGO TO FINISH\nPARTNER: REACH THE SIDE DOCK"
+ end
+ objects.CartCoopStatus:setText(text)
+ for i=1,2 do
+  local role=i==driverSlot() and "DRIVER: KEEP CARGO ON TRACK" or "OPENER: SWIPE FRONT SWITCH"
+  local action="SWIPE YOUR READY PANEL"
+  if Coop.phase==0 or Coop.phase==4 then action="WAIT FOR PARTNER AT GREEN ENTRY"
+  elseif Coop.phase==1 and (i==1 and Coop.ready1==1 or i==2 and Coop.ready2==1) then action="READY - WAIT FOR YOUR PARTNER"
+  elseif Coop.phase==2 then
+   if Coop.stage==3 and Coop.passed==1 then action=i==driverSlot() and "CARRY CARGO TO THE FINISH" or "WALK TO THE SIDE FINISH DOCK"
+   elseif i==driverSlot() then action=Coop.open>0 and "CARRY CARGO THROUGH GATE "..Coop.stage or "WAIT FOR PARTNER TO OPEN GATE"
+   else action="SWIPE THE FRONT ROUTE SWITCH" end
+  elseif Coop.phase==3 then action="BOTH SWIPE REPLAY TO START"
+  elseif Coop.phase==5 then action="RECOVERING SHARED CHECKPOINT" end
+  local label=objects["CartCoopRole_"..i]
+  if Coop.phase~=0 and Coop.phase~=4 then
+   local at=Coop.phase==3 and Vec3.new(i==1 and -1.6 or 1.6,1.2,68.5) or spawn(i)
+   label.position=origin+at+Vec3.new(0,1.8,3.5)
+  end
+  label:setText("PLAYER "..i.." - STAGE "..Coop.stage.."\n"..role.."\n"..action)
+ end
+ if Coop.phase==2 and os.clock()-(lastProgress or 0)>10 then
+  traceLimited("Cart","PROGRESS_STALLED","stage="..Coop.stage.." open="..string.format("%.1f",Coop.open).." action=coordinate roles",10)
+ end
+ return slot
+end
+function tick()
+ local now=os.clock()
+ local dt=lastClock and math.max(0,now-lastClock) or 0
+ lastClock=now
+ net:tick(dt)
+ if not playerReady("Cart") then clearHandHit(); placedToken=-1; return end
+ if not origin then
+  for _,name in ipairs(required) do
+   objects[name]=GameObject.findGameObject(name)
+   if not objects[name] then traceLimited("Cart","OBJECT_MISSING",name,5); return end
+  end
+  origin=objects.PortOrigin.position
+ end
+ if net:isAuthority() then
+  simulate(dt)
+  if dirty or now-(lastPublished or -10)>.4 then net:publish(rows()); lastPublished=now; dirty=false end
+ end
+ if not net.ready then return end
+ local slot=render()
+ if slot==0 and (Coop.phase==0 or Coop.phase==4) and now-(lastInput or -10)>.6 and
+  inside(LocalPlayer.bodyPosition-origin,Vec3.new(0,1.2,4),Vec3.new(3,2.1,2)) then
+  net:input(1,Coop.stage,Coop.token,0); lastInput=now
+ end
+ local panel,code
+ if slot~=0 and Coop.phase==1 then panel=objects["CartCoopReady_"..slot]; code=2
+ elseif slot~=0 and Coop.phase==2 and slot~=driverSlot() then panel=objects["CartCoopSwitch_"..Coop.stage]; code=3
+ elseif slot~=0 and Coop.phase==3 then panel=objects["CartCoopReplay_"..slot]; code=4 end
+ local left,right=LocalPlayer.leftHandPosition,LocalPlayer.rightHandPosition
+ local valid=dt>0 and dt<=.1 and not (left and previousLeft and (left-previousLeft):length()>.9) and
+  not (right and previousRight and (right-previousRight):length()>.9)
+ if not valid then clearHandHit(); traceLimited("Cart","MOTION_RESET","frame gap or hand tracking jump",5) end
+ previousLeft=left; previousRight=right
+ if panel and valid then
+  if handHitsPanel(panel.position) then net:input(code,Coop.stage,Coop.token,0); log("PANEL_HIT","action="..code.." slot="..slot) end
+ else clearHandHit() end
+end
+function onEvent(tag,data) net:onEvent(tag,data) end
+installDiagnostics("Cart",function() return "coop phase="..Coop.phase.." stage="..Coop.stage.." checkpoint="..Coop.done end)
+reportBoot("Cart")

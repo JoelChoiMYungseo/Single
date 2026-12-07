@@ -1,0 +1,264 @@
+-- Tower Climb 1.3.2-qa. Independent single-player correction of the 1.3.1 ZIP.
+local BUILD = "1.3.2-qa"
+local stage, phase, peak, best = 1, "WAIT", 0, 0
+local origin, initialized, stopped = nil, false, false
+local previousClock, previousBody, previousLeft, previousRight
+local panelArmed, tracking, wasInMap = false, nil, false
+local objects, lastTexts, limited = {}, {}, {}
+local lastProgress, flashUntil, nextScan, nextHeartbeat = 0, 0, 0, 0
+local flashText, missingName, savedMeter = nil, nil, 0
+
+local function log(event, detail)
+    print("[SINGLE QA] Tower "..event.." build="..BUILD..(detail and " "..detail or ""))
+end
+local function rate(event, detail, interval)
+    local now=os.clock()
+    if not limited[event] or now-limited[event]>=(interval or 5) then
+        limited[event]=now
+        log(event,detail)
+    end
+end
+local function finite(value)
+    return type(value)=="number" and value==value and math.abs(value)<100000
+end
+local function validPosition(p)
+    return p and finite(p.x) and finite(p.y) and finite(p.z)
+end
+local function suffix(level)
+    return level==1 and "" or "_L"..level
+end
+local function text(name,value)
+    if objects[name] and lastTexts[name]~=value then
+        objects[name]:setText(value)
+        lastTexts[name]=value
+    end
+end
+local function show(value)
+    for level=1,3 do
+        text("TowerStatus"..suffix(level),value)
+        text("TowerSummitStatus_L"..level,value)
+    end
+end
+local function clearInput()
+    previousLeft,previousRight,panelArmed=nil,nil,false
+end
+local function panels()
+    for level=1,3 do
+        local visible=phase=="CLEAR" and stage==level and not missingName
+        objects["HandPanel_L"..level]:setVisibility(visible)
+        objects["HandPanelLabel_L"..level]:setVisibility(visible)
+    end
+end
+local function scan()
+    local missing
+    local names={"PortOrigin"}
+    for level=1,3 do
+        names[#names+1]="StartGround"..suffix(level)
+        names[#names+1]="GoalPlatform"..suffix(level)
+        names[#names+1]="TowerStatus"..suffix(level)
+        names[#names+1]="TowerSummitStatus_L"..level
+        names[#names+1]="HandPanel_L"..level
+        names[#names+1]="HandPanelLabel_L"..level
+        for step=1,20+(level-1)*4 do
+            names[#names+1]=level==1 and string.format("Step_%02d",step) or "L"..level.."_Step_"..(step-1)
+        end
+    end
+    for _,name in ipairs(names) do
+        local obj=GameObject.findGameObject(name)
+        if objects[name]~=obj then lastTexts[name]=nil end
+        objects[name]=obj
+        if not obj and not missing then missing=name end
+    end
+    if missing~=missingName then
+        if missing then log("OBJECT_MISSING",missing) else log("OBJECTS_READY","all course objects restored"); clearInput() end
+        missingName=missing
+    end
+    if not missing then origin=objects.PortOrigin.position end
+    return not missing
+end
+local function startPoint()
+    return origin+Vec3.new((stage-1)*12,1.2,3.2)
+end
+local function reset(reason)
+    setPlayerPosition(startPoint(),false)
+    phase,peak,lastProgress="WAIT",0,os.clock()
+    previousBody=nil
+    clearInput()
+    flashUntil=os.clock()+4
+    flashText="BACK AT TOWER "..stage.." START\nWALK FORWARD TO GREEN ARROW\nTRY THE SAME TOWER AGAIN"
+    panels()
+    log("RESET",reason.." level="..stage)
+end
+local function saveBest()
+    if math.floor(best)<=savedMeter then return end
+    local ok,problem=pcall(function() dataSave({towerBest=best}) end)
+    if ok then savedMeter=math.floor(best) else rate("SAVE_FAILED",tostring(problem),10) end
+end
+local function localPoint(p)
+    local value=p-origin
+    return Vec3.new(value.x-(stage-1)*12,value.y,value.z)
+end
+local function insidePanel(p,center)
+    if not validPosition(p) then return false end
+    local d=p-center
+    return math.abs(d.x)<=.41 and math.abs(d.y)<=.32 and math.abs(d.z)<=.15
+end
+local function sweptPanel(previous,current,center)
+    if not previous or not validPosition(current) then return false end
+    local movement=current-previous
+    local length=movement:length()
+    if length>.9 then rate("INPUT_REJECT","hand jump over 0.9m"); return false end
+    if insidePanel(current,center) then return true end
+    -- Segment/box intersection, expanded by 8cm palm radius.
+    local p=previous-center
+    local enter,leave=0,1
+    for _,axis in ipairs({{"x",.41},{"y",.32},{"z",.15}}) do
+        local coordinate,delta=p[axis[1]],movement[axis[1]]
+        if math.abs(delta)<.00001 then
+            if math.abs(coordinate)>axis[2] then return false end
+        else
+            local a=(-axis[2]-coordinate)/delta
+            local b=(axis[2]-coordinate)/delta
+            if a>b then a,b=b,a end
+            enter,leave=math.max(enter,a),math.min(leave,b)
+            if enter>leave then return false end
+        end
+    end
+    return true
+end
+local function panelTouch()
+    local center=objects["HandPanel_L"..stage].position
+    local left,right=LocalPlayer.leftHandPosition,LocalPlayer.rightHandPosition
+    if not panelArmed then
+        if (validPosition(left) or validPosition(right)) and not insidePanel(left,center) and not insidePanel(right,center) then
+            panelArmed=true
+        end
+        previousLeft,previousRight=left,right
+        rate("PANEL_WAIT","move a hand off the panel, then touch its front",10)
+        return false
+    end
+    local hit=sweptPanel(previousLeft,left,center) or sweptPanel(previousRight,right,center)
+    previousLeft,previousRight=left,right
+    if not hit then rate("PANEL_WAIT","touch visible green panel with either hand",10) end
+    return hit
+end
+local function run()
+    local now=os.clock()
+    local elapsed=previousClock and now-previousClock or 0
+    previousClock=now
+    if elapsed>.25 then rate("FRAME_GAP",string.format("%.2fs",elapsed)); clearInput() end
+    if not LocalPlayer or not validPosition(LocalPlayer.bodyPosition) then
+        clearInput(); previousBody=nil
+        rate("WAIT_PLAYER","body tracking not ready")
+        show("BODY TRACKING NOT READY\nWAIT FOR PLAYER TRACKING\nTHEN WALK TO THE GREEN ARROW")
+        return
+    end
+    if LocalPlayer.isInVStump then
+        if wasInMap then log("LEFT_MAP"); clearInput(); previousBody=nil end
+        wasInMap=false
+        rate("WAIT_IN_LOBBY","select CUSTOM then enter Tower",10)
+        return
+    end
+    if not wasInMap then wasInMap=true; log("IN_MAP"); clearInput() end
+    if now>=nextScan then nextScan=now+2; scan() end
+    if missingName or not origin then
+        clearInput()
+        if missingName then rate("INPUT_BLOCKED","missing="..missingName,10) end
+        show("MAP OBJECT MISSING\n"..string.sub(missingName or "PortOrigin",1,36).."\nREJOIN MAP OR UPDATE FILE")
+        return
+    end
+    if not initialized then
+        local ok,saved=pcall(dataLoad)
+        if ok and type(saved)=="table" and finite(saved.towerBest) then best=math.max(0,math.min(21,saved.towerBest)) end
+        savedMeter=math.floor(best)
+        PlayerSettings.maxJumpSpeed,PlayerSettings.jumpMultiplier=6.5,1.1
+        initialized=true
+        panels()
+        log("READY","single player; 20/24/28 steps")
+    end
+    local hands=(validPosition(LocalPlayer.leftHandPosition) and "L" or "-")..(validPosition(LocalPlayer.rightHandPosition) and "R" or "-")
+    if tracking~=hands then
+        tracking=hands
+        log(hands=="LR" and "TRACKING_READY" or "TRACKING_LOST","hands="..hands)
+        clearInput()
+    end
+    local p=localPoint(LocalPlayer.bodyPosition)
+    local jumped=previousBody and (LocalPlayer.bodyPosition-previousBody):length()>2
+    previousBody=LocalPlayer.bodyPosition
+    if jumped then rate("BODY_JUMP","discard panel sample"); clearInput() end
+    if p.y < -3 then reset("fell_below_course"); return end
+    if phase=="CLIMB" and (math.abs(p.x)>6 or p.z<1 or p.z>11 or (peak>3 and p.y<1.5)) then
+        log("FAIL","left course or fell to ground")
+        reset("left_course_or_fell")
+        return
+    end
+    if hands=="--" then
+        rate("INPUT_BLOCKED","no tracked hands",10)
+        show("HAND TRACKING LOST\nBRING HANDS BACK INTO VIEW\nRESUME WHEN A HAND IS TRACKED")
+        return
+    end
+    if phase=="CLEAR" then
+        local action=stage<3 and "TOUCH GREEN PANEL FOR NEXT TOWER" or "TOUCH GREEN PANEL TO PLAY AGAIN"
+        show("TOWER "..stage.." / 3 CLEAR\n"..action.."\nEITHER HAND - TOUCH THE FRONT")
+        if elapsed<=.25 and not jumped and panelTouch() then
+            if stage<3 then
+                stage=stage+1
+                log("NEXT_LEVEL","level="..stage)
+                reset("next_tower_panel")
+            else
+                stage=1
+                log("REPLAY","three towers complete")
+                reset("replay_panel")
+            end
+        end
+        return
+    end
+    if phase=="WAIT" then
+        if math.abs(p.x)<=3.5 and p.z>=3.5 and p.z<=8.5 and p.y>=0 and p.y<=2 then
+            phase,lastProgress,flashUntil="CLIMB",now,0
+            log("START","level="..stage)
+        else
+            rate("WAIT_START_PAD","walk forward to green arrow",10)
+            show(now<flashUntil and flashText or "TOWER "..stage.." / 3 - READY\nWALK FORWARD TO GREEN ARROW\nPUSH DOWN ON THE BRIGHT LEDGES")
+            return
+        end
+    end
+    if p.y>peak+.05 then peak=p.y; lastProgress=now end
+    if math.abs(p.x)<=2.2 and p.z>=4 and p.z<=8 then
+        best=math.max(best,math.min(21,p.y))
+        saveBest()
+    end
+    local goalY=13.5+(stage-1)*2.6
+    if not jumped and math.abs(p.x)<=1.7 and p.z>=4.3 and p.z<=7.7 and p.y>=goalY and p.y<=goalY+2.5 then
+        phase="CLEAR"
+        clearInput()
+        panels()
+        log("CLEAR","level="..stage.." height="..string.format("%.1f",p.y))
+        startVibration(true,.5,.25)
+        startVibration(false,.5,.25)
+        return
+    end
+    if now-lastProgress>=20 then
+        rate("PROGRESS_STALLED","level="..stage.." height="..string.format("%.1f",p.y).." climb next bright ledge",10)
+        show("TOWER "..stage.." / 3 - KEEP CLIMBING\nPUSH DOWN ON NEXT BRIGHT LEDGE\nFALL TO THE GROUND TO RETRY")
+    else
+        local count=20+(stage-1)*4
+        local step=math.min(count,math.max(0,math.floor(p.y/.65)))
+        show("TOWER "..stage.." / 3 - STEP "..step.." / "..count.."\nPUSH DOWN ON THE BRIGHT LEDGES\nREACH THE MINT TOP PLATFORM")
+    end
+    if now>=nextHeartbeat then
+        nextHeartbeat=now+15
+        log("HEARTBEAT","level="..stage.." phase="..phase.." height="..string.format("%.1f",p.y))
+    end
+end
+function tick()
+    if stopped then return end
+    local ok,problem=pcall(run)
+    if not ok then
+        stopped=true
+        log("RUNTIME_ERROR",tostring(problem))
+        log("RUN_STOPPED","save log and rejoin map")
+        pcall(function() show("SCRIPT ERROR\nSAVE LOG AND REJOIN MAP\nCUSTOM MODE MUST BE SELECTED") end)
+    end
+end
+log("BOOT","single player; direct solo script")

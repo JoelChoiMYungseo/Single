@@ -1,0 +1,152 @@
+{
+  "sha256": "6b04e8940fdfe99cd3d773b046b66a039c3a4cc6a5ac590ae424803512d2889c",
+  "bundles": [
+    {
+      "name": "SurvivorPort_win64",
+      "types": {
+        "PreloadData": 1,
+        "AssetBundle": 1,
+        "Material": 6,
+        "Mesh": 7,
+        "Shader": 3,
+        "TextAsset": 1,
+        "Cubemap": 1,
+        "MonoScript": 2,
+        "GameObject": 32,
+        "Transform": 32,
+        "MeshRenderer": 25,
+        "MeshFilter": 22,
+        "BoxCollider": 6,
+        "TextMesh": 3,
+        "RenderSettings": 1,
+        "LightmapSettings": 1,
+        "NavMeshSettings": 1,
+        "MonoBehaviour": 2
+      },
+      "names": {
+        "Mesh": [
+          "WestGrove",
+          "HornedEnemy",
+          "EastGrove",
+          "StartChevrons",
+          "NorthGrove",
+          "Ground",
+          "BoundaryLanterns"
+        ],
+        "TextAsset": [
+          ""
+        ],
+        "GameObject": [
+          "Skybox",
+          "ArenaPost_1",
+          "Enemy_5",
+          "SurvivorArenaArt",
+          "SurvivorStatus",
+          "MapRoot",
+          "Enemy_3",
+          "EntryInstruction",
+          "Enemy_7",
+          "Enemy_1",
+          "HandPanelLabel",
+          "Enemy_2",
+          "Entry",
+          "SurvivorPortContent",
+          "HandPanel",
+          "ArenaPost_0",
+          "Enemy_6",
+          "ArenaPost_3",
+          "Enemy_8",
+          "Enemy_4",
+          "ArenaFloor",
+          "PortOrigin",
+          "ArenaPost_2",
+          "StartChevrons",
+          "Lanterns",
+          "Grove",
+          "Clearing",
+          "NorthGrove",
+          "AccessDoorPlaceholder",
+          "WestGrove",
+          "EastGrove",
+          "Ground"
+        ]
+      }
+    },
+    {
+      "name": "SurvivorPort_android",
+      "types": {
+        "PreloadData": 1,
+        "AssetBundle": 1,
+        "Material": 6,
+        "Mesh": 7,
+        "Shader": 3,
+        "TextAsset": 1,
+        "Cubemap": 1,
+        "MonoScript": 2,
+        "GameObject": 32,
+        "Transform": 32,
+        "MeshRenderer": 25,
+        "MeshFilter": 22,
+        "BoxCollider": 6,
+        "TextMesh": 3,
+        "RenderSettings": 1,
+        "LightmapSettings": 1,
+        "NavMeshSettings": 1,
+        "MonoBehaviour": 2
+      },
+      "names": {
+        "Mesh": [
+          "WestGrove",
+          "HornedEnemy",
+          "EastGrove",
+          "StartChevrons",
+          "NorthGrove",
+          "Ground",
+          "BoundaryLanterns"
+        ],
+        "TextAsset": [
+          ""
+        ],
+        "GameObject": [
+          "Skybox",
+          "ArenaPost_1",
+          "Enemy_5",
+          "SurvivorArenaArt",
+          "SurvivorStatus",
+          "MapRoot",
+          "Enemy_3",
+          "EntryInstruction",
+          "Enemy_7",
+          "Enemy_1",
+          "HandPanelLabel",
+          "Enemy_2",
+          "Entry",
+          "SurvivorPortContent",
+          "HandPanel",
+          "ArenaPost_0",
+          "Enemy_6",
+          "ArenaPost_3",
+          "Enemy_8",
+          "Enemy_4",
+          "ArenaFloor",
+          "PortOrigin",
+          "ArenaPost_2",
+          "StartChevrons",
+          "Lanterns",
+          "Grove",
+          "Clearing",
+          "NorthGrove",
+          "AccessDoorPlaceholder",
+          "WestGrove",
+          "EastGrove",
+          "Ground"
+        ]
+      }
+    }
+  ],
+  "entries": [
+    "SurvivorPort_win64",
+    "SurvivorPort_android",
+    "package.json"
+  ]
+}

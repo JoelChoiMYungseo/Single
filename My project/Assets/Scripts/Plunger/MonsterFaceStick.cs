@@ -14,7 +14,7 @@ namespace VRGame.Plunger
         [Tooltip("true면 자연스럽게 몬스터 쪽으로 당겨지도록 둔다. false(기본)면 얼굴에서 튕겨 나간다.")]
         [SerializeField] private bool pullPlayerTowardOnLaunch = false;
 
-        private PlungerLocomotion boundLocomotion;
+        [SerializeField] private PlungerLocomotion boundLocomotion;
         private bool leftWasMe;
         private bool rightWasMe;
 
@@ -26,17 +26,35 @@ namespace VRGame.Plunger
             }
         }
 
-        /// <summary>SceneBuilder가 플레이어 리그를 만든 뒤 호출해 이벤트를 연결한다.</summary>
+        private void OnEnable()
+        {
+            if (boundLocomotion == null)
+                boundLocomotion = FindFirstObjectByType<PlungerLocomotion>();
+            Subscribe();
+        }
+
+        private void Start()
+        {
+            // 씬 역직렬화 순서에 따라 플레이어가 OnEnable 이후 생성될 수 있다.
+            if (boundLocomotion == null)
+                boundLocomotion = FindFirstObjectByType<PlungerLocomotion>();
+            Subscribe();
+        }
+
+        /// <summary>런타임에 로코모션을 교체할 때 구독 대상을 변경한다.</summary>
         public void Bind(PlungerLocomotion locomotion)
         {
             Unbind();
 
             boundLocomotion = locomotion;
-            if (boundLocomotion == null)
-            {
-                return;
-            }
+            Subscribe();
+        }
 
+        private void Subscribe()
+        {
+            if (boundLocomotion == null || !isActiveAndEnabled) return;
+
+            Unbind();
             boundLocomotion.OnStuck += HandleStuck;
             boundLocomotion.OnLaunched += HandleLaunched;
         }
@@ -51,7 +69,7 @@ namespace VRGame.Plunger
             boundLocomotion.OnLaunched -= HandleLaunched;
         }
 
-        private void OnDestroy()
+        private void OnDisable()
         {
             Unbind();
         }

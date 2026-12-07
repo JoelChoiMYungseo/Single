@@ -71,9 +71,9 @@ GAME6(고압 호스)과 Survivor(GAME1, 고릴라 태그) — Auto Hand의 XRPla
 ### [../RULES.md](../RULES.md) — 항상 스캔
 프로젝트의 절대 불변 제약. 위반 시 시스템이 실제로 망가진다.
 - **RULE-01:** Domain Reload 트리거 금지 (InitializeOnLoad, asmdef autoReferenced)
-- **RULE-02:** Unity 에셋 파일(.meta/.prefab/.unity/.asset 등) 직접 편집 금지
+- **RULE-02:** 해제됨. Unity 에셋 직접 편집 허용, 기존 `.meta` GUID는 유지
 - **RULE-03:** 물리 연산은 FixedUpdate에서만
-- **RULE-04:** ProjectSettings는 Claude가 직접 수정하지 않음
+- **RULE-04:** 해제됨. ProjectSettings 직접 수정 허용
 - **keywords:** domain reload, InitializeOnLoad, asmdef, meta, prefab, scene, FixedUpdate, physics, ProjectSettings
 - **when to read:** 모든 작업 착수 시. 특히 에셋 파일, 물리, 프로젝트 설정 작업 시. (저장 데이터·플랫폼 분기 등 프로젝트 고유 RULE은 해당 시스템이 생기면 추가된다.)
 

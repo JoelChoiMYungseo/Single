@@ -1,0 +1,5 @@
+Unity 6000.1.9f1
+Four SDK dispensers and four separated spawn anchors inside official area.
+Spawn collision/ground proxies passed. SDK replacement board geometry requires Quest testing.
+Nine Blender art meshes preserved. PortNet composed without TrialCommon.
+SDK Validation: no SDK validation messages

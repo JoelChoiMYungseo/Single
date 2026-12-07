@@ -1,0 +1,340 @@
+-- Tower race. Compose HandHit, MultiplayerCommon, then this file.
+-- The elected map authority reads SDK poses and publishes complete race state.
+local WAIT, COUNTDOWN, RACING, RESULTS, FINAL = 0, 1, 2, 3, 4
+local race = {stage=1, phase=WAIT, remaining=0, elapsed=0, finishes=0, serial=0, rows={}}
+local origin, net
+local labels, lastLabels = {}, {}
+local nextPublish, previousClock, nextHold = 0, nil, 0
+local localReset, localFinish, previousMembership
+local releasedSerial = -1
+local best, savedMeter, initialized = 0, 0, false
+reportBoot("Tower")
+
+local function log(event, detail)
+    trace("Tower", event, detail)
+end
+
+local function numberIn(value, low, high, integer)
+    return type(value)=="number" and value==value and value>=low and value<=high and
+        (not integer or value==math.floor(value))
+end
+
+local function tuple(value, xLow, xHigh, yLow, yHigh, zLow, zHigh, integer)
+    if type(value)~="table" and type(value)~="userdata" then return false end
+    local ok,x,y,z=pcall(function() return value.x,value.y,value.z end)
+    return ok and numberIn(x,xLow,xHigh,integer) and
+        numberIn(y,yLow,yHigh,integer) and numberIn(z,zLow,zHigh,integer)
+end
+
+local function goalHeight()
+    return 13.5 + (race.stage-1)*2.6
+end
+
+local function relative(player)
+    if not origin or not player or not player.bodyPosition or player.isInVStump then return nil end
+    local p = player.bodyPosition-origin
+    if not tuple(p,-10000,10000,-10000,10000,-10000,10000) then return nil end
+    return Vec3.new(p.x-(race.stage-1)*12,p.y,p.z)
+end
+
+local function atStart(p)
+    return p and math.abs(p.x)<=3.5 and p.y>=0 and p.y<=2.5 and p.z>=3.5 and p.z<=8.5
+end
+
+local function rowFor(id)
+    for slot,row in ipairs(race.rows) do
+        if row.id==id then return row,slot end
+    end
+end
+
+local function snapshot()
+    local rows = {{1, Vec3.new(race.stage,race.phase,race.serial),
+        Vec3.new(race.remaining,race.elapsed,race.finishes), Vec3.new(#race.rows,0,0)}}
+    for slot,row in ipairs(race.rows) do
+        rows[#rows+1] = {100+slot,Vec3.new(row.id,row.active,row.armed),
+            Vec3.new(row.height,row.peak,row.rank),Vec3.new(row.reset,row.time,0)}
+    end
+    return rows
+end
+
+local function applySnapshot(rows)
+    -- Validate the entire replacement before exposing any of it to gameplay.
+    local indexed,count = {},0
+    for key,values in pairs(rows) do
+        indexed[key]={key,values[1],values[2],values[3]}
+        count=count+1
+    end
+    local header=indexed[1]
+    if not header or not tuple(header[2],1,3,0,4,0,1000000000,true) or
+        not tuple(header[3],0,180,0,180,0,4) or
+        not tuple(header[4],0,4,0,0,0,0,true) then log("SNAPSHOT_INVALID","header"); return false end
+    local nextRace={stage=header[2].x,phase=header[2].y,serial=header[2].z,
+        remaining=header[3].x,elapsed=header[3].y,finishes=header[3].z,rows={}}
+    if not numberIn(nextRace.finishes,0,4,true) or count~=header[4].x+1 then return false end
+    local ids,ranks={},{}
+    for slot=1,header[4].x do
+        local row=indexed[100+slot]
+        if not row or not tuple(row[2],1,2147483647,0,1,0,1,true) or
+            not tuple(row[3],0,22,0,22,0,4) or
+            not tuple(row[4],0,1000000000,0,180,0,0) then log("SNAPSHOT_INVALID","row"); return false end
+        local id,rank=row[2].x,row[3].z
+        if ids[id] or not numberIn(rank,0,4,true) or (rank>0 and ranks[rank]) or
+            not numberIn(row[4].x,0,1000000000,true) then return false end
+        ids[id]=true
+        if rank>0 then ranks[rank]=true end
+        nextRace.rows[slot]={id=id,active=row[2].y,armed=row[2].z,height=row[3].x,
+            peak=row[3].y,rank=rank,reset=row[4].x,time=row[4].y}
+    end
+    if race.phase~=nextRace.phase or race.stage~=nextRace.stage or race.serial~=nextRace.serial then
+        log("RACE_STATE","L"..nextRace.stage.." phase="..nextRace.phase.." race="..nextRace.serial)
+    end
+    race=nextRace
+    return true
+end
+
+local function publish()
+    net:publish(snapshot())
+end
+
+local function beginCourse(players, stage)
+    race.stage=stage
+    race.serial=race.serial+1
+    race.phase=#players>=2 and COUNTDOWN or WAIT
+    race.remaining=race.phase==COUNTDOWN and 3 or 0
+    race.elapsed,race.finishes,race.rows=0,0,{}
+    for slot=1,math.min(4,#players) do
+        race.rows[slot]={id=players[slot].playerID,active=1,armed=0,height=0,peak=0,rank=0,reset=1,time=0}
+    end
+    log("COURSE_PREPARE","L"..stage.." players="..#race.rows.." race="..race.serial)
+    publish()
+end
+
+net=PortNet.new({
+    tag="SingleTowerNet",
+    log=log,
+    onSnapshot=function(rows) return applySnapshot(rows) end,
+    onAuthority=function(isLocal,previousID)
+        log("AUTHORITY_CHANGED","local="..tostring(isLocal).." previous="..tostring(previousID))
+        nextPublish=0
+    end,
+    onRoster=function(players)
+        local ids={}
+        for _,player in ipairs(players) do ids[#ids+1]=tostring(player.playerID) end
+        log("ROSTER",table.concat(ids,","))
+    end,
+    onSignal=function(code,a,b,c,round)
+        -- GO only releases the local countdown hold. Durable race state stays
+        -- in the snapshot, so an older in-flight snapshot cannot undo a result.
+        if code==1 and round==net.round and tuple(a,0,1000000000,1,3,0,0,true) and
+            a.x==race.serial and a.y==race.stage then
+            releasedSerial=a.x
+            log("GO_SIGNAL","L"..a.y.." race="..a.x)
+        end
+    end,
+    onInput=function() end -- All race decisions use SDK player positions.
+})
+
+local function updateAuthority(dt)
+    local players=net:players()
+    local present={}
+    for _,player in ipairs(players) do present[player.playerID]=player end
+    local active=0
+    for _,row in ipairs(race.rows) do
+        if row.active==1 then
+            if not present[row.id] then
+                row.active=0
+                log("PARTICIPANT_LEFT",tostring(row.id))
+            else active=active+1 end
+        end
+    end
+    if race.phase==WAIT then
+        local ready={}
+        for _,player in ipairs(players) do
+            if atStart(relative(player)) and #ready<4 then ready[#ready+1]=player end
+        end
+        if #ready>=2 then net:newRound(); beginCourse(ready,race.stage) end
+        return
+    end
+    if active==0 or (race.phase==COUNTDOWN and active<2) then
+        log("RACE_CANCEL","remaining="..active)
+        race.phase,race.remaining=WAIT,0
+        publish()
+        return
+    end
+    race.remaining=math.max(0,race.remaining-dt)
+    if race.phase==COUNTDOWN then
+        if race.remaining==0 then
+            race.phase,race.remaining,race.elapsed=RACING,180,0
+            log("RACE_START","L"..race.stage)
+            net:signal(1,Vec3.new(race.serial,race.stage,0),0,0)
+            publish()
+        end
+        return
+    end
+    if race.phase==RESULTS or race.phase==FINAL then
+        if race.remaining==0 then
+            local stage=race.phase==FINAL and 1 or race.stage+1
+            net:newRound()
+            beginCourse(players,stage)
+        end
+        return
+    end
+    race.elapsed=math.min(180,race.elapsed+dt)
+    local unfinished=0
+    -- Stable slot order resolves same-sample finishes by playerID.
+    for _,row in ipairs(race.rows) do
+        if row.active==1 and row.rank==0 then
+            local p=relative(present[row.id])
+            if p then
+                if row.armed==0 then
+                    if atStart(p) then row.armed=1; log("RUN_ARMED",tostring(row.id)) end
+                elseif p.y < -3 or math.abs(p.x)>6 or p.z<1 or p.z>11 or (row.peak>3 and p.y<1.5) then
+                    row.reset,row.armed,row.height,row.peak=row.reset+1,0,0,0
+                    log("FALL_RECOVERY",tostring(row.id).." reset="..row.reset)
+                else
+                    row.height=math.max(0,math.min(22,p.y))
+                    row.peak=math.max(row.peak,row.height)
+                    if math.abs(p.x)<=1.7 and p.z>=4.3 and p.z<=7.7 and p.y>=goalHeight() and p.y<=goalHeight()+2.5 then
+                        race.finishes=race.finishes+1
+                        row.rank,row.time=race.finishes,race.elapsed
+                        log("FINISH",tostring(row.id).." rank="..row.rank.." time="..row.time)
+                    end
+                end
+            else
+                traceLimited("Tower","POSE_MISSING",tostring(row.id),5)
+            end
+            if row.rank==0 then unfinished=unfinished+1 end
+        end
+    end
+    if unfinished==0 or race.remaining==0 then
+        race.phase=race.stage==3 and FINAL or RESULTS
+        race.remaining=race.phase==FINAL and 12 or 8
+        log("COURSE_RESULT","L"..race.stage.." finishes="..race.finishes)
+        publish()
+    end
+end
+
+local function localEffects(now)
+    local row,slot=rowFor(LocalPlayer.playerID)
+    if not row or row.active==0 then
+        if LocalPlayer.bodyPosition.y-origin.y < -3 and now>=nextHold then
+            nextHold=now+1
+            setPlayerPosition(origin+Vec3.new((race.stage-1)*12,1.2,4.2),false)
+            log("SPECTATOR_RECOVERY",tostring(LocalPlayer.playerID))
+        end
+        clearHandHit()
+        return
+    end
+    local token=race.serial..":"..race.stage..":"..row.reset
+    local spawn=origin+Vec3.new((race.stage-1)*12+(slot-2.5)*1.2,1.2,4.2)
+    if localReset~=token then
+        localReset=token
+        setPlayerPosition(spawn,false)
+        clearHandHit()
+        log("LOCAL_RECOVERY",token)
+    end
+    if race.phase==COUNTDOWN and releasedSerial~=race.serial and now>=nextHold then
+        nextHold=now+.1
+        if (LocalPlayer.bodyPosition-spawn):length()>.4 then setPlayerPosition(spawn,false) end
+    end
+    -- Completed racers can watch at the summit after falling, without losing rank.
+    if row.rank>0 and LocalPlayer.bodyPosition.y-origin.y < -3 and now>=nextHold then
+        nextHold=now+1
+        setPlayerPosition(origin+Vec3.new((race.stage-1)*12,goalHeight()+1.2,6),false)
+        log("FINISHER_RECOVERY",tostring(row.id))
+    end
+    local finishToken=race.serial..":"..race.stage
+    if row.rank>0 and localFinish~=finishToken then
+        localFinish=finishToken
+        startVibration(true,.5,.25)
+        startVibration(false,.5,.25)
+    end
+    if row.height>best then
+        best=math.min(22,row.height)
+        if math.floor(best)>savedMeter then
+            savedMeter=math.floor(best)
+            dataSave({towerBest=best})
+        end
+    end
+end
+
+local function display()
+    local titles={
+        [WAIT]="ENTER START PAD\nNEED 2-4 RACERS",
+        [COUNTDOWN]="START IN "..math.ceil(race.remaining),
+        [RACING]="RACE "..math.ceil(race.remaining).."s",
+        [RESULTS]="NEXT TOWER IN "..math.ceil(race.remaining),
+        [FINAL]="ALL 3 CLEAR\nRESTART IN "..math.ceil(race.remaining)
+    }
+    local sorted={}
+    for _,row in ipairs(race.rows) do sorted[#sorted+1]=row end
+    table.sort(sorted,function(a,b)
+        if a.rank>0 or b.rank>0 then
+            if a.rank==0 then return false end
+            if b.rank==0 then return true end
+            return a.rank<b.rank
+        end
+        if a.active~=b.active then return a.active>b.active end
+        if a.height~=b.height then return a.height>b.height end
+        return a.id<b.id
+    end)
+    local names={}
+    for _,player in ipairs(net:players()) do
+        names[player.playerID]=string.sub(string.gsub(player.playerName,"%c",""),1,10)
+    end
+    local text="TOWER "..race.stage.." / 3\n"..titles[race.phase]
+    local mine=rowFor(LocalPlayer.playerID)
+    if race.phase~=WAIT and (not mine or mine.active==0) then text=text.."\nSPECTATING - NEXT TOWER" end
+    for place,row in ipairs(sorted) do
+        local status=row.active==0 and "LEFT" or (row.rank>0 and string.format("FINISH #%d %.1fs",row.rank,row.time) or string.format("%.1fm",row.height))
+        text=text.."\n"..place..". "..(names[row.id] or "RACER "..row.id).."  "..status
+    end
+    for stage=1,3 do
+        if labels[stage] and lastLabels[stage]~=text then labels[stage]:setText(text); lastLabels[stage]=text end
+    end
+end
+
+function onEvent(tag,data)
+    net:onEvent(tag,data)
+end
+
+function tick()
+    local now=os.clock()
+    local dt=previousClock and math.max(0,math.min(.25,now-previousClock)) or 0
+    previousClock=now
+    net:tick(dt)
+    if not playerReady("Tower") then
+        if previousMembership then log("LOCAL_LEFT_MAP"); localReset=nil end
+        previousMembership=false
+        return
+    end
+    previousMembership=true
+    if not origin then
+        local marker=GameObject.findGameObject("PortOrigin")
+        if not marker then traceOnce("Tower","OBJECT_MISSING","PortOrigin"); return end
+        origin=marker.position
+        for stage=1,3 do labels[stage]=GameObject.findGameObject(stage==1 and "TowerStatus" or "TowerStatus_L"..stage) end
+    end
+    if not initialized then
+        local saved=dataLoad()
+        if type(saved)=="table" and numberIn(saved.towerBest,0,22) then best=saved.towerBest end
+        savedMeter=math.floor(best)
+        PlayerSettings.maxJumpSpeed,PlayerSettings.jumpMultiplier=6.5,1.1
+        initialized=true
+    end
+    if not net.ready then
+        for _,label in pairs(labels) do label:setText("TOWER - SYNCING RACE") end
+        lastLabels={}
+        return
+    end
+    if net:isAuthority() then
+        updateAuthority(dt)
+        if now>=nextPublish then nextPublish=now+.6; publish() end
+    end
+    localEffects(now)
+    display()
+end
+
+installDiagnostics("Tower",function()
+    return "stage="..race.stage.." phase="..race.phase.." racers="..#race.rows.." finishes="..race.finishes.." sync="..tostring(net.ready)
+end)

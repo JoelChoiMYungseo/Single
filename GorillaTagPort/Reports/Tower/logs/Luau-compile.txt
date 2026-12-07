@@ -1,0 +1,4363 @@
+Function 0 (trace):
+    8:     print("[SINGLE QA] " .. name .. " " .. event .. (detail and " " .. detail or ""))
+GETIMPORT R3 1 [print]
+LOADK R5 K2 ['[SINGLE QA] ']
+MOVE R6 R0
+LOADK R7 K3 [' ']
+MOVE R8 R1
+JUMPIFNOT R2 L0
+LOADK R10 K3 [' ']
+MOVE R11 R2
+CONCAT R9 R10 R11
+JUMPIF R9 L1
+L0: LOADK R9 K4 ['']
+L1: CONCAT R4 R5 R9
+CALLFB R3 1 0 [0]
+    9: end
+RETURN R0 0
+
+Function 1 (traceOnce):
+   12:     local key = event .. (detail or "")
+MOVE R4 R1
+ORK R5 R2 K0 ['']
+CONCAT R3 R4 R5
+   13:     if reported[key] then return end
+GETUPVAL R5 U0
+GETTABLE R4 R5 R3
+JUMPIFNOT R4 L0
+RETURN R0 0
+   14:     reported[key] = true
+L0: GETUPVAL R4 U0
+LOADB R5 1
+SETTABLE R5 R4 R3
+   15:     trace(name, event, detail)
+GETUPVAL R4 U1
+MOVE R5 R0
+MOVE R6 R1
+MOVE R7 R2
+CALLFB R4 3 0 [0]
+   16: end
+RETURN R0 0
+
+Function 2 (traceLimited):
+   19:     local key = name .. ":" .. event
+MOVE R5 R0
+LOADK R6 K0 [':']
+MOVE R7 R1
+CONCAT R4 R5 R7
+   20:     local now = os.clock()
+GETIMPORT R5 3 [os.clock]
+CALLFB R5 0 1 [0]
+   21:     if lastReported[key] and now-lastReported[key] < (interval or 10) then return end
+GETUPVAL R7 U0
+GETTABLE R6 R7 R4
+JUMPIFNOT R6 L0
+GETUPVAL R8 U0
+GETTABLE R7 R8 R4
+SUB R6 R5 R7
+ORK R7 R3 K4 [10]
+JUMPIFNOTLT R6 R7 L0
+RETURN R0 0
+   22:     lastReported[key] = now
+L0: GETUPVAL R6 U0
+SETTABLE R5 R6 R4
+   23:     trace(name, event, detail)
+GETUPVAL R6 U1
+MOVE R7 R0
+MOVE R8 R1
+MOVE R9 R2
+CALLFB R6 3 0 [1]
+   24: end
+RETURN R0 0
+
+Function 3 (positionText):
+   27:     return string.format("%.2f,%.2f,%.2f", p.x, p.y, p.z)
+GETIMPORT R1 2 [string.format]
+LOADK R2 K3 ['%.2f,%.2f,%.2f']
+GETTABLEKS R3 R0 K4 ['x']
+GETTABLEKS R4 R0 K5 ['y']
+GETTABLEKS R5 R0 K6 ['z']
+CALL R1 4 -1
+RETURN R1 -1
+
+Function 4 (playerReady):
+   31:     if LocalPlayer == nil or LocalPlayer.bodyPosition == nil then
+GETIMPORT R1 1 [LocalPlayer]
+JUMPXEQKNIL R1 L0
+GETIMPORT R1 3 [LocalPlayer.bodyPosition]
+JUMPXEQKNIL R1 L1 NOT
+   32:         traceOnce(name, "WAIT_PLAYER")
+L0: GETUPVAL R1 U0
+MOVE R2 R0
+LOADK R3 K4 ['WAIT_PLAYER']
+CALLFB R1 2 0 [0]
+   33:         return false
+LOADB R1 0
+RETURN R1 1
+   35:     if LocalPlayer.isInVStump then
+L1: GETIMPORT R1 6 [LocalPlayer.isInVStump]
+JUMPIFNOT R1 L2
+   36:         traceOnce(name, "WAIT_IN_LOBBY")
+GETUPVAL R1 U0
+MOVE R2 R0
+LOADK R3 K7 ['WAIT_IN_LOBBY']
+CALLFB R1 2 0 [1]
+   37:         return false
+LOADB R1 0
+RETURN R1 1
+   39:     traceOnce(name, "IN_MAP")
+L2: GETUPVAL R1 U0
+MOVE R2 R0
+LOADK R3 K8 ['IN_MAP']
+CALLFB R1 2 0 [2]
+   40:     local tracked = (LocalPlayer.leftHandPosition and "L" or "-") ..
+GETIMPORT R3 10 [LocalPlayer.leftHandPosition]
+JUMPIFNOT R3 L3
+LOADK R2 K11 ['L']
+JUMP L4
+L3: LOADK R2 K12 ['-']
+   41:         (LocalPlayer.rightHandPosition and "R" or "-")
+L4: GETIMPORT R4 14 [LocalPlayer.rightHandPosition]
+JUMPIFNOT R4 L5
+LOADK R3 K15 ['R']
+JUMP L6
+L5: LOADK R3 K12 ['-']
+L6: CONCAT R1 R2 R3
+   42:     if trackingState ~= tracked then
+GETUPVAL R2 U1
+JUMPIFEQ R2 R1 L9
+   43:         trackingState = tracked
+SETUPVAL R1 U1
+   44:         trace(name, tracked=="LR" and "TRACKING_READY" or "TRACKING_LOST", "hands=" .. tracked)
+GETUPVAL R2 U2
+MOVE R3 R0
+JUMPXEQKS R1 K16 L7 NOT ['LR']
+LOADK R4 K17 ['TRACKING_READY']
+JUMP L8
+L7: LOADK R4 K18 ['TRACKING_LOST']
+L8: LOADK R6 K19 ['hands=']
+MOVE R7 R1
+CONCAT R5 R6 R7
+CALLFB R2 3 0 [3]
+   46:     if LocalPlayer.leftHandPosition == nil and LocalPlayer.rightHandPosition == nil then
+L9: GETIMPORT R2 10 [LocalPlayer.leftHandPosition]
+JUMPXEQKNIL R2 L10 NOT
+GETIMPORT R2 14 [LocalPlayer.rightHandPosition]
+JUMPXEQKNIL R2 L10 NOT
+   47:         traceOnce(name, "NO_HAND_TRACKING")
+GETUPVAL R2 U0
+MOVE R3 R0
+LOADK R4 K20 ['NO_HAND_TRACKING']
+CALLFB R2 2 0 [4]
+   49:     return true
+L10: LOADB R2 1
+RETURN R2 1
+
+Function 5 (crosses):
+   54:         if not center or not previous or not current then return false end
+GETUPVAL R2 U0
+JUMPIFNOT R2 L0
+JUMPIFNOT R0 L0
+JUMPIF R1 L1
+L0: LOADB R2 0
+RETURN R2 1
+   55:         local offset, movement = center - previous, current - previous
+L1: GETUPVAL R4 U0
+SUB R2 R4 R0
+SUB R3 R1 R0
+   56:         local length = movement:length()
+NAMECALL R4 R3 K0 ['length']
+CALLFB R4 1 1 [0]
+   57:         if length < .025 or length > .9 or offset:length() <= .36 then return false end
+LOADK R5 K1 [0.025000000000000001]
+JUMPIFLT R4 R5 L2
+LOADK R5 K2 [0.90000000000000002]
+JUMPIFLT R5 R4 L2
+NAMECALL R5 R2 K0 ['length']
+CALLFB R5 1 1 [1]
+LOADK R6 K3 [0.35999999999999999]
+JUMPIFNOTLE R5 R6 L3
+L2: LOADB R5 0
+RETURN R5 1
+REMARK builtin math.max/2+
+   58:         local fraction = math.max(0, math.min(1, offset:dot(movement) / (length * length)))
+L3: LOADN R6 0
+REMARK builtin math.min/2
+LOADN R8 1
+MOVE R12 R3
+NAMECALL R10 R2 K4 ['dot']
+CALLFB R10 2 1 [2]
+MUL R11 R4 R4
+DIV R9 R10 R11
+FASTCALL2 19 R8 R9 L4
+GETIMPORT R7 7 [math.min]
+CALL R7 2 -1
+L4: FASTCALL 18 L5
+GETIMPORT R5 9 [math.max]
+CALL R5 -1 1
+   59:         return (offset - movement * fraction):length() <= .36
+L5: MUL R8 R3 R5
+SUB R7 R2 R8
+NAMECALL R7 R7 K0 ['length']
+CALLFB R7 1 1 [3]
+LOADK R8 K3 [0.35999999999999999]
+JUMPIFLE R7 R8 L6
+LOADB R6 0 +1
+L6: LOADB R6 1
+L7: RETURN R6 1
+
+Function 6 (handHitsPanel):
+   52:     local left, right = LocalPlayer.leftHandPosition, LocalPlayer.rightHandPosition
+GETIMPORT R1 2 [LocalPlayer.leftHandPosition]
+GETIMPORT R2 4 [LocalPlayer.rightHandPosition]
+REMARK allocation: closure with 1 upvalues
+   53:     local function crosses(previous, current)
+NEWCLOSURE R3 P0
+CAPTURE VAL R0
+   61:     local hit = crosses(previousLeft, left) or crosses(previousRight, right)
+MOVE R4 R3
+GETUPVAL R5 U0
+MOVE R6 R1
+CALLFB R4 2 1 [0]
+JUMPIF R4 L0
+MOVE R4 R3
+GETUPVAL R5 U1
+MOVE R6 R2
+CALLFB R4 2 1 [1]
+   62:     previousLeft, previousRight = left, right
+L0: SETUPVAL R1 U0
+SETUPVAL R2 U1
+   63:     return hit
+RETURN R4 1
+
+Function 7 (clearHandHit):
+   67:     previousLeft, previousRight = nil, nil
+LOADNIL R0
+LOADNIL R1
+SETUPVAL R0 U0
+SETUPVAL R1 U1
+   68: end
+RETURN R0 0
+
+Function 8 (reportBoot):
+   71:     trace(name, "BOOT", "build=" .. build)
+GETUPVAL R1 U0
+MOVE R2 R0
+LOADK R3 K0 ['BOOT']
+LOADK R5 K1 ['build=']
+GETUPVAL R6 U1
+CONCAT R4 R5 R6
+CALLFB R1 3 0 [0]
+   72: end
+RETURN R0 0
+
+Function 9 (??):
+   84:             local now = os.clock()
+GETIMPORT R0 2 [os.clock]
+CALLFB R0 0 1 [0]
+   85:             local elapsed = previousClock and now-previousClock or 0
+GETUPVAL R2 U0
+JUMPIFNOT R2 L0
+GETUPVAL R2 U0
+SUB R1 R0 R2
+JUMPIF R1 L1
+L0: LOADN R1 0
+   86:             previousClock = now
+L1: SETUPVAL R0 U0
+   87:             if elapsed > .25 then
+LOADK R2 K3 [0.25]
+JUMPIFNOTLT R2 R1 L2
+   88:                 traceLimited(name, "FRAME_GAP", string.format("seconds=%.3f", elapsed))
+GETUPVAL R2 U1
+GETUPVAL R3 U2
+LOADK R4 K4 ['FRAME_GAP']
+GETIMPORT R5 7 [string.format]
+LOADK R6 K8 ['seconds=%.3f']
+MOVE R7 R1
+CALL R5 2 -1
+CALL R2 -1 0
+   90:             if now >= nextHeartbeat then
+L2: GETUPVAL R2 U3
+JUMPIFNOTLE R2 R0 L6
+   91:                 nextHeartbeat = now+15
+ADDK R2 R0 K9 [15]
+SETUPVAL R2 U3
+   92:                 local body = LocalPlayer and LocalPlayer.bodyPosition
+GETIMPORT R1 11 [LocalPlayer]
+JUMPIFNOT R1 L3
+GETIMPORT R1 13 [LocalPlayer.bodyPosition]
+   93:                 trace(name, "HEARTBEAT", "build=" .. build .. " " .. readState() ..
+L3: GETUPVAL R2 U4
+GETUPVAL R3 U2
+LOADK R4 K14 ['HEARTBEAT']
+LOADK R6 K15 ['build=']
+GETUPVAL R7 U5
+LOADK R8 K16 [' ']
+GETUPVAL R9 U6
+CALLFB R9 0 1 [1]
+   94:                     " body=" .. (body and positionText(body) or "missing"))
+LOADK R10 K17 [' body=']
+JUMPIFNOT R1 L4
+GETUPVAL R11 U7
+MOVE R12 R1
+CALLFB R11 1 1 [2]
+JUMPIF R11 L5
+L4: LOADK R11 K18 ['missing']
+L5: CONCAT R5 R6 R11
+   93:                 trace(name, "HEARTBEAT", "build=" .. build .. " " .. readState() ..
+CALLFB R2 3 0 [3]
+   96:             run(frameDt)
+L6: GETUPVAL R2 U8
+GETUPVAL R3 U9
+CALLFB R2 1 0 [4]
+   97:         end)
+RETURN R0 0
+
+Function 10 (??):
+  104:                 for i=1,5 do
+LOADN R2 1
+LOADN R0 5
+LOADN R1 1
+FORNPREP R0 L7
+  105:                     local key = name=="Samurai" and "SamuraiStatus_"..i or
+L0: GETUPVAL R4 U0
+JUMPXEQKS R4 K0 L1 NOT ['Samurai']
+LOADK R4 K1 ['SamuraiStatus_']
+MOVE R5 R2
+CONCAT R3 R4 R5
+JUMPIF R3 L4
+  106:                         (name=="Tower" and (i==1 and "TowerStatus" or "TowerStatus_L"..i) or name.."Status")
+L1: GETUPVAL R4 U0
+JUMPXEQKS R4 K2 L3 NOT ['Tower']
+JUMPXEQKN R2 K3 L2 NOT [1]
+LOADK R3 K4 ['TowerStatus']
+JUMP L4
+L2: LOADK R4 K5 ['TowerStatus_L']
+MOVE R5 R2
+CONCAT R3 R4 R5
+JUMPIF R3 L4
+L3: GETUPVAL R4 U0
+LOADK R5 K6 ['Status']
+CONCAT R3 R4 R5
+  107:                     local label = GameObject.findGameObject(key)
+L4: GETIMPORT R4 9 [GameObject.findGameObject]
+MOVE R5 R3
+CALLFB R4 1 1 [0]
+  108:                     if label then label:setText("SCRIPT ERROR\nSAVE QUEST LOG - REJOIN ROOM") end
+JUMPIFNOT R4 L5
+LOADK R7 K10 ['SCRIPT ERROR\x0ASAVE QUEST LOG - RE'...]
+NAMECALL R5 R4 K11 ['setText']
+CALLFB R5 2 0 [1]
+  109:                     if name~="Samurai" and name~="Tower" then break end
+L5: GETUPVAL R5 U0
+JUMPXEQKS R5 K0 L6 ['Samurai']
+GETUPVAL R5 U0
+JUMPXEQKS R5 K2 L7 NOT ['Tower']
+  104:                 for i=1,5 do
+L6: FORNLOOP R0 L0
+  111:             end)
+L7: RETURN R0 0
+
+Function 11 (??):
+   81:         if faulted then return end
+GETUPVAL R1 U0
+JUMPIFNOT R1 L0
+RETURN R0 0
+REMARK builtin type/1
+   82:         local name = type(mapName)=="function" and mapName() or mapName
+L0: GETUPVAL R3 U1
+FASTCALL1 40 R3 L1
+GETIMPORT R2 1 [type]
+CALL R2 1 1
+L1: JUMPXEQKS R2 K2 L2 NOT ['function']
+GETUPVAL R1 U1
+CALLFB R1 0 1 [0]
+JUMPIF R1 L3
+L2: GETUPVAL R1 U1
+REMARK allocation: closure with 10 upvalues
+   83:         local ok, message = pcall(function()
+L3: NEWCLOSURE R3 P0
+CAPTURE UPVAL U2
+CAPTURE UPVAL U3
+CAPTURE VAL R1
+CAPTURE UPVAL U4
+CAPTURE UPVAL U5
+CAPTURE UPVAL U6
+CAPTURE UPVAL U7
+CAPTURE UPVAL U8
+CAPTURE UPVAL U9
+CAPTURE VAL R0
+FASTPCALL pcall L4
+GETIMPORT R2 4 [pcall]
+CALL R2 1 2
+   98:         if not ok then
+L4: JUMPIF R2 L6
+   99:             faulted = true
+LOADB R4 1
+SETUPVAL R4 U0
+  100:             trace(name, "RUNTIME_ERROR", "build=" .. build .. " " .. tostring(message))
+GETUPVAL R4 U5
+MOVE R5 R1
+LOADK R6 K5 ['RUNTIME_ERROR']
+LOADK R8 K6 ['build=']
+GETUPVAL R9 U6
+LOADK R10 K7 [' ']
+REMARK builtin tostring/1
+FASTCALL1 63 R3 L5
+MOVE R12 R3
+GETIMPORT R11 9 [tostring]
+CALL R11 1 1
+L5: CONCAT R7 R8 R11
+CALLFB R4 3 0 [1]
+  101:             trace(name, "RUN_STOPPED", "save log and rejoin room")
+GETUPVAL R4 U5
+MOVE R5 R1
+LOADK R6 K10 ['RUN_STOPPED']
+LOADK R7 K11 ['save log and rejoin room']
+CALLFB R4 3 0 [2]
+REMARK allocation: closure with 1 upvalues
+  103:             pcall(function()
+NEWCLOSURE R5 P1
+CAPTURE VAL R1
+FASTPCALL pcall L6
+GETIMPORT R4 4 [pcall]
+CALL R4 1 0
+  113:     end
+L6: RETURN R0 0
+
+Function 12 (installDiagnostics):
+   77:     local run = tick
+GETGLOBAL R2 K0 ['tick']
+   78:     local faulted, previousClock = false, nil
+LOADB R3 0
+LOADNIL R4
+   79:     local nextHeartbeat = 0
+LOADN R5 0
+REMARK allocation: closure with 10 upvalues
+   80:     tick = function(frameDt)
+NEWCLOSURE R6 P0
+CAPTURE REF R3
+CAPTURE VAL R0
+CAPTURE REF R4
+CAPTURE UPVAL U0
+CAPTURE REF R5
+CAPTURE UPVAL U1
+CAPTURE UPVAL U2
+CAPTURE VAL R1
+CAPTURE UPVAL U3
+CAPTURE VAL R2
+SETGLOBAL R6 K0 ['tick']
+  114: end
+CLOSEUPVALS R3
+RETURN R0 0
+
+Function 13 (finite):
+  123:     return type(value)=="number" and value==value and math.abs(value)<1e9
+LOADB R1 0
+REMARK builtin type/1
+FASTCALL1 40 R0 L0
+MOVE R3 R0
+GETIMPORT R2 1 [type]
+CALL R2 1 1
+L0: JUMPXEQKS R2 K2 L3 NOT ['number']
+LOADB R1 0
+JUMPIFNOTEQ R0 R0 L3
+REMARK builtin math.abs/1
+FASTCALL1 2 R0 L1
+MOVE R3 R0
+GETIMPORT R2 5 [math.abs]
+CALL R2 1 1
+L1: LOADK R3 K6 [1000000000]
+JUMPIFLT R2 R3 L2
+LOADB R1 0 +1
+L2: LOADB R1 1
+L3: RETURN R1 1
+
+Function 14 (integer):
+  127:     return finite(value) and value%1==0 and value>=minimum and value<=maximum
+GETUPVAL R3 U0
+MOVE R4 R0
+CALLFB R3 1 1 [0]
+JUMPIFNOT R3 L1
+LOADB R3 0
+MODK R4 R0 K0 [1]
+JUMPXEQKN R4 K1 L1 NOT [0]
+LOADB R3 0
+JUMPIFNOTLE R1 R0 L1
+JUMPIFLE R0 R2 L0
+LOADB R3 0 +1
+L0: LOADB R3 1
+L1: RETURN R3 1
+
+Function 15 (new):
+REMARK builtin setmetatable/2
+REMARK allocation: table template 26
+  131:     return setmetatable({
+DUPTABLE R2 31
+  132:         options=options, tag=options.tag, round=0, term=0, ready=false,
+SETTABLEKS R0 R2 K0 ['options']
+GETTABLEKS R3 R0 K1 ['tag']
+SETTABLEKS R3 R2 K1 ['tag']
+REMARK allocation: table hash 0
+  133:         roster={}, owner=nil, age=0, sinceSend=1, sinceRequest=10,
+NEWTABLE R3 0 0
+SETTABLEKS R3 R2 K7 ['roster']
+REMARK allocation: table hash 0
+  135:         receivedSequence=0, receivedInputs={}, notices={}, inputAge=1,
+NEWTABLE R3 0 0
+SETTABLEKS R3 R2 K20 ['receivedInputs']
+REMARK allocation: table hash 0
+NEWTABLE R3 0 0
+SETTABLEKS R3 R2 K21 ['notices']
+REMARK allocation: table hash 0
+  136:         signals={}, signalSequence=0, receivedSignal=0, signalAge=1,
+NEWTABLE R3 0 0
+SETTABLEKS R3 R2 K23 ['signals']
+REMARK allocation: table hash 0
+  137:         knownTerms={}, knownFrames={}, maxTerm=0, lastOwnerID=nil,
+NEWTABLE R3 0 0
+SETTABLEKS R3 R2 K27 ['knownTerms']
+REMARK allocation: table hash 0
+NEWTABLE R3 0 0
+SETTABLEKS R3 R2 K28 ['knownFrames']
+  138:     }, Net)
+GETUPVAL R3 U0
+FASTCALL2 61 R2 R3 L0
+  131:     return setmetatable({
+GETIMPORT R1 33 [setmetatable]
+CALL R1 2 -1
+L0: RETURN R1 -1
+
+Function 16 (log):
+  142:     if self.options.log then self.options.log(event,detail or "") end
+GETTABLEKS R3 R0 K0 ['options']
+GETTABLEKS R3 R3 K1 ['log']
+JUMPIFNOT R3 L0
+GETTABLEKS R3 R0 K0 ['options']
+GETTABLEKS R3 R3 K1 ['log']
+MOVE R4 R1
+ORK R5 R2 K2 ['']
+CALLFB R3 2 0 [0]
+  143: end
+L0: RETURN R0 0
+
+Function 17 (reject):
+  146:     if not self.notices[reason] or self.age-self.notices[reason]>3 then
+GETTABLEKS R3 R0 K0 ['notices']
+GETTABLE R2 R3 R1
+JUMPIFNOT R2 L0
+GETTABLEKS R3 R0 K1 ['age']
+GETTABLEKS R5 R0 K0 ['notices']
+GETTABLE R4 R5 R1
+SUB R2 R3 R4
+LOADN R3 3
+JUMPIFNOTLT R3 R2 L1
+  147:         self.notices[reason]=self.age
+L0: GETTABLEKS R2 R0 K0 ['notices']
+GETTABLEKS R3 R0 K1 ['age']
+SETTABLE R3 R2 R1
+  148:         self:log("NET_REJECT",reason)
+LOADK R4 K2 ['NET_REJECT']
+MOVE R5 R1
+NAMECALL R2 R0 K3 ['log']
+CALLFB R2 3 0 [0]
+  150: end
+L1: RETURN R0 0
+
+Function 18 (players):
+  152: function Net:players() return self.roster end
+GETTABLEKS R1 R0 K0 ['roster']
+RETURN R1 1
+
+Function 19 (isAuthority):
+  155:     return self.owner~=nil and LocalPlayer~=nil and
+LOADB R1 0
+GETTABLEKS R2 R0 K0 ['owner']
+JUMPXEQKNIL R2 L0
+LOADB R1 0
+GETIMPORT R2 2 [LocalPlayer]
+JUMPXEQKNIL R2 L0
+LOADB R1 0
+  156:         self.owner.playerID==LocalPlayer.playerID and self.settle>=1 and self.ready
+GETTABLEKS R2 R0 K0 ['owner']
+GETTABLEKS R2 R2 K3 ['playerID']
+GETIMPORT R3 4 [LocalPlayer.playerID]
+JUMPIFNOTEQ R2 R3 L0
+LOADB R1 0
+GETTABLEKS R2 R0 K5 ['settle']
+LOADN R3 1
+JUMPIFNOTLE R3 R2 L0
+GETTABLEKS R1 R0 K6 ['ready']
+L0: RETURN R1 1
+
+Function 20 (member):
+  160:     for _, current in ipairs(self.roster) do
+GETIMPORT R2 1 [ipairs]
+GETTABLEKS R3 R0 K2 ['roster']
+CALLFB R2 1 3 [0]
+FORGPREP_INEXT R2 L1
+  161:         if player==current then return true end
+L0: JUMPIFNOTEQ R1 R6 L1
+LOADB R7 1
+RETURN R7 1
+  160:     for _, current in ipairs(self.roster) do
+L1: FORGLOOP R2 L0 2 [inext]
+  163:     return false
+LOADB R2 0
+RETURN R2 1
+
+Function 21 (??):
+  169:     local ok, x,y,z,w = pcall(function() return value.x,value.y,value.z,value.w end)
+GETUPVAL R0 U0
+GETTABLEKS R0 R0 K0 ['x']
+GETUPVAL R1 U0
+GETTABLEKS R1 R1 K1 ['y']
+GETUPVAL R2 U0
+GETTABLEKS R2 R2 K2 ['z']
+GETUPVAL R3 U0
+GETTABLEKS R3 R3 K3 ['w']
+RETURN R0 4
+
+Function 22 (value):
+  167:     if finite(value) or self:member(value) then return true end
+GETUPVAL R2 U0
+MOVE R3 R1
+CALLFB R2 1 1 [0]
+JUMPIF R2 L0
+MOVE R4 R1
+NAMECALL R2 R0 K0 ['member']
+CALLFB R2 2 1 [1]
+JUMPIFNOT R2 L1
+L0: LOADB R2 1
+RETURN R2 1
+REMARK builtin type/1
+  168:     if type(value)~="userdata" and type(value)~="table" then return false end
+L1: FASTCALL1 40 R1 L2
+MOVE R3 R1
+GETIMPORT R2 2 [type]
+CALL R2 1 1
+L2: JUMPXEQKS R2 K3 L4 ['userdata']
+REMARK builtin type/1
+FASTCALL1 40 R1 L3
+MOVE R3 R1
+GETIMPORT R2 2 [type]
+CALL R2 1 1
+L3: JUMPXEQKS R2 K4 L4 ['table']
+LOADB R2 0
+RETURN R2 1
+REMARK allocation: closure with 1 upvalues
+  169:     local ok, x,y,z,w = pcall(function() return value.x,value.y,value.z,value.w end)
+L4: NEWCLOSURE R3 P0
+CAPTURE VAL R1
+FASTPCALL pcall L5
+GETIMPORT R2 6 [pcall]
+CALL R2 1 5
+  170:     return ok and finite(x) and finite(y) and finite(z) and (w==nil or finite(w))
+L5: MOVE R7 R2
+JUMPIFNOT R7 L6
+GETUPVAL R7 U0
+MOVE R8 R3
+CALLFB R7 1 1 [2]
+JUMPIFNOT R7 L6
+GETUPVAL R7 U0
+MOVE R8 R4
+CALLFB R7 1 1 [3]
+JUMPIFNOT R7 L6
+GETUPVAL R7 U0
+MOVE R8 R5
+CALLFB R7 1 1 [4]
+JUMPIFNOT R7 L6
+LOADB R7 1
+JUMPXEQKNIL R6 L6
+GETUPVAL R7 U0
+MOVE R8 R6
+CALLFB R7 1 1 [5]
+L6: RETURN R7 1
+
+Function 23 (invalidate):
+  174:     self.owner, self.ready, self.pending, self.outgoing, self.waiting = nil,false,nil,nil,nil
+LOADNIL R1
+LOADB R2 0
+LOADNIL R3
+LOADNIL R4
+LOADNIL R5
+SETTABLEKS R1 R0 K0 ['owner']
+SETTABLEKS R2 R0 K1 ['ready']
+SETTABLEKS R3 R0 K2 ['pending']
+SETTABLEKS R4 R0 K3 ['outgoing']
+SETTABLEKS R5 R0 K4 ['waiting']
+REMARK allocation: table hash 0
+  175:     self.roster, self.receivedInputs = {},{}
+NEWTABLE R1 0 0
+REMARK allocation: table hash 0
+NEWTABLE R2 0 0
+SETTABLEKS R1 R0 K5 ['roster']
+SETTABLEKS R2 R0 K6 ['receivedInputs']
+  176:     self.receivedSequence, self.settle = 0,0
+LOADN R1 0
+LOADN R2 0
+SETTABLEKS R1 R0 K7 ['receivedSequence']
+SETTABLEKS R2 R0 K8 ['settle']
+REMARK allocation: table hash 0
+  177:     self.signals,self.receivedSignal,self.signalSequence={},0,0
+NEWTABLE R1 0 0
+LOADN R2 0
+LOADN R3 0
+SETTABLEKS R1 R0 K9 ['signals']
+SETTABLEKS R2 R0 K10 ['receivedSignal']
+SETTABLEKS R3 R0 K11 ['signalSequence']
+  178: end
+RETURN R0 0
+
+Function 24 (publish):
+  181:     if not self:isAuthority() or type(rows)~="table" or #rows>48 then return false end
+NAMECALL R2 R0 K0 ['isAuthority']
+CALLFB R2 1 1 [0]
+JUMPIFNOT R2 L1
+REMARK builtin type/1
+FASTCALL1 40 R1 L0
+MOVE R3 R1
+GETIMPORT R2 2 [type]
+CALL R2 1 1
+L0: JUMPXEQKS R2 K3 L1 NOT ['table']
+LENGTH R2 R1
+LOADN R3 48
+JUMPIFNOTLT R3 R2 L2
+L1: LOADB R2 0
+RETURN R2 1
+REMARK allocation: table hash 0
+  182:     local copy, keys = {},{}
+L2: NEWTABLE R2 0 0
+REMARK allocation: table hash 0
+NEWTABLE R3 0 0
+  183:     for i,row in ipairs(rows) do
+GETIMPORT R4 5 [ipairs]
+MOVE R5 R1
+CALLFB R4 1 3 [1]
+FORGPREP_INEXT R4 L7
+REMARK builtin type/1
+  184:         if type(row)~="table" or #row~=4 or not integer(row[1],1,512) or keys[row[1]] or
+L3: FASTCALL1 40 R8 L4
+MOVE R10 R8
+GETIMPORT R9 2 [type]
+CALL R9 1 1
+L4: JUMPXEQKS R9 K3 L5 NOT ['table']
+LENGTH R9 R8
+JUMPXEQKN R9 K6 L5 NOT [4]
+GETUPVAL R9 U0
+GETTABLEN R10 R8 1
+LOADN R11 1
+LOADN R12 512
+CALLFB R9 3 1 [2]
+JUMPIFNOT R9 L5
+GETTABLEN R10 R8 1
+GETTABLE R9 R3 R10
+JUMPIF R9 L5
+  185:             not self:value(row[2]) or not self:value(row[3]) or not self:value(row[4]) then
+GETTABLEN R11 R8 2
+NAMECALL R9 R0 K7 ['value']
+CALLFB R9 2 1 [3]
+JUMPIFNOT R9 L5
+GETTABLEN R11 R8 3
+NAMECALL R9 R0 K7 ['value']
+CALLFB R9 2 1 [4]
+JUMPIFNOT R9 L5
+GETTABLEN R11 R8 4
+NAMECALL R9 R0 K7 ['value']
+CALLFB R9 2 1 [5]
+JUMPIF R9 L6
+  186:             self:reject("publish_shape")
+L5: LOADK R11 K8 ['publish_shape']
+NAMECALL R9 R0 K9 ['reject']
+CALLFB R9 2 0 [6]
+  187:             return false
+LOADB R9 0
+RETURN R9 1
+REMARK allocation: table array 4
+  189:         copy[i]={row[1],row[2],row[3],row[4]}
+L6: NEWTABLE R9 0 4
+GETTABLEN R10 R8 1
+GETTABLEN R11 R8 2
+GETTABLEN R12 R8 3
+GETTABLEN R13 R8 4
+SETLIST R9 R10 4 [1]
+SETTABLE R9 R2 R7
+  190:         keys[row[1]]=true
+GETTABLEN R9 R8 1
+LOADB R10 1
+SETTABLE R10 R3 R9
+  183:     for i,row in ipairs(rows) do
+L7: FORGLOOP R4 L3 2 [inext]
+  192:     self.waiting=copy
+SETTABLEKS R2 R0 K10 ['waiting']
+  193:     self.latest=copy
+SETTABLEKS R2 R0 K11 ['latest']
+  194:     self.hasSnapshot=true
+LOADB R4 1
+SETTABLEKS R4 R0 K12 ['hasSnapshot']
+  195:     return true
+LOADB R4 1
+RETURN R4 1
+
+Function 25 (newRound):
+  199:     if not self:isAuthority() then return self.round end
+NAMECALL R1 R0 K0 ['isAuthority']
+CALLFB R1 1 1 [0]
+JUMPIF R1 L0
+GETTABLEKS R1 R0 K1 ['round']
+RETURN R1 1
+  200:     self.round=self.round+1
+L0: GETTABLEKS R2 R0 K1 ['round']
+ADDK R1 R2 K2 [1]
+SETTABLEKS R1 R0 K1 ['round']
+  201:     self.outgoing,self.waiting,self.latest=nil,nil,nil
+LOADNIL R1
+LOADNIL R2
+LOADNIL R3
+SETTABLEKS R1 R0 K3 ['outgoing']
+SETTABLEKS R2 R0 K4 ['waiting']
+SETTABLEKS R3 R0 K5 ['latest']
+  202:     self.pending=nil
+LOADNIL R1
+SETTABLEKS R1 R0 K6 ['pending']
+REMARK allocation: table hash 0
+  203:     self.signals={}
+NEWTABLE R1 0 0
+SETTABLEKS R1 R0 K7 ['signals']
+  204:     self:log("NET_ROUND",tostring(self.round))
+LOADK R3 K8 ['NET_ROUND']
+REMARK builtin tostring/1
+GETTABLEKS R5 R0 K1 ['round']
+FASTCALL1 63 R5 L1
+GETIMPORT R4 10 [tostring]
+CALL R4 1 -1
+L1: NAMECALL R1 R0 K11 ['log']
+CALL R1 -1 0
+  205:     return self.round
+GETTABLEKS R1 R0 K1 ['round']
+RETURN R1 1
+
+Function 26 (input):
+  209:     if not self.ready or not integer(code,1,255) or
+GETTABLEKS R5 R0 K0 ['ready']
+JUMPIFNOT R5 L0
+GETUPVAL R5 U0
+MOVE R6 R1
+LOADN R7 1
+LOADN R8 255
+CALLFB R5 3 1 [0]
+JUMPIFNOT R5 L0
+  210:         not self:value(a) or not self:value(b) or not self:value(c) then return false end
+MOVE R7 R2
+NAMECALL R5 R0 K1 ['value']
+CALLFB R5 2 1 [1]
+JUMPIFNOT R5 L0
+MOVE R7 R3
+NAMECALL R5 R0 K1 ['value']
+CALLFB R5 2 1 [2]
+JUMPIFNOT R5 L0
+MOVE R7 R4
+NAMECALL R5 R0 K1 ['value']
+CALLFB R5 2 1 [3]
+JUMPIF R5 L1
+L0: LOADB R5 0
+RETURN R5 1
+  211:     if self:isAuthority() then
+L1: NAMECALL R5 R0 K2 ['isAuthority']
+CALLFB R5 1 1 [4]
+JUMPIFNOT R5 L3
+  212:         if self.options.onInput then self.options.onInput(LocalPlayer,code,a,b,c) end
+GETTABLEKS R5 R0 K3 ['options']
+GETTABLEKS R5 R5 K4 ['onInput']
+JUMPIFNOT R5 L2
+GETTABLEKS R5 R0 K3 ['options']
+GETTABLEKS R5 R5 K4 ['onInput']
+GETIMPORT R6 6 [LocalPlayer]
+MOVE R7 R1
+MOVE R8 R2
+MOVE R9 R3
+MOVE R10 R4
+CALLFB R5 5 0 [5]
+  213:         return true
+L2: LOADB R5 1
+RETURN R5 1
+REMARK allocation: table array 4
+  215:     self.intent={code,a,b,c}
+L3: NEWTABLE R5 0 4
+MOVE R6 R1
+MOVE R7 R2
+MOVE R8 R3
+MOVE R9 R4
+SETLIST R5 R6 4 [1]
+SETTABLEKS R5 R0 K7 ['intent']
+  216:     return true
+LOADB R5 1
+RETURN R5 1
+
+Function 27 (signal):
+  220:     if not self:isAuthority() or not integer(code,1,255) or #self.signals>=16 or
+NAMECALL R5 R0 K0 ['isAuthority']
+CALLFB R5 1 1 [0]
+JUMPIFNOT R5 L0
+GETUPVAL R5 U0
+MOVE R6 R1
+LOADN R7 1
+LOADN R8 255
+CALLFB R5 3 1 [1]
+JUMPIFNOT R5 L0
+GETTABLEKS R6 R0 K1 ['signals']
+LENGTH R5 R6
+LOADN R6 16
+JUMPIFLE R6 R5 L0
+  221:         not self:value(a) or not self:value(b) or not self:value(c) then return false end
+MOVE R7 R2
+NAMECALL R5 R0 K2 ['value']
+CALLFB R5 2 1 [2]
+JUMPIFNOT R5 L0
+MOVE R7 R3
+NAMECALL R5 R0 K2 ['value']
+CALLFB R5 2 1 [3]
+JUMPIFNOT R5 L0
+MOVE R7 R4
+NAMECALL R5 R0 K2 ['value']
+CALLFB R5 2 1 [4]
+JUMPIF R5 L1
+L0: LOADB R5 0
+RETURN R5 1
+  222:     self.signalSequence=self.signalSequence+1
+L1: GETTABLEKS R6 R0 K4 ['signalSequence']
+ADDK R5 R6 K3 [1]
+SETTABLEKS R5 R0 K4 ['signalSequence']
+REMARK builtin table.insert/2
+  223:     table.insert(self.signals,{code,a,b,c,self.signalSequence,self.round})
+GETTABLEKS R6 R0 K1 ['signals']
+REMARK allocation: table array 6
+NEWTABLE R7 0 6
+MOVE R8 R1
+MOVE R9 R2
+MOVE R10 R3
+MOVE R11 R4
+GETTABLEKS R12 R0 K4 ['signalSequence']
+GETTABLEKS R13 R0 K5 ['round']
+SETLIST R7 R8 6 [1]
+FASTCALL2 52 R6 R7 L2
+GETIMPORT R5 8 [table.insert]
+CALL R5 2 0
+  224:     if self.options.onSignal then self.options.onSignal(code,a,b,c,self.round) end
+L2: GETTABLEKS R5 R0 K9 ['options']
+GETTABLEKS R5 R5 K10 ['onSignal']
+JUMPIFNOT R5 L3
+GETTABLEKS R5 R0 K9 ['options']
+GETTABLEKS R5 R5 K10 ['onSignal']
+MOVE R6 R1
+MOVE R7 R2
+MOVE R8 R3
+MOVE R9 R4
+GETTABLEKS R10 R0 K5 ['round']
+CALLFB R5 5 0 [5]
+  225:     return true
+L3: LOADB R5 1
+RETURN R5 1
+
+Function 28 (requestSync):
+  229:     self.syncWanted=true
+LOADB R1 1
+SETTABLEKS R1 R0 K0 ['syncWanted']
+  230: end
+RETURN R0 0
+
+Function 29 (packet):
+REMARK allocation: table array 10
+  233:     return {1,LocalPlayer,self.term,self.round,sequence,kind,key,a,b,c}
+NEWTABLE R7 0 10
+LOADN R8 1
+GETIMPORT R9 1 [LocalPlayer]
+GETTABLEKS R10 R0 K2 ['term']
+GETTABLEKS R11 R0 K3 ['round']
+MOVE R12 R6
+MOVE R13 R1
+MOVE R14 R2
+MOVE R15 R3
+MOVE R16 R4
+MOVE R17 R5
+SETLIST R7 R8 10 [1]
+RETURN R7 1
+
+Function 30 (emit):
+  237:     emitEvent(self.tag,packet)
+GETIMPORT R2 1 [emitEvent]
+GETTABLEKS R3 R0 K2 ['tag']
+MOVE R4 R1
+CALLFB R2 2 0 [0]
+  238:     self.sinceSend=0
+LOADN R2 0
+SETTABLEKS R2 R0 K3 ['sinceSend']
+  239: end
+RETURN R0 0
+
+Function 31 (??):
+  260:     table.sort(roster,function(a,b) return a.playerID<b.playerID end)
+GETTABLEKS R3 R0 K0 ['playerID']
+GETTABLEKS R4 R1 K0 ['playerID']
+JUMPIFLT R3 R4 L0
+LOADB R2 0 +1
+L0: LOADB R2 1
+L1: RETURN R2 1
+
+Function 32 (tick):
+  242:     dt=finite(dt) and math.max(0,math.min(dt,.1)) or 0
+GETUPVAL R3 U0
+MOVE R4 R1
+CALLFB R3 1 1 [0]
+JUMPIFNOT R3 L2
+REMARK builtin math.max/2+
+LOADN R3 0
+REMARK builtin math.min/2
+FASTCALL2K 19 R1 K0 L0 [0.10000000000000001]
+MOVE R5 R1
+LOADK R6 K0 [0.10000000000000001]
+GETIMPORT R4 3 [math.min]
+CALL R4 2 -1
+L0: FASTCALL 18 L1
+GETIMPORT R2 5 [math.max]
+CALL R2 -1 1
+L1: JUMPIF R2 L3
+L2: LOADN R2 0
+L3: MOVE R1 R2
+  243:     self.age,self.sinceSend,self.inputAge = self.age+dt,self.sinceSend+dt,self.inputAge+dt
+GETTABLEKS R3 R0 K6 ['age']
+ADD R2 R3 R1
+GETTABLEKS R4 R0 K7 ['sinceSend']
+ADD R3 R4 R1
+GETTABLEKS R5 R0 K8 ['inputAge']
+ADD R4 R5 R1
+SETTABLEKS R2 R0 K6 ['age']
+SETTABLEKS R3 R0 K7 ['sinceSend']
+SETTABLEKS R4 R0 K8 ['inputAge']
+  244:     self.signalAge=self.signalAge+dt
+GETTABLEKS R3 R0 K9 ['signalAge']
+ADD R2 R3 R1
+SETTABLEKS R2 R0 K9 ['signalAge']
+  245:     self.sinceRequest,self.sinceReplay=self.sinceRequest+dt,self.sinceReplay+dt
+GETTABLEKS R3 R0 K10 ['sinceRequest']
+ADD R2 R3 R1
+GETTABLEKS R4 R0 K11 ['sinceReplay']
+ADD R3 R4 R1
+SETTABLEKS R2 R0 K10 ['sinceRequest']
+SETTABLEKS R3 R0 K11 ['sinceReplay']
+  246:     if not LocalPlayer or LocalPlayer.isInVStump or not LocalPlayer.bodyPosition then
+GETIMPORT R2 13 [LocalPlayer]
+JUMPIFNOT R2 L4
+GETIMPORT R2 15 [LocalPlayer.isInVStump]
+JUMPIF R2 L4
+GETIMPORT R2 17 [LocalPlayer.bodyPosition]
+JUMPIF R2 L6
+  247:         if self.owner then self:log("NET_LEAVE","local") end
+L4: GETTABLEKS R2 R0 K18 ['owner']
+JUMPIFNOT R2 L5
+LOADK R4 K19 ['NET_LEAVE']
+LOADK R5 K20 ['local']
+NAMECALL R2 R0 K21 ['log']
+CALLFB R2 3 0 [1]
+  248:         self:invalidate()
+L5: NAMECALL R2 R0 K22 ['invalidate']
+CALLFB R2 1 0 [2]
+  249:         return
+RETURN R0 0
+REMARK allocation: table hash 0
+  251:     local roster,seen={},{}
+L6: NEWTABLE R2 0 0
+REMARK allocation: table hash 0
+NEWTABLE R3 0 0
+  252:     for _, player in ipairs(Players or {}) do
+GETIMPORT R4 24 [ipairs]
+GETIMPORT R5 26 [Players]
+JUMPIF R5 L7
+REMARK allocation: table hash 0
+NEWTABLE R5 0 0
+L7: CALLFB R4 1 3 [3]
+FORGPREP_INEXT R4 L10
+  253:         if player and player.bodyPosition and not player.isInVStump and
+L8: JUMPIFNOT R8 L10
+GETTABLEKS R9 R8 K16 ['bodyPosition']
+JUMPIFNOT R9 L10
+GETTABLEKS R9 R8 K14 ['isInVStump']
+JUMPIF R9 L10
+  254:             integer(player.playerID,1,1e7) and not seen[player.playerID] then
+GETUPVAL R9 U1
+GETTABLEKS R10 R8 K27 ['playerID']
+LOADN R11 1
+LOADK R12 K28 [10000000]
+CALLFB R9 3 1 [4]
+JUMPIFNOT R9 L10
+GETTABLEKS R10 R8 K27 ['playerID']
+GETTABLE R9 R3 R10
+JUMPIF R9 L10
+REMARK builtin table.insert/2
+  255:             table.insert(roster,player)
+FASTCALL2 52 R2 R8 L9
+MOVE R10 R2
+MOVE R11 R8
+GETIMPORT R9 31 [table.insert]
+CALL R9 2 0
+  256:             seen[player.playerID]=true
+L9: GETTABLEKS R9 R8 K27 ['playerID']
+LOADB R10 1
+SETTABLE R10 R3 R9
+  252:     for _, player in ipairs(Players or {}) do
+L10: FORGLOOP R4 L8 2 [inext]
+  259:     if not seen[LocalPlayer.playerID] then table.insert(roster,LocalPlayer) end
+GETIMPORT R5 32 [LocalPlayer.playerID]
+GETTABLE R4 R3 R5
+JUMPIF R4 L11
+REMARK builtin table.insert/2
+GETIMPORT R6 13 [LocalPlayer]
+FASTCALL2 52 R2 R6 L11
+MOVE R5 R2
+GETIMPORT R4 31 [table.insert]
+CALL R4 2 0
+  260:     table.sort(roster,function(a,b) return a.playerID<b.playerID end)
+L11: GETIMPORT R4 34 [table.sort]
+MOVE R5 R2
+DUPCLOSURE R6 K35 []
+CALLFB R4 2 0 [5]
+  261:     local rosterChanged=#roster~=#self.roster
+LENGTH R4 R2
+GETTABLEKS R6 R0 K36 ['roster']
+LENGTH R5 R6
+JUMPIFNOTEQ R4 R5 L12
+LOADB R3 0 +1
+L12: LOADB R3 1
+  262:     for i,player in ipairs(roster) do
+L13: GETIMPORT R4 24 [ipairs]
+MOVE R5 R2
+CALLFB R4 1 3 [6]
+FORGPREP_INEXT R4 L16
+  263:         if not self.roster[i] or self.roster[i].playerID~=player.playerID then rosterChanged=true end
+L14: GETTABLEKS R10 R0 K36 ['roster']
+GETTABLE R9 R10 R7
+JUMPIFNOT R9 L15
+GETTABLEKS R10 R0 K36 ['roster']
+GETTABLE R9 R10 R7
+GETTABLEKS R9 R9 K27 ['playerID']
+GETTABLEKS R10 R8 K27 ['playerID']
+JUMPIFEQ R9 R10 L16
+L15: LOADB R3 1
+  262:     for i,player in ipairs(roster) do
+L16: FORGLOOP R4 L14 2 [inext]
+  265:     self.roster=roster
+SETTABLEKS R2 R0 K36 ['roster']
+  266:     local elected=roster[1]
+GETTABLEN R4 R2 1
+  267:     if not self.owner or elected.playerID~=self.owner.playerID then
+GETTABLEKS R5 R0 K18 ['owner']
+JUMPIFNOT R5 L17
+GETTABLEKS R5 R4 K27 ['playerID']
+GETTABLEKS R6 R0 K18 ['owner']
+GETTABLEKS R6 R6 K27 ['playerID']
+JUMPIFEQ R5 R6 L31
+  268:         local previous=self.owner and self.owner.playerID or 0
+L17: GETTABLEKS R6 R0 K18 ['owner']
+JUMPIFNOT R6 L18
+GETTABLEKS R5 R0 K18 ['owner']
+GETTABLEKS R5 R5 K27 ['playerID']
+JUMPIF R5 L19
+L18: LOADN R5 0
+  269:         if self.owner and self.owner.playerID==LocalPlayer.playerID and self.latest then
+L19: GETTABLEKS R6 R0 K18 ['owner']
+JUMPIFNOT R6 L20
+GETTABLEKS R6 R0 K18 ['owner']
+GETTABLEKS R6 R6 K27 ['playerID']
+GETIMPORT R7 32 [LocalPlayer.playerID]
+JUMPIFNOTEQ R6 R7 L20
+GETTABLEKS R6 R0 K37 ['latest']
+JUMPIFNOT R6 L20
+REMARK allocation: table template 5
+  270:             self.donation={rows=self.latest,index=0,sequence=self.sequence+1,term=self.term,round=self.round}
+DUPTABLE R6 44
+GETTABLEKS R7 R0 K37 ['latest']
+SETTABLEKS R7 R6 K38 ['rows']
+GETTABLEKS R8 R0 K41 ['sequence']
+ADDK R7 R8 K45 [1]
+SETTABLEKS R7 R6 K41 ['sequence']
+GETTABLEKS R7 R0 K42 ['term']
+SETTABLEKS R7 R6 K42 ['term']
+GETTABLEKS R7 R0 K43 ['round']
+SETTABLEKS R7 R6 K43 ['round']
+SETTABLEKS R6 R0 K46 ['donation']
+  272:         local known=self.knownTerms[elected.playerID] or 0
+L20: GETTABLEKS R8 R0 K47 ['knownTerms']
+GETTABLEKS R9 R4 K27 ['playerID']
+GETTABLE R7 R8 R9
+ORK R6 R7 K40 [0]
+  273:         local changedOwner=self.lastOwnerID and self.lastOwnerID~=elected.playerID
+GETTABLEKS R7 R0 K48 ['lastOwnerID']
+JUMPIFNOT R7 L22
+GETTABLEKS R8 R0 K48 ['lastOwnerID']
+GETTABLEKS R9 R4 K27 ['playerID']
+JUMPIFNOTEQ R8 R9 L21
+LOADB R7 0 +1
+L21: LOADB R7 1
+  274:         self.owner=elected
+L22: SETTABLEKS R4 R0 K18 ['owner']
+  275:         if elected.playerID==LocalPlayer.playerID then
+GETTABLEKS R8 R4 K27 ['playerID']
+GETIMPORT R9 32 [LocalPlayer.playerID]
+JUMPIFNOTEQ R8 R9 L24
+REMARK builtin math.max/2
+  276:             self.term=math.max(self.maxTerm,known)+1
+GETTABLEKS R10 R0 K49 ['maxTerm']
+FASTCALL2 18 R10 R6 L23
+MOVE R11 R6
+GETIMPORT R9 5 [math.max]
+CALL R9 2 1
+L23: ADDK R8 R9 K45 [1]
+SETTABLEKS R8 R0 K42 ['term']
+  277:             self.knownTerms[elected.playerID]=self.term
+GETTABLEKS R8 R0 K47 ['knownTerms']
+GETTABLEKS R9 R4 K27 ['playerID']
+GETTABLEKS R10 R0 K42 ['term']
+SETTABLE R10 R8 R9
+  278:             self.maxTerm=self.term
+GETTABLEKS R8 R0 K42 ['term']
+SETTABLEKS R8 R0 K49 ['maxTerm']
+JUMP L28
+  282:             self.term=changedOwner and math.max(self.maxTerm+1,known+1) or known
+L24: JUMPIFNOT R7 L26
+REMARK builtin math.max/2
+GETTABLEKS R10 R0 K49 ['maxTerm']
+ADDK R9 R10 K45 [1]
+ADDK R10 R6 K45 [1]
+FASTCALL2 18 R9 R10 L25
+GETIMPORT R8 5 [math.max]
+CALL R8 2 1
+L25: JUMPIF R8 L27
+L26: MOVE R8 R6
+L27: SETTABLEKS R8 R0 K42 ['term']
+  284:         self.lastOwnerID=elected.playerID
+L28: GETTABLEKS R8 R4 K27 ['playerID']
+SETTABLEKS R8 R0 K48 ['lastOwnerID']
+  285:         self.pending,self.outgoing,self.waiting,self.latest=nil,nil,nil,nil
+LOADNIL R8
+LOADNIL R9
+LOADNIL R10
+LOADNIL R11
+SETTABLEKS R8 R0 K50 ['pending']
+SETTABLEKS R9 R0 K51 ['outgoing']
+SETTABLEKS R10 R0 K52 ['waiting']
+SETTABLEKS R11 R0 K37 ['latest']
+  286:         local committed=self.knownFrames[elected.playerID]
+GETTABLEKS R8 R0 K53 ['knownFrames']
+GETTABLEKS R9 R4 K27 ['playerID']
+GETTABLE R7 R8 R9
+  287:         self.receivedSequence=committed and committed.term==self.term and committed.seq or 0
+JUMPIFNOT R7 L29
+GETTABLEKS R9 R7 K42 ['term']
+GETTABLEKS R10 R0 K42 ['term']
+JUMPIFNOTEQ R9 R10 L29
+GETTABLEKS R8 R7 K54 ['seq']
+JUMPIF R8 L30
+L29: LOADN R8 0
+L30: SETTABLEKS R8 R0 K55 ['receivedSequence']
+REMARK allocation: table hash 0
+  288:         self.receivedInputs,self.sequence={},0
+NEWTABLE R8 0 0
+LOADN R9 0
+SETTABLEKS R8 R0 K56 ['receivedInputs']
+SETTABLEKS R9 R0 K41 ['sequence']
+  289:         self.intent=nil
+LOADNIL R8
+SETTABLEKS R8 R0 K57 ['intent']
+REMARK allocation: table hash 0
+  290:         self.signals,self.receivedSignal,self.signalSequence={},0,0
+NEWTABLE R8 0 0
+LOADN R9 0
+LOADN R10 0
+SETTABLEKS R8 R0 K58 ['signals']
+SETTABLEKS R9 R0 K59 ['receivedSignal']
+SETTABLEKS R10 R0 K60 ['signalSequence']
+  291:         self.ready=false
+LOADB R8 0
+SETTABLEKS R8 R0 K61 ['ready']
+  292:         self.settle=0
+LOADN R8 0
+SETTABLEKS R8 R0 K62 ['settle']
+  293:         self.sinceRequest=10
+LOADN R8 10
+SETTABLEKS R8 R0 K10 ['sinceRequest']
+  294:         self:log("NET_AUTHORITY",previous.." -> "..elected.playerID.." term="..self.term)
+LOADK R10 K63 ['NET_AUTHORITY']
+MOVE R12 R5
+LOADK R13 K64 [' -> ']
+GETTABLEKS R14 R4 K27 ['playerID']
+LOADK R15 K65 [' term=']
+GETTABLEKS R16 R0 K42 ['term']
+CONCAT R11 R12 R16
+NAMECALL R8 R0 K21 ['log']
+CALLFB R8 3 0 [7]
+  295:         self.authorityNotice=previous
+SETTABLEKS R5 R0 K66 ['authorityNotice']
+  296:         self.recovering=false
+LOADB R8 0
+SETTABLEKS R8 R0 K67 ['recovering']
+  297:         self.recoveryFrame=nil
+LOADNIL R8
+SETTABLEKS R8 R0 K68 ['recoveryFrame']
+  298:         self.recoveryDone=nil
+LOADNIL R8
+SETTABLEKS R8 R0 K69 ['recoveryDone']
+  300:     self.settle=self.settle+dt
+L31: GETTABLEKS R6 R0 K62 ['settle']
+ADD R5 R6 R1
+SETTABLEKS R5 R0 K62 ['settle']
+  301:     if self.settle>=1 and self.authorityNotice~=nil and not self.recovering then
+GETTABLEKS R5 R0 K62 ['settle']
+LOADN R6 1
+JUMPIFNOTLE R6 R5 L36
+GETTABLEKS R5 R0 K66 ['authorityNotice']
+JUMPXEQKNIL R5 L36
+GETTABLEKS R5 R0 K67 ['recovering']
+JUMPIF R5 L36
+  302:         if elected.playerID==LocalPlayer.playerID then
+GETTABLEKS R5 R4 K27 ['playerID']
+GETIMPORT R6 32 [LocalPlayer.playerID]
+JUMPIFNOTEQ R5 R6 L32
+  303:             self.ready=true
+LOADB R5 1
+SETTABLEKS R5 R0 K61 ['ready']
+  305:         self.recovering=false
+L32: LOADB R5 0
+SETTABLEKS R5 R0 K67 ['recovering']
+  306:         if self.options.onAuthority then
+GETTABLEKS R5 R0 K70 ['options']
+GETTABLEKS R5 R5 K71 ['onAuthority']
+JUMPIFNOT R5 L35
+  307:             self.options.onAuthority(elected.playerID==LocalPlayer.playerID,self.authorityNotice)
+GETTABLEKS R5 R0 K70 ['options']
+GETTABLEKS R5 R5 K71 ['onAuthority']
+GETTABLEKS R7 R4 K27 ['playerID']
+GETIMPORT R8 32 [LocalPlayer.playerID]
+JUMPIFEQ R7 R8 L33
+LOADB R6 0 +1
+L33: LOADB R6 1
+L34: GETTABLEKS R7 R0 K66 ['authorityNotice']
+CALLFB R5 2 0 [8]
+  309:         self.authorityNotice=nil
+L35: LOADNIL R5
+SETTABLEKS R5 R0 K66 ['authorityNotice']
+  311:     if rosterChanged then
+L36: JUMPIFNOT R3 L38
+  312:         self:log("NET_ROSTER","count="..#roster)
+LOADK R7 K72 ['NET_ROSTER']
+LOADK R9 K73 ['count=']
+LENGTH R10 R2
+CONCAT R8 R9 R10
+NAMECALL R5 R0 K21 ['log']
+CALLFB R5 3 0 [9]
+  313:         if self.options.onRoster then self.options.onRoster(roster) end
+GETTABLEKS R5 R0 K70 ['options']
+GETTABLEKS R5 R5 K74 ['onRoster']
+JUMPIFNOT R5 L37
+GETTABLEKS R5 R0 K70 ['options']
+GETTABLEKS R5 R5 K74 ['onRoster']
+MOVE R6 R2
+CALLFB R5 1 0 [10]
+  314:         self:requestSync()
+L37: NAMECALL R5 R0 K75 ['requestSync']
+CALLFB R5 1 0 [11]
+  316:     if self.sinceSend<.075 or (self.settle<1 and not self.donation) then return end
+L38: GETTABLEKS R5 R0 K7 ['sinceSend']
+LOADK R6 K76 [0.074999999999999997]
+JUMPIFLT R5 R6 L39
+GETTABLEKS R5 R0 K62 ['settle']
+LOADN R6 1
+JUMPIFNOTLT R5 R6 L40
+GETTABLEKS R5 R0 K46 ['donation']
+JUMPIF R5 L40
+L39: RETURN R0 0
+  317:     if self.donation then
+L40: GETTABLEKS R5 R0 K46 ['donation']
+JUMPIFNOT R5 L45
+  318:         local frame=self.donation
+GETTABLEKS R4 R0 K46 ['donation']
+  319:         local packet
+LOADNIL R5
+  320:         if frame.index==0 then
+GETTABLEKS R6 R4 K39 ['index']
+JUMPXEQKN R6 K40 L41 NOT [0]
+  321:             packet=self:packet(6,#frame.rows,0,0,0,frame.sequence)
+LOADN R8 6
+GETTABLEKS R10 R4 K38 ['rows']
+LENGTH R9 R10
+LOADN R10 0
+LOADN R11 0
+LOADN R12 0
+GETTABLEKS R13 R4 K41 ['sequence']
+NAMECALL R6 R0 K77 ['packet']
+CALLFB R6 7 1 [12]
+MOVE R5 R6
+JUMP L43
+  322:         elseif frame.index<=#frame.rows then
+L41: GETTABLEKS R6 R4 K39 ['index']
+GETTABLEKS R8 R4 K38 ['rows']
+LENGTH R7 R8
+JUMPIFNOTLE R6 R7 L42
+  323:             local row=frame.rows[frame.index]
+GETTABLEKS R6 R4 K38 ['rows']
+GETTABLEKS R7 R4 K39 ['index']
+GETTABLE R3 R6 R7
+  324:             packet=self:packet(7,row[1],row[2],row[3],row[4],frame.sequence)
+LOADN R8 7
+GETTABLEN R9 R3 1
+GETTABLEN R10 R3 2
+GETTABLEN R11 R3 3
+GETTABLEN R12 R3 4
+GETTABLEKS R13 R4 K41 ['sequence']
+NAMECALL R6 R0 K77 ['packet']
+CALLFB R6 7 1 [13]
+MOVE R5 R6
+JUMP L43
+  325:         else packet=self:packet(8,#frame.rows,0,0,0,frame.sequence) end
+L42: LOADN R8 8
+GETTABLEKS R10 R4 K38 ['rows']
+LENGTH R9 R10
+LOADN R10 0
+LOADN R11 0
+LOADN R12 0
+GETTABLEKS R13 R4 K41 ['sequence']
+NAMECALL R6 R0 K77 ['packet']
+CALLFB R6 7 1 [14]
+MOVE R5 R6
+  326:         packet[3],packet[4]=frame.term,frame.round
+L43: GETTABLEKS R6 R4 K42 ['term']
+GETTABLEKS R7 R4 K43 ['round']
+SETTABLEN R6 R5 3
+SETTABLEN R7 R5 4
+  327:         self:emit(packet)
+MOVE R8 R5
+NAMECALL R6 R0 K78 ['emit']
+CALLFB R6 2 0 [15]
+  328:         frame.index=frame.index+1
+GETTABLEKS R7 R4 K39 ['index']
+ADDK R6 R7 K45 [1]
+SETTABLEKS R6 R4 K39 ['index']
+  329:         if frame.index>#frame.rows+1 then frame.index=0 end
+GETTABLEKS R6 R4 K39 ['index']
+GETTABLEKS R9 R4 K38 ['rows']
+LENGTH R8 R9
+ADDK R7 R8 K45 [1]
+JUMPIFNOTLT R7 R6 L44
+LOADN R6 0
+SETTABLEKS R6 R4 K39 ['index']
+  330:         return
+L44: RETURN R0 0
+  332:     if self:isAuthority() then
+L45: NAMECALL R5 R0 K79 ['isAuthority']
+CALLFB R5 1 1 [16]
+JUMPIFNOT R5 L52
+  333:         if #self.signals>0 and self.signalAge>=.125 then
+GETTABLEKS R6 R0 K58 ['signals']
+LENGTH R5 R6
+LOADN R6 0
+JUMPIFNOTLT R6 R5 L46
+GETTABLEKS R5 R0 K9 ['signalAge']
+LOADK R6 K80 [0.125]
+JUMPIFNOTLE R6 R5 L46
+  334:             local signal=table.remove(self.signals,1)
+GETIMPORT R5 82 [table.remove]
+GETTABLEKS R6 R0 K58 ['signals']
+LOADN R7 1
+CALLFB R5 2 1 [17]
+MOVE R2 R5
+  335:             local packet=self:packet(5,signal[1],signal[2],signal[3],signal[4],signal[5])
+LOADN R7 5
+GETTABLEN R8 R2 1
+GETTABLEN R9 R2 2
+GETTABLEN R10 R2 3
+GETTABLEN R11 R2 4
+GETTABLEN R12 R2 5
+NAMECALL R5 R0 K77 ['packet']
+CALLFB R5 7 1 [18]
+  336:             packet[4]=signal[6]
+GETTABLEN R6 R2 6
+SETTABLEN R6 R5 4
+  337:             self:emit(packet)
+MOVE R8 R5
+NAMECALL R6 R0 K78 ['emit']
+CALLFB R6 2 0 [19]
+  338:             self.signalAge=0
+LOADN R6 0
+SETTABLEKS R6 R0 K9 ['signalAge']
+  339:             return
+RETURN R0 0
+  341:         if not self.outgoing then
+L46: GETTABLEKS R5 R0 K51 ['outgoing']
+JUMPIF R5 L48
+  342:             local rows=self.waiting
+GETTABLEKS R5 R0 K52 ['waiting']
+  343:             if not rows and self.sinceReplay>=1 then rows=self.latest end
+JUMPIF R5 L47
+GETTABLEKS R6 R0 K11 ['sinceReplay']
+LOADN R7 1
+JUMPIFNOTLE R7 R6 L47
+GETTABLEKS R5 R0 K37 ['latest']
+  344:             if rows then
+L47: JUMPIFNOT R5 L48
+  345:                 self.sequence=self.sequence+1
+GETTABLEKS R7 R0 K41 ['sequence']
+ADDK R6 R7 K45 [1]
+SETTABLEKS R6 R0 K41 ['sequence']
+REMARK allocation: table template 4
+  346:                 self.outgoing={rows=rows,index=0,sequence=self.sequence,round=self.round}
+DUPTABLE R6 83
+SETTABLEKS R5 R6 K38 ['rows']
+GETTABLEKS R7 R0 K41 ['sequence']
+SETTABLEKS R7 R6 K41 ['sequence']
+GETTABLEKS R7 R0 K43 ['round']
+SETTABLEKS R7 R6 K43 ['round']
+SETTABLEKS R6 R0 K51 ['outgoing']
+  347:                 self.waiting=nil
+LOADNIL R6
+SETTABLEKS R6 R0 K52 ['waiting']
+  348:                 self.sinceReplay=0
+LOADN R6 0
+SETTABLEKS R6 R0 K11 ['sinceReplay']
+  351:         local frame=self.outgoing
+L48: GETTABLEKS R5 R0 K51 ['outgoing']
+  352:         if frame then
+JUMPIFNOT R5 L57
+  353:             local index=frame.index
+GETTABLEKS R6 R5 K39 ['index']
+  354:             local packet
+LOADNIL R7
+  355:             if index==0 then
+JUMPXEQKN R6 K40 L49 NOT [0]
+  356:                 packet=self:packet(0,#frame.rows,0,0,0,frame.sequence)
+LOADN R10 0
+GETTABLEKS R12 R5 K38 ['rows']
+LENGTH R11 R12
+LOADN R12 0
+LOADN R13 0
+LOADN R14 0
+GETTABLEKS R15 R5 K41 ['sequence']
+NAMECALL R8 R0 K77 ['packet']
+CALLFB R8 7 1 [20]
+MOVE R7 R8
+JUMP L51
+  357:             elseif index<=#frame.rows then
+L49: GETTABLEKS R9 R5 K38 ['rows']
+LENGTH R8 R9
+JUMPIFNOTLE R6 R8 L50
+  358:                 local row=frame.rows[index]
+GETTABLEKS R9 R5 K38 ['rows']
+GETTABLE R8 R9 R6
+  359:                 packet=self:packet(1,row[1],row[2],row[3],row[4],frame.sequence)
+LOADN R11 1
+GETTABLEN R12 R8 1
+GETTABLEN R13 R8 2
+GETTABLEN R14 R8 3
+GETTABLEN R15 R8 4
+GETTABLEKS R16 R5 K41 ['sequence']
+NAMECALL R9 R0 K77 ['packet']
+CALLFB R9 7 1 [21]
+MOVE R7 R9
+JUMP L51
+  361:                 packet=self:packet(2,#frame.rows,0,0,0,frame.sequence)
+L50: LOADN R10 2
+GETTABLEKS R12 R5 K38 ['rows']
+LENGTH R11 R12
+LOADN R12 0
+LOADN R13 0
+LOADN R14 0
+GETTABLEKS R15 R5 K41 ['sequence']
+NAMECALL R8 R0 K77 ['packet']
+CALLFB R8 7 1 [22]
+MOVE R7 R8
+  363:             packet[4]=frame.round
+L51: GETTABLEKS R8 R5 K43 ['round']
+SETTABLEN R8 R7 4
+  364:             self:emit(packet)
+MOVE R10 R7
+NAMECALL R8 R0 K78 ['emit']
+CALLFB R8 2 0 [23]
+  365:             frame.index=index+1
+ADDK R8 R6 K45 [1]
+SETTABLEKS R8 R5 K39 ['index']
+  366:             if frame.index>#frame.rows+1 then self.outgoing=nil end
+GETTABLEKS R8 R5 K39 ['index']
+GETTABLEKS R11 R5 K38 ['rows']
+LENGTH R10 R11
+ADDK R9 R10 K45 [1]
+JUMPIFNOTLT R9 R8 L57
+LOADNIL R8
+SETTABLEKS R8 R0 K51 ['outgoing']
+RETURN R0 0
+  368:     elseif self.intent and self.inputAge>=.25 and self.ready then
+L52: GETTABLEKS R5 R0 K57 ['intent']
+JUMPIFNOT R5 L53
+GETTABLEKS R5 R0 K8 ['inputAge']
+LOADK R6 K84 [0.25]
+JUMPIFNOTLE R6 R5 L53
+GETTABLEKS R5 R0 K61 ['ready']
+JUMPIFNOT R5 L53
+  369:         self.inputSequence=self.inputSequence+1
+GETTABLEKS R6 R0 K85 ['inputSequence']
+ADDK R5 R6 K45 [1]
+SETTABLEKS R5 R0 K85 ['inputSequence']
+  370:         local intent=self.intent
+GETTABLEKS R5 R0 K57 ['intent']
+  371:         self:emit(self:packet(3,intent[1],intent[2],intent[3],intent[4],self.inputSequence))
+LOADN R10 3
+GETTABLEN R11 R5 1
+GETTABLEN R12 R5 2
+GETTABLEN R13 R5 3
+GETTABLEN R14 R5 4
+GETTABLEKS R15 R0 K85 ['inputSequence']
+NAMECALL R8 R0 K77 ['packet']
+CALL R8 7 -1
+NAMECALL R6 R0 K78 ['emit']
+CALL R6 -1 0
+  372:         self.intent=nil
+LOADNIL R6
+SETTABLEKS R6 R0 K57 ['intent']
+  373:         self.inputAge=0
+LOADN R6 0
+SETTABLEKS R6 R0 K8 ['inputAge']
+RETURN R0 0
+  374:     elseif self.sinceRequest>= ((self.syncWanted or not self.ready) and 1 or 4) then
+L53: GETTABLEKS R5 R0 K10 ['sinceRequest']
+GETTABLEKS R7 R0 K86 ['syncWanted']
+JUMPIF R7 L54
+GETTABLEKS R7 R0 K61 ['ready']
+JUMPIF R7 L55
+L54: LOADN R6 1
+JUMP L56
+L55: LOADN R6 4
+L56: JUMPIFNOTLE R6 R5 L57
+  375:         self:emit(self:packet(4,0,0,0,0,0))
+LOADN R9 4
+LOADN R10 0
+LOADN R11 0
+LOADN R12 0
+LOADN R13 0
+LOADN R14 0
+NAMECALL R7 R0 K77 ['packet']
+CALL R7 7 -1
+NAMECALL R5 R0 K78 ['emit']
+CALL R5 -1 0
+  376:         self.sinceRequest=0
+LOADN R5 0
+SETTABLEKS R5 R0 K10 ['sinceRequest']
+  377:         self.syncWanted=false
+LOADB R5 0
+SETTABLEKS R5 R0 K86 ['syncWanted']
+  379: end
+L57: RETURN R0 0
+
+Function 33 (onEvent):
+  382:     if tag~=self.tag then return false end
+GETTABLEKS R3 R0 K0 ['tag']
+JUMPIFEQ R1 R3 L0
+LOADB R3 0
+RETURN R3 1
+REMARK builtin type/1
+  383:     if type(data)~="table" or #data~=10 or data[1]~=1 or not self:member(data[2]) or
+L0: FASTCALL1 40 R2 L1
+MOVE R4 R2
+GETIMPORT R3 2 [type]
+CALL R3 1 1
+L1: JUMPXEQKS R3 K3 L2 NOT ['table']
+LENGTH R3 R2
+JUMPXEQKN R3 K4 L2 NOT [10]
+GETTABLEN R3 R2 1
+JUMPXEQKN R3 K5 L2 NOT [1]
+GETTABLEN R5 R2 2
+NAMECALL R3 R0 K6 ['member']
+CALLFB R3 2 1 [0]
+JUMPIFNOT R3 L2
+  384:         not integer(data[3],0,1e7) or not integer(data[4],0,1e7) or
+GETUPVAL R3 U0
+GETTABLEN R4 R2 3
+LOADN R5 0
+LOADK R6 K7 [10000000]
+CALLFB R3 3 1 [1]
+JUMPIFNOT R3 L2
+GETUPVAL R3 U0
+GETTABLEN R4 R2 4
+LOADN R5 0
+LOADK R6 K7 [10000000]
+CALLFB R3 3 1 [2]
+JUMPIFNOT R3 L2
+  385:         not integer(data[5],0,1e8) or not integer(data[6],0,8) or
+GETUPVAL R3 U0
+GETTABLEN R4 R2 5
+LOADN R5 0
+LOADK R6 K8 [100000000]
+CALLFB R3 3 1 [3]
+JUMPIFNOT R3 L2
+GETUPVAL R3 U0
+GETTABLEN R4 R2 6
+LOADN R5 0
+LOADN R6 8
+CALLFB R3 3 1 [4]
+JUMPIFNOT R3 L2
+  386:         not integer(data[7],0,512) or not self:value(data[8]) or
+GETUPVAL R3 U0
+GETTABLEN R4 R2 7
+LOADN R5 0
+LOADN R6 512
+CALLFB R3 3 1 [5]
+JUMPIFNOT R3 L2
+GETTABLEN R5 R2 8
+NAMECALL R3 R0 K9 ['value']
+CALLFB R3 2 1 [6]
+JUMPIFNOT R3 L2
+  387:         not self:value(data[9]) or not self:value(data[10]) then
+GETTABLEN R5 R2 9
+NAMECALL R3 R0 K9 ['value']
+CALLFB R3 2 1 [7]
+JUMPIFNOT R3 L2
+GETTABLEN R5 R2 10
+NAMECALL R3 R0 K9 ['value']
+CALLFB R3 2 1 [8]
+JUMPIF R3 L3
+  388:         self:reject("payload")
+L2: LOADK R5 K10 ['payload']
+NAMECALL R3 R0 K11 ['reject']
+CALLFB R3 2 0 [9]
+  389:         return true
+LOADB R3 1
+RETURN R3 1
+  391:     local player,term,round,seq,kind,key = data[2],data[3],data[4],data[5],data[6],data[7]
+L3: GETTABLEN R3 R2 2
+GETTABLEN R4 R2 3
+GETTABLEN R5 R2 4
+GETTABLEN R6 R2 5
+GETTABLEN R7 R2 6
+GETTABLEN R8 R2 7
+  392:     if kind>=6 then
+LOADN R9 6
+JUMPIFNOTLE R9 R7 L24
+  393:         local completed=self.recoveryDone
+GETTABLEKS R9 R0 K12 ['recoveryDone']
+  394:         if completed and completed.player==player.playerID and completed.term==term and seq<=completed.seq then return true end
+JUMPIFNOT R9 L4
+GETTABLEKS R10 R9 K13 ['player']
+GETTABLEKS R11 R3 K14 ['playerID']
+JUMPIFNOTEQ R10 R11 L4
+GETTABLEKS R10 R9 K15 ['term']
+JUMPIFNOTEQ R10 R4 L4
+GETTABLEKS R10 R9 K16 ['seq']
+JUMPIFNOTLE R6 R10 L4
+LOADB R10 1
+RETURN R10 1
+  395:         if not self.owner or self.owner.playerID~=LocalPlayer.playerID or
+L4: GETTABLEKS R10 R0 K17 ['owner']
+JUMPIFNOT R10 L5
+GETTABLEKS R10 R0 K17 ['owner']
+GETTABLEKS R10 R10 K14 ['playerID']
+GETIMPORT R11 19 [LocalPlayer.playerID]
+JUMPIFNOTEQ R10 R11 L5
+  396:             player.playerID==self.owner.playerID or round<self.round or
+GETTABLEKS R10 R3 K14 ['playerID']
+GETTABLEKS R11 R0 K17 ['owner']
+GETTABLEKS R11 R11 K14 ['playerID']
+JUMPIFEQ R10 R11 L5
+GETTABLEKS R10 R0 K20 ['round']
+JUMPIFLT R5 R10 L5
+  397:             (not self.recovering and self.authorityNotice==nil) then return true end
+GETTABLEKS R10 R0 K21 ['recovering']
+JUMPIF R10 L6
+GETTABLEKS R10 R0 K22 ['authorityNotice']
+JUMPXEQKNIL R10 L6 NOT
+L5: LOADB R10 1
+RETURN R10 1
+  398:         self.recovering=true
+L6: LOADB R10 1
+SETTABLEKS R10 R0 K21 ['recovering']
+  399:         local frame=self.recoveryFrame
+GETTABLEKS R9 R0 K23 ['recoveryFrame']
+  400:         if not frame or frame.player~=player.playerID or seq>frame.sequence then
+JUMPIFNOT R9 L7
+GETTABLEKS R10 R9 K13 ['player']
+GETTABLEKS R11 R3 K14 ['playerID']
+JUMPIFNOTEQ R10 R11 L7
+GETTABLEKS R10 R9 K24 ['sequence']
+JUMPIFNOTLT R10 R6 L8
+REMARK allocation: table template 5
+  401:             frame={player=player.playerID,sequence=seq,round=round,rows={},count=0}
+L7: DUPTABLE R10 28
+GETTABLEKS R11 R3 K14 ['playerID']
+SETTABLEKS R11 R10 K13 ['player']
+SETTABLEKS R6 R10 K24 ['sequence']
+SETTABLEKS R5 R10 K20 ['round']
+REMARK allocation: table hash 0
+NEWTABLE R11 0 0
+SETTABLEKS R11 R10 K25 ['rows']
+MOVE R9 R10
+  402:             self.recoveryFrame=frame
+SETTABLEKS R9 R0 K23 ['recoveryFrame']
+  404:         if seq~=frame.sequence or round~=frame.round then return true end
+L8: GETTABLEKS R10 R9 K24 ['sequence']
+JUMPIFNOTEQ R6 R10 L9
+GETTABLEKS R10 R9 K20 ['round']
+JUMPIFEQ R5 R10 L10
+L9: LOADB R10 1
+RETURN R10 1
+  405:         if kind==6 or kind==8 then
+L10: JUMPXEQKN R7 K29 L11 [6]
+JUMPXEQKN R7 K30 L15 NOT [8]
+  406:             if key>48 or (frame.expected and key~=frame.expected) then return true end
+L11: LOADN R10 48
+JUMPIFLT R10 R8 L12
+GETTABLEKS R10 R9 K31 ['expected']
+JUMPIFNOT R10 L13
+GETTABLEKS R10 R9 K31 ['expected']
+JUMPIFEQ R8 R10 L13
+L12: LOADB R10 1
+RETURN R10 1
+  407:             frame.expected=key
+L13: SETTABLEKS R8 R9 K31 ['expected']
+  408:             if kind==6 then frame.begun=true else frame.committed=true end
+JUMPXEQKN R7 K29 L14 NOT [6]
+LOADB R10 1
+SETTABLEKS R10 R9 K32 ['begun']
+JUMP L17
+L14: LOADB R10 1
+SETTABLEKS R10 R9 K33 ['committed']
+JUMP L17
+  409:         elseif key>0 then
+L15: LOADN R10 0
+JUMPIFNOTLT R10 R8 L17
+  410:             if not frame.rows[key] then frame.count=frame.count+1 end
+GETTABLEKS R11 R9 K25 ['rows']
+GETTABLE R10 R11 R8
+JUMPIF R10 L16
+GETTABLEKS R11 R9 K26 ['count']
+ADDK R10 R11 K5 [1]
+SETTABLEKS R10 R9 K26 ['count']
+  411:             frame.rows[key]={data[8],data[9],data[10]}
+L16: GETTABLEKS R10 R9 K25 ['rows']
+REMARK allocation: table array 3
+NEWTABLE R11 0 3
+GETTABLEN R12 R2 8
+GETTABLEN R13 R2 9
+GETTABLEN R14 R2 10
+SETLIST R11 R12 3 [1]
+SETTABLE R11 R10 R8
+  413:         if frame.begun and frame.committed and frame.count==frame.expected then
+L17: GETTABLEKS R10 R9 K32 ['begun']
+JUMPIFNOT R10 L23
+GETTABLEKS R10 R9 K33 ['committed']
+JUMPIFNOT R10 L23
+GETTABLEKS R10 R9 K26 ['count']
+GETTABLEKS R11 R9 K31 ['expected']
+JUMPIFNOTEQ R10 R11 L23
+  414:             local accepted=not self.options.onSnapshot or self.options.onSnapshot(frame.rows,round)~=false
+GETTABLEKS R11 R0 K34 ['options']
+GETTABLEKS R11 R11 K35 ['onSnapshot']
+NOT R10 R11
+JUMPIF R10 L19
+GETTABLEKS R11 R0 K34 ['options']
+GETTABLEKS R11 R11 K35 ['onSnapshot']
+GETTABLEKS R12 R9 K25 ['rows']
+MOVE R13 R5
+CALLFB R11 2 1 [10]
+JUMPXEQKB R11 0 L18 NOT
+LOADB R10 0 +1
+L18: LOADB R10 1
+  415:             if accepted then
+L19: JUMPIFNOT R10 L22
+  416:                 self.round=round
+SETTABLEKS R5 R0 K20 ['round']
+REMARK builtin math.max/2
+  417:                 self.term=math.max(self.term,term+1)
+GETTABLEKS R12 R0 K15 ['term']
+ADDK R13 R4 K5 [1]
+FASTCALL2 18 R12 R13 L20
+GETIMPORT R11 38 [math.max]
+CALL R11 2 1
+L20: SETTABLEKS R11 R0 K15 ['term']
+REMARK builtin math.max/2
+  418:                 self.maxTerm=math.max(self.maxTerm,self.term)
+GETTABLEKS R12 R0 K39 ['maxTerm']
+GETTABLEKS R13 R0 K15 ['term']
+FASTCALL2 18 R12 R13 L21
+GETIMPORT R11 38 [math.max]
+CALL R11 2 1
+L21: SETTABLEKS R11 R0 K39 ['maxTerm']
+  419:                 self.knownTerms[LocalPlayer.playerID]=self.term
+GETTABLEKS R11 R0 K40 ['knownTerms']
+GETIMPORT R12 19 [LocalPlayer.playerID]
+GETTABLEKS R13 R0 K15 ['term']
+SETTABLE R13 R11 R12
+  420:                 self.hasSnapshot=true
+LOADB R11 1
+SETTABLEKS R11 R0 K41 ['hasSnapshot']
+REMARK allocation: table template 3
+  421:                 self.recoveryDone={player=player.playerID,term=term,seq=seq}
+DUPTABLE R11 42
+GETTABLEKS R12 R3 K14 ['playerID']
+SETTABLEKS R12 R11 K13 ['player']
+SETTABLEKS R4 R11 K15 ['term']
+SETTABLEKS R6 R11 K16 ['seq']
+SETTABLEKS R11 R0 K12 ['recoveryDone']
+  422:                 self.recovering=false
+LOADB R11 0
+SETTABLEKS R11 R0 K21 ['recovering']
+  423:                 self:log("NET_AUTHORITY_RECOVERY","donor="..player.playerID.." round="..round)
+LOADK R13 K43 ['NET_AUTHORITY_RECOVERY']
+LOADK R15 K44 ['donor=']
+GETTABLEKS R16 R3 K14 ['playerID']
+LOADK R17 K45 [' round=']
+MOVE R18 R5
+CONCAT R14 R15 R18
+NAMECALL R11 R0 K46 ['log']
+CALLFB R11 3 0 [11]
+  425:             self.recoveryFrame=nil
+L22: LOADNIL R11
+SETTABLEKS R11 R0 K23 ['recoveryFrame']
+  427:         return true
+L23: LOADB R10 1
+RETURN R10 1
+  429:     if kind==4 then
+L24: JUMPXEQKN R7 K47 L26 NOT [4]
+  430:         if self:isAuthority() then self.waiting=self.latest end
+NAMECALL R9 R0 K48 ['isAuthority']
+CALLFB R9 1 1 [12]
+JUMPIFNOT R9 L25
+GETTABLEKS R9 R0 K49 ['latest']
+SETTABLEKS R9 R0 K50 ['waiting']
+  431:         return true
+L25: LOADB R9 1
+RETURN R9 1
+  433:     if kind==3 then
+L26: JUMPXEQKN R7 K51 L32 NOT [3]
+  434:         if not self:isAuthority() or term~=self.term or round~=self.round or key<1 or key>255 then
+NAMECALL R9 R0 K48 ['isAuthority']
+CALLFB R9 1 1 [13]
+JUMPIFNOT R9 L27
+GETTABLEKS R9 R0 K15 ['term']
+JUMPIFNOTEQ R4 R9 L27
+GETTABLEKS R9 R0 K20 ['round']
+JUMPIFNOTEQ R5 R9 L27
+LOADN R9 1
+JUMPIFLT R8 R9 L27
+LOADN R9 255
+JUMPIFNOTLT R9 R8 L28
+  435:             self:reject("input_generation")
+L27: LOADK R11 K52 ['input_generation']
+NAMECALL R9 R0 K11 ['reject']
+CALLFB R9 2 0 [14]
+  436:             return true
+LOADB R9 1
+RETURN R9 1
+  438:         local previous=self.receivedInputs[player.playerID]
+L28: GETTABLEKS R10 R0 K53 ['receivedInputs']
+GETTABLEKS R11 R3 K14 ['playerID']
+GETTABLE R9 R10 R11
+  439:         if previous and (seq<=previous.seq or self.age-previous.time<.20) then
+JUMPIFNOT R9 L30
+GETTABLEKS R10 R9 K16 ['seq']
+JUMPIFLE R6 R10 L29
+GETTABLEKS R11 R0 K54 ['age']
+GETTABLEKS R12 R9 K55 ['time']
+SUB R10 R11 R12
+LOADK R11 K56 [0.20000000000000001]
+JUMPIFNOTLT R10 R11 L30
+  440:             self:reject("input_duplicate_or_rate")
+L29: LOADK R12 K57 ['input_duplicate_or_rate']
+NAMECALL R10 R0 K11 ['reject']
+CALLFB R10 2 0 [15]
+  441:             return true
+LOADB R10 1
+RETURN R10 1
+  443:         self.receivedInputs[player.playerID]={seq=seq,time=self.age}
+L30: GETTABLEKS R10 R0 K53 ['receivedInputs']
+GETTABLEKS R11 R3 K14 ['playerID']
+REMARK allocation: table template 2
+DUPTABLE R12 58
+SETTABLEKS R6 R12 K16 ['seq']
+GETTABLEKS R13 R0 K54 ['age']
+SETTABLEKS R13 R12 K55 ['time']
+SETTABLE R12 R10 R11
+  444:         if self.options.onInput then self.options.onInput(player,key,data[8],data[9],data[10]) end
+GETTABLEKS R10 R0 K34 ['options']
+GETTABLEKS R10 R10 K59 ['onInput']
+JUMPIFNOT R10 L31
+GETTABLEKS R10 R0 K34 ['options']
+GETTABLEKS R10 R10 K59 ['onInput']
+MOVE R11 R3
+MOVE R12 R8
+GETTABLEN R13 R2 8
+GETTABLEN R14 R2 9
+GETTABLEN R15 R2 10
+CALLFB R10 5 0 [16]
+  445:         return true
+L31: LOADB R10 1
+RETURN R10 1
+  447:     if not self.owner or player.playerID~=self.owner.playerID or self:isAuthority() then
+L32: GETTABLEKS R9 R0 K17 ['owner']
+JUMPIFNOT R9 L33
+GETTABLEKS R9 R3 K14 ['playerID']
+GETTABLEKS R10 R0 K17 ['owner']
+GETTABLEKS R10 R10 K14 ['playerID']
+JUMPIFNOTEQ R9 R10 L33
+NAMECALL R9 R0 K48 ['isAuthority']
+CALLFB R9 1 1 [17]
+JUMPIFNOT R9 L34
+  448:         self:reject("snapshot_owner")
+L33: LOADK R11 K60 ['snapshot_owner']
+NAMECALL R9 R0 K11 ['reject']
+CALLFB R9 2 0 [18]
+  449:         return true
+LOADB R9 1
+RETURN R9 1
+  451:     if kind==5 then
+L34: JUMPXEQKN R7 K61 L38 NOT [5]
+  452:         if term~=self.term or round<self.round or seq<=self.receivedSignal or key<1 or key>255 then
+GETTABLEKS R9 R0 K15 ['term']
+JUMPIFNOTEQ R4 R9 L35
+GETTABLEKS R9 R0 K20 ['round']
+JUMPIFLT R5 R9 L35
+GETTABLEKS R9 R0 K62 ['receivedSignal']
+JUMPIFLE R6 R9 L35
+LOADN R9 1
+JUMPIFLT R8 R9 L35
+LOADN R9 255
+JUMPIFNOTLT R9 R8 L36
+  453:             self:reject("signal_stale")
+L35: LOADK R11 K63 ['signal_stale']
+NAMECALL R9 R0 K11 ['reject']
+CALLFB R9 2 0 [19]
+  454:             return true
+LOADB R9 1
+RETURN R9 1
+  456:         self.receivedSignal=seq
+L36: SETTABLEKS R6 R0 K62 ['receivedSignal']
+  457:         if self.ready and self.options.onSignal then
+GETTABLEKS R9 R0 K64 ['ready']
+JUMPIFNOT R9 L37
+GETTABLEKS R9 R0 K34 ['options']
+GETTABLEKS R9 R9 K65 ['onSignal']
+JUMPIFNOT R9 L37
+  458:             self.options.onSignal(key,data[8],data[9],data[10],round)
+GETTABLEKS R9 R0 K34 ['options']
+GETTABLEKS R9 R9 K65 ['onSignal']
+MOVE R10 R8
+GETTABLEN R11 R2 8
+GETTABLEN R12 R2 9
+GETTABLEN R13 R2 10
+MOVE R14 R5
+CALLFB R9 5 0 [20]
+  460:         return true
+L37: LOADB R9 1
+RETURN R9 1
+  462:     if term<self.term or round<self.round or seq<=self.receivedSequence then
+L38: GETTABLEKS R9 R0 K15 ['term']
+JUMPIFLT R4 R9 L39
+GETTABLEKS R9 R0 K20 ['round']
+JUMPIFLT R5 R9 L39
+GETTABLEKS R9 R0 K66 ['receivedSequence']
+JUMPIFNOTLE R6 R9 L40
+  463:         self:reject("snapshot_stale")
+L39: LOADK R11 K67 ['snapshot_stale']
+NAMECALL R9 R0 K11 ['reject']
+CALLFB R9 2 0 [21]
+  464:         return true
+LOADB R9 1
+RETURN R9 1
+  466:     if term>self.term then
+L40: GETTABLEKS R9 R0 K15 ['term']
+JUMPIFNOTLT R9 R4 L42
+  467:         self.term=term
+SETTABLEKS R4 R0 K15 ['term']
+  468:         self.knownTerms[player.playerID]=term
+GETTABLEKS R9 R0 K40 ['knownTerms']
+GETTABLEKS R10 R3 K14 ['playerID']
+SETTABLE R4 R9 R10
+REMARK builtin math.max/2
+  469:         self.maxTerm=math.max(self.maxTerm,term)
+GETTABLEKS R10 R0 K39 ['maxTerm']
+FASTCALL2 18 R10 R4 L41
+MOVE R11 R4
+GETIMPORT R9 38 [math.max]
+CALL R9 2 1
+L41: SETTABLEKS R9 R0 K39 ['maxTerm']
+  470:         self.pending=nil
+LOADNIL R9
+SETTABLEKS R9 R0 K68 ['pending']
+  471:         self.receivedSequence=0
+LOADN R9 0
+SETTABLEKS R9 R0 K66 ['receivedSequence']
+  473:     local frame=self.pending
+L42: GETTABLEKS R9 R0 K68 ['pending']
+  474:     if not frame or seq>frame.sequence then
+JUMPIFNOT R9 L43
+GETTABLEKS R10 R9 K24 ['sequence']
+JUMPIFNOTLT R10 R6 L44
+REMARK allocation: table template 4
+  475:         frame={sequence=seq,round=round,rows={},count=0}
+L43: DUPTABLE R10 69
+SETTABLEKS R6 R10 K24 ['sequence']
+SETTABLEKS R5 R10 K20 ['round']
+REMARK allocation: table hash 0
+NEWTABLE R11 0 0
+SETTABLEKS R11 R10 K25 ['rows']
+MOVE R9 R10
+  476:         self.pending=frame
+SETTABLEKS R9 R0 K68 ['pending']
+  478:     if seq~=frame.sequence or round~=frame.round then self:reject("snapshot_delayed"); return true end
+L44: GETTABLEKS R10 R9 K24 ['sequence']
+JUMPIFNOTEQ R6 R10 L45
+GETTABLEKS R10 R9 K20 ['round']
+JUMPIFEQ R5 R10 L46
+L45: LOADK R12 K70 ['snapshot_delayed']
+NAMECALL R10 R0 K11 ['reject']
+CALLFB R10 2 0 [22]
+LOADB R10 1
+RETURN R10 1
+  479:     if kind==0 or kind==2 then
+L46: JUMPXEQKN R7 K27 L47 [0]
+JUMPXEQKN R7 K71 L51 NOT [2]
+  480:         if key>48 or (frame.expected and frame.expected~=key) then
+L47: LOADN R10 48
+JUMPIFLT R10 R8 L48
+GETTABLEKS R10 R9 K31 ['expected']
+JUMPIFNOT R10 L49
+GETTABLEKS R10 R9 K31 ['expected']
+JUMPIFEQ R10 R8 L49
+  481:             self:reject("snapshot_count")
+L48: LOADK R12 K72 ['snapshot_count']
+NAMECALL R10 R0 K11 ['reject']
+CALLFB R10 2 0 [23]
+  482:             self.pending=nil
+LOADNIL R10
+SETTABLEKS R10 R0 K68 ['pending']
+  483:             return true
+LOADB R10 1
+RETURN R10 1
+  485:         frame.expected=key
+L49: SETTABLEKS R8 R9 K31 ['expected']
+  486:         if kind==0 then frame.begun=true else frame.committed=true end
+JUMPXEQKN R7 K27 L50 NOT [0]
+LOADB R10 1
+SETTABLEKS R10 R9 K32 ['begun']
+JUMP L54
+L50: LOADB R10 1
+SETTABLEKS R10 R9 K33 ['committed']
+JUMP L54
+  488:         if key<1 then self:reject("snapshot_key"); return true end
+L51: LOADN R10 1
+JUMPIFNOTLT R8 R10 L52
+LOADK R12 K73 ['snapshot_key']
+NAMECALL R10 R0 K11 ['reject']
+CALLFB R10 2 0 [24]
+LOADB R10 1
+RETURN R10 1
+  489:         if not frame.rows[key] then frame.count=frame.count+1 end
+L52: GETTABLEKS R11 R9 K25 ['rows']
+GETTABLE R10 R11 R8
+JUMPIF R10 L53
+GETTABLEKS R11 R9 K26 ['count']
+ADDK R10 R11 K5 [1]
+SETTABLEKS R10 R9 K26 ['count']
+  490:         frame.rows[key]={data[8],data[9],data[10]}
+L53: GETTABLEKS R10 R9 K25 ['rows']
+REMARK allocation: table array 3
+NEWTABLE R11 0 3
+GETTABLEN R12 R2 8
+GETTABLEN R13 R2 9
+GETTABLEN R14 R2 10
+SETLIST R11 R12 3 [1]
+SETTABLE R11 R10 R8
+  492:     if frame.begun and frame.committed and frame.count==frame.expected then
+L54: GETTABLEKS R10 R9 K32 ['begun']
+JUMPIFNOT R10 L57
+GETTABLEKS R10 R9 K33 ['committed']
+JUMPIFNOT R10 L57
+GETTABLEKS R10 R9 K26 ['count']
+GETTABLEKS R11 R9 K31 ['expected']
+JUMPIFNOTEQ R10 R11 L57
+  493:         self.donation=nil
+LOADNIL R10
+SETTABLEKS R10 R0 K74 ['donation']
+  494:         self.round,self.receivedSequence=round,seq
+SETTABLEKS R5 R0 K20 ['round']
+SETTABLEKS R6 R0 K66 ['receivedSequence']
+  495:         self.knownTerms[player.playerID]=term
+GETTABLEKS R10 R0 K40 ['knownTerms']
+GETTABLEKS R11 R3 K14 ['playerID']
+SETTABLE R4 R10 R11
+REMARK builtin math.max/2
+  496:         self.maxTerm=math.max(self.maxTerm,term)
+GETTABLEKS R11 R0 K39 ['maxTerm']
+FASTCALL2 18 R11 R4 L55
+MOVE R12 R4
+GETIMPORT R10 38 [math.max]
+CALL R10 2 1
+L55: SETTABLEKS R10 R0 K39 ['maxTerm']
+  497:         self.knownFrames[player.playerID]={term=term,seq=seq}
+GETTABLEKS R10 R0 K75 ['knownFrames']
+GETTABLEKS R11 R3 K14 ['playerID']
+REMARK allocation: table template 2
+DUPTABLE R12 76
+SETTABLEKS R4 R12 K15 ['term']
+SETTABLEKS R6 R12 K16 ['seq']
+SETTABLE R12 R10 R11
+  498:         self.pending=nil
+LOADNIL R10
+SETTABLEKS R10 R0 K68 ['pending']
+  499:         self.ready=true
+LOADB R10 1
+SETTABLEKS R10 R0 K64 ['ready']
+  500:         self.hasSnapshot=true
+LOADB R10 1
+SETTABLEKS R10 R0 K41 ['hasSnapshot']
+  501:         if self.options.onSnapshot and self.options.onSnapshot(frame.rows,round)==false then
+GETTABLEKS R10 R0 K34 ['options']
+GETTABLEKS R10 R10 K35 ['onSnapshot']
+JUMPIFNOT R10 L56
+GETTABLEKS R10 R0 K34 ['options']
+GETTABLEKS R10 R10 K35 ['onSnapshot']
+GETTABLEKS R11 R9 K25 ['rows']
+MOVE R12 R5
+CALLFB R10 2 1 [25]
+JUMPXEQKB R10 0 L56 NOT
+  502:             self.ready=false
+LOADB R10 0
+SETTABLEKS R10 R0 K64 ['ready']
+  503:             self:requestSync()
+NAMECALL R10 R0 K77 ['requestSync']
+CALLFB R10 1 0 [26]
+  505:         self:log("NET_SNAPSHOT","round="..round.." revision="..seq)
+L56: LOADK R12 K78 ['NET_SNAPSHOT']
+LOADK R14 K79 ['round=']
+MOVE R15 R5
+LOADK R16 K80 [' revision=']
+MOVE R17 R6
+CONCAT R13 R14 R17
+NAMECALL R10 R0 K46 ['log']
+CALLFB R10 3 0 [27]
+  507:     return true
+L57: LOADB R10 1
+RETURN R10 1
+
+Function 34 (log):
+  523:     trace("Tower", event, detail)
+GETUPVAL R2 U0
+LOADK R3 K0 ['Tower']
+MOVE R4 R0
+MOVE R5 R1
+CALLFB R2 3 0 [0]
+  524: end
+RETURN R0 0
+
+Function 35 (numberIn):
+  527:     return type(value)=="number" and value==value and value>=low and value<=high and
+LOADB R4 0
+REMARK builtin type/1
+FASTCALL1 40 R0 L0
+MOVE R6 R0
+GETIMPORT R5 1 [type]
+CALL R5 1 1
+L0: JUMPXEQKS R5 K2 L3 NOT ['number']
+LOADB R4 0
+JUMPIFNOTEQ R0 R0 L3
+LOADB R4 0
+JUMPIFNOTLE R1 R0 L3
+LOADB R4 0
+JUMPIFNOTLE R0 R2 L3
+  528:         (not integer or value==math.floor(value))
+NOT R4 R3
+JUMPIF R4 L3
+REMARK builtin math.floor/1
+FASTCALL1 12 R0 L1
+MOVE R6 R0
+GETIMPORT R5 5 [math.floor]
+CALL R5 1 1
+L1: JUMPIFEQ R0 R5 L2
+LOADB R4 0 +1
+L2: LOADB R4 1
+L3: RETURN R4 1
+
+Function 36 (??):
+  533:     local ok,x,y,z=pcall(function() return value.x,value.y,value.z end)
+GETUPVAL R0 U0
+GETTABLEKS R0 R0 K0 ['x']
+GETUPVAL R1 U0
+GETTABLEKS R1 R1 K1 ['y']
+GETUPVAL R2 U0
+GETTABLEKS R2 R2 K2 ['z']
+RETURN R0 3
+
+Function 37 (tuple):
+REMARK builtin type/1
+  532:     if type(value)~="table" and type(value)~="userdata" then return false end
+FASTCALL1 40 R0 L0
+MOVE R9 R0
+GETIMPORT R8 1 [type]
+CALL R8 1 1
+L0: JUMPXEQKS R8 K2 L2 ['table']
+REMARK builtin type/1
+FASTCALL1 40 R0 L1
+MOVE R9 R0
+GETIMPORT R8 1 [type]
+CALL R8 1 1
+L1: JUMPXEQKS R8 K3 L2 ['userdata']
+LOADB R8 0
+RETURN R8 1
+REMARK allocation: closure with 1 upvalues
+  533:     local ok,x,y,z=pcall(function() return value.x,value.y,value.z end)
+L2: NEWCLOSURE R9 P0
+CAPTURE VAL R0
+FASTPCALL pcall L3
+GETIMPORT R8 5 [pcall]
+CALL R8 1 4
+  534:     return ok and numberIn(x,xLow,xHigh,integer) and
+L3: MOVE R12 R8
+JUMPIFNOT R12 L4
+GETUPVAL R12 U0
+MOVE R13 R9
+MOVE R14 R1
+MOVE R15 R2
+MOVE R16 R7
+CALLFB R12 4 1 [0]
+JUMPIFNOT R12 L4
+  535:         numberIn(y,yLow,yHigh,integer) and numberIn(z,zLow,zHigh,integer)
+GETUPVAL R12 U0
+MOVE R13 R10
+MOVE R14 R3
+MOVE R15 R4
+MOVE R16 R7
+CALLFB R12 4 1 [1]
+JUMPIFNOT R12 L4
+GETUPVAL R12 U0
+MOVE R13 R11
+MOVE R14 R5
+MOVE R15 R6
+MOVE R16 R7
+CALLFB R12 4 1 [2]
+L4: RETURN R12 1
+
+Function 38 (goalHeight):
+  539:     return 13.5 + (race.stage-1)*2.6
+LOADK R1 K0 [13.5]
+GETUPVAL R4 U0
+GETTABLEKS R4 R4 K3 ['stage']
+SUBK R3 R4 K2 [1]
+MULK R2 R3 K1 [2.6000000000000001]
+ADD R0 R1 R2
+RETURN R0 1
+
+Function 39 (relative):
+  543:     if not origin or not player or not player.bodyPosition or player.isInVStump then return nil end
+GETUPVAL R1 U0
+JUMPIFNOT R1 L0
+JUMPIFNOT R0 L0
+GETTABLEKS R1 R0 K0 ['bodyPosition']
+JUMPIFNOT R1 L0
+GETTABLEKS R1 R0 K1 ['isInVStump']
+JUMPIFNOT R1 L1
+L0: LOADNIL R1
+RETURN R1 1
+  544:     local p = player.bodyPosition-origin
+L1: GETTABLEKS R2 R0 K0 ['bodyPosition']
+GETUPVAL R3 U0
+SUB R1 R2 R3
+  545:     if not tuple(p,-10000,10000,-10000,10000,-10000,10000) then return nil end
+GETUPVAL R2 U1
+MOVE R3 R1
+LOADN R4 -10000
+LOADN R5 10000
+LOADN R6 -10000
+LOADN R7 10000
+LOADN R8 -10000
+LOADN R9 10000
+CALLFB R2 7 1 [0]
+JUMPIF R2 L2
+LOADNIL R2
+RETURN R2 1
+  546:     return Vec3.new(p.x-(race.stage-1)*12,p.y,p.z)
+L2: GETIMPORT R2 4 [Vec3.new]
+GETTABLEKS R4 R1 K5 ['x']
+GETUPVAL R7 U2
+GETTABLEKS R7 R7 K8 ['stage']
+SUBK R6 R7 K7 [1]
+MULK R5 R6 K6 [12]
+SUB R3 R4 R5
+GETTABLEKS R4 R1 K9 ['y']
+GETTABLEKS R5 R1 K10 ['z']
+CALL R2 3 -1
+RETURN R2 -1
+
+Function 40 (atStart):
+  550:     return p and math.abs(p.x)<=3.5 and p.y>=0 and p.y<=2.5 and p.z>=3.5 and p.z<=8.5
+MOVE R1 R0
+JUMPIFNOT R1 L2
+LOADB R1 0
+REMARK builtin math.abs/1
+GETTABLEKS R3 R0 K0 ['x']
+FASTCALL1 2 R3 L0
+GETIMPORT R2 3 [math.abs]
+CALL R2 1 1
+L0: LOADK R3 K4 [3.5]
+JUMPIFNOTLE R2 R3 L2
+LOADB R1 0
+GETTABLEKS R2 R0 K5 ['y']
+LOADN R3 0
+JUMPIFNOTLE R3 R2 L2
+LOADB R1 0
+GETTABLEKS R2 R0 K5 ['y']
+LOADK R3 K6 [2.5]
+JUMPIFNOTLE R2 R3 L2
+LOADB R1 0
+GETTABLEKS R2 R0 K7 ['z']
+LOADK R3 K4 [3.5]
+JUMPIFNOTLE R3 R2 L2
+GETTABLEKS R2 R0 K7 ['z']
+LOADK R3 K8 [8.5]
+JUMPIFLE R2 R3 L1
+LOADB R1 0 +1
+L1: LOADB R1 1
+L2: RETURN R1 1
+
+Function 41 (rowFor):
+  554:     for slot,row in ipairs(race.rows) do
+GETIMPORT R1 1 [ipairs]
+GETUPVAL R2 U0
+GETTABLEKS R2 R2 K2 ['rows']
+CALLFB R1 1 3 [0]
+FORGPREP_INEXT R1 L1
+  555:         if row.id==id then return row,slot end
+L0: GETTABLEKS R6 R5 K3 ['id']
+JUMPIFNOTEQ R6 R0 L1
+MOVE R6 R4
+RETURN R5 2
+  554:     for slot,row in ipairs(race.rows) do
+L1: FORGLOOP R1 L0 2 [inext]
+  557: end
+RETURN R0 0
+
+Function 42 (snapshot):
+REMARK allocation: table array 1
+  560:     local rows = {{1, Vec3.new(race.stage,race.phase,race.serial),
+NEWTABLE R0 0 1
+REMARK allocation: table array 4
+NEWTABLE R1 0 4
+LOADN R2 1
+GETIMPORT R3 2 [Vec3.new]
+GETUPVAL R4 U0
+GETTABLEKS R4 R4 K3 ['stage']
+GETUPVAL R5 U0
+GETTABLEKS R5 R5 K4 ['phase']
+GETUPVAL R6 U0
+GETTABLEKS R6 R6 K5 ['serial']
+CALLFB R3 3 1 [0]
+  561:         Vec3.new(race.remaining,race.elapsed,race.finishes), Vec3.new(#race.rows,0,0)}}
+GETIMPORT R4 2 [Vec3.new]
+GETUPVAL R5 U0
+GETTABLEKS R5 R5 K6 ['remaining']
+GETUPVAL R6 U0
+GETTABLEKS R6 R6 K7 ['elapsed']
+GETUPVAL R7 U0
+GETTABLEKS R7 R7 K8 ['finishes']
+CALLFB R4 3 1 [1]
+GETIMPORT R5 2 [Vec3.new]
+GETUPVAL R7 U0
+GETTABLEKS R7 R7 K9 ['rows']
+LENGTH R6 R7
+LOADN R7 0
+LOADN R8 0
+CALL R5 3 -1
+SETLIST R1 R2 -1 [1]
+SETLIST R0 R1 1 [1]
+  562:     for slot,row in ipairs(race.rows) do
+GETIMPORT R1 11 [ipairs]
+GETUPVAL R2 U0
+GETTABLEKS R2 R2 K9 ['rows']
+CALLFB R1 1 3 [2]
+FORGPREP_INEXT R1 L1
+  563:         rows[#rows+1] = {100+slot,Vec3.new(row.id,row.active,row.armed),
+L0: LENGTH R7 R0
+ADDK R6 R7 K12 [1]
+REMARK allocation: table array 4
+NEWTABLE R7 0 4
+LOADN R9 100
+ADD R8 R9 R4
+GETIMPORT R9 2 [Vec3.new]
+GETTABLEKS R10 R5 K13 ['id']
+GETTABLEKS R11 R5 K14 ['active']
+GETTABLEKS R12 R5 K15 ['armed']
+CALLFB R9 3 1 [3]
+  564:             Vec3.new(row.height,row.peak,row.rank),Vec3.new(row.reset,row.time,0)}
+GETIMPORT R10 2 [Vec3.new]
+GETTABLEKS R11 R5 K16 ['height']
+GETTABLEKS R12 R5 K17 ['peak']
+GETTABLEKS R13 R5 K18 ['rank']
+CALLFB R10 3 1 [4]
+GETIMPORT R11 2 [Vec3.new]
+GETTABLEKS R12 R5 K19 ['reset']
+GETTABLEKS R13 R5 K20 ['time']
+LOADN R14 0
+CALL R11 3 -1
+SETLIST R7 R8 -1 [1]
+  563:         rows[#rows+1] = {100+slot,Vec3.new(row.id,row.active,row.armed),
+SETTABLE R7 R0 R6
+  562:     for slot,row in ipairs(race.rows) do
+L1: FORGLOOP R1 L0 2 [inext]
+  566:     return rows
+RETURN R0 1
+
+Function 43 (applySnapshot):
+REMARK allocation: table hash 0
+  571:     local indexed,count = {},0
+NEWTABLE R1 0 0
+LOADN R2 0
+  572:     for key,values in pairs(rows) do
+GETIMPORT R3 1 [pairs]
+MOVE R4 R0
+CALLFB R3 1 3 [0]
+FORGPREP_NEXT R3 L1
+REMARK allocation: table array 4
+  573:         indexed[key]={key,values[1],values[2],values[3]}
+L0: NEWTABLE R8 0 4
+MOVE R9 R6
+GETTABLEN R10 R7 1
+GETTABLEN R11 R7 2
+GETTABLEN R12 R7 3
+SETLIST R8 R9 4 [1]
+SETTABLE R8 R1 R6
+  574:         count=count+1
+ADDK R2 R2 K2 [1]
+  572:     for key,values in pairs(rows) do
+L1: FORGLOOP R3 L0 2
+  576:     local header=indexed[1]
+GETTABLEN R3 R1 1
+  577:     if not header or not tuple(header[2],1,3,0,4,0,1000000000,true) or
+JUMPIFNOT R3 L2
+GETUPVAL R4 U0
+GETTABLEN R5 R3 2
+LOADN R6 1
+LOADN R7 3
+LOADN R8 0
+LOADN R9 4
+LOADN R10 0
+LOADK R11 K3 [1000000000]
+LOADB R12 1
+CALLFB R4 8 1 [1]
+JUMPIFNOT R4 L2
+  578:         not tuple(header[3],0,180,0,180,0,4) or
+GETUPVAL R4 U0
+GETTABLEN R5 R3 3
+LOADN R6 0
+LOADN R7 180
+LOADN R8 0
+LOADN R9 180
+LOADN R10 0
+LOADN R11 4
+CALLFB R4 7 1 [2]
+JUMPIFNOT R4 L2
+  579:         not tuple(header[4],0,4,0,0,0,0,true) then log("SNAPSHOT_INVALID","header"); return false end
+GETUPVAL R4 U0
+GETTABLEN R5 R3 4
+LOADN R6 0
+LOADN R7 4
+LOADN R8 0
+LOADN R9 0
+LOADN R10 0
+LOADN R11 0
+LOADB R12 1
+CALLFB R4 8 1 [3]
+JUMPIF R4 L3
+L2: GETUPVAL R4 U1
+LOADK R5 K4 ['SNAPSHOT_INVALID']
+LOADK R6 K5 ['header']
+CALLFB R4 2 0 [4]
+LOADB R4 0
+RETURN R4 1
+REMARK allocation: table template 7
+  580:     local nextRace={stage=header[2].x,phase=header[2].y,serial=header[2].z,
+L3: DUPTABLE R4 13
+GETTABLEN R5 R3 2
+GETTABLEKS R5 R5 K14 ['x']
+SETTABLEKS R5 R4 K6 ['stage']
+GETTABLEN R5 R3 2
+GETTABLEKS R5 R5 K15 ['y']
+SETTABLEKS R5 R4 K7 ['phase']
+GETTABLEN R5 R3 2
+GETTABLEKS R5 R5 K16 ['z']
+SETTABLEKS R5 R4 K8 ['serial']
+  581:         remaining=header[3].x,elapsed=header[3].y,finishes=header[3].z,rows={}}
+GETTABLEN R5 R3 3
+GETTABLEKS R5 R5 K14 ['x']
+SETTABLEKS R5 R4 K9 ['remaining']
+GETTABLEN R5 R3 3
+GETTABLEKS R5 R5 K15 ['y']
+SETTABLEKS R5 R4 K10 ['elapsed']
+GETTABLEN R5 R3 3
+GETTABLEKS R5 R5 K16 ['z']
+SETTABLEKS R5 R4 K11 ['finishes']
+REMARK allocation: table hash 0
+NEWTABLE R5 0 0
+SETTABLEKS R5 R4 K12 ['rows']
+  582:     if not numberIn(nextRace.finishes,0,4,true) or count~=header[4].x+1 then return false end
+GETUPVAL R5 U2
+GETTABLEKS R6 R4 K11 ['finishes']
+LOADN R7 0
+LOADN R8 4
+LOADB R9 1
+CALLFB R5 4 1 [5]
+JUMPIFNOT R5 L4
+GETTABLEN R6 R3 4
+GETTABLEKS R6 R6 K14 ['x']
+ADDK R5 R6 K2 [1]
+JUMPIFEQ R2 R5 L5
+L4: LOADB R5 0
+RETURN R5 1
+REMARK allocation: table hash 0
+  583:     local ids,ranks={},{}
+L5: NEWTABLE R5 0 0
+REMARK allocation: table hash 0
+NEWTABLE R6 0 0
+  584:     for slot=1,header[4].x do
+LOADN R9 1
+GETTABLEN R7 R3 4
+GETTABLEKS R7 R7 K14 ['x']
+LOADN R8 1
+FORNPREP R7 L13
+  585:         local row=indexed[100+slot]
+L6: LOADN R11 100
+ADD R10 R11 R9
+GETTABLE R2 R1 R10
+  586:         if not row or not tuple(row[2],1,2147483647,0,1,0,1,true) or
+JUMPIFNOT R2 L7
+GETUPVAL R10 U0
+GETTABLEN R11 R2 2
+LOADN R12 1
+LOADK R13 K17 [2147483647]
+LOADN R14 0
+LOADN R15 1
+LOADN R16 0
+LOADN R17 1
+LOADB R18 1
+CALLFB R10 8 1 [6]
+JUMPIFNOT R10 L7
+  587:             not tuple(row[3],0,22,0,22,0,4) or
+GETUPVAL R10 U0
+GETTABLEN R11 R2 3
+LOADN R12 0
+LOADN R13 22
+LOADN R14 0
+LOADN R15 22
+LOADN R16 0
+LOADN R17 4
+CALLFB R10 7 1 [7]
+JUMPIFNOT R10 L7
+  588:             not tuple(row[4],0,1000000000,0,180,0,0) then log("SNAPSHOT_INVALID","row"); return false end
+GETUPVAL R10 U0
+GETTABLEN R11 R2 4
+LOADN R12 0
+LOADK R13 K3 [1000000000]
+LOADN R14 0
+LOADN R15 180
+LOADN R16 0
+LOADN R17 0
+CALLFB R10 7 1 [8]
+JUMPIF R10 L8
+L7: GETUPVAL R10 U1
+LOADK R11 K4 ['SNAPSHOT_INVALID']
+LOADK R12 K18 ['row']
+CALLFB R10 2 0 [9]
+LOADB R10 0
+RETURN R10 1
+  589:         local id,rank=row[2].x,row[3].z
+L8: GETTABLEN R10 R2 2
+GETTABLEKS R10 R10 K14 ['x']
+GETTABLEN R11 R2 3
+GETTABLEKS R11 R11 K16 ['z']
+  590:         if ids[id] or not numberIn(rank,0,4,true) or (rank>0 and ranks[rank]) or
+GETTABLE R12 R5 R10
+JUMPIF R12 L10
+GETUPVAL R12 U2
+MOVE R13 R11
+LOADN R14 0
+LOADN R15 4
+LOADB R16 1
+CALLFB R12 4 1 [10]
+JUMPIFNOT R12 L10
+LOADN R12 0
+JUMPIFNOTLT R12 R11 L9
+GETTABLE R12 R6 R11
+JUMPIF R12 L10
+  591:             not numberIn(row[4].x,0,1000000000,true) then return false end
+L9: GETUPVAL R12 U2
+GETTABLEN R13 R2 4
+GETTABLEKS R13 R13 K14 ['x']
+LOADN R14 0
+LOADK R15 K3 [1000000000]
+LOADB R16 1
+CALLFB R12 4 1 [11]
+JUMPIF R12 L11
+L10: LOADB R12 0
+RETURN R12 1
+  592:         ids[id]=true
+L11: LOADB R12 1
+SETTABLE R12 R5 R10
+  593:         if rank>0 then ranks[rank]=true end
+LOADN R12 0
+JUMPIFNOTLT R12 R11 L12
+LOADB R12 1
+SETTABLE R12 R6 R11
+  594:         nextRace.rows[slot]={id=id,active=row[2].y,armed=row[2].z,height=row[3].x,
+L12: GETTABLEKS R12 R4 K12 ['rows']
+REMARK allocation: table template 8
+DUPTABLE R13 27
+SETTABLEKS R10 R13 K19 ['id']
+GETTABLEN R14 R2 2
+GETTABLEKS R14 R14 K15 ['y']
+SETTABLEKS R14 R13 K20 ['active']
+GETTABLEN R14 R2 2
+GETTABLEKS R14 R14 K16 ['z']
+SETTABLEKS R14 R13 K21 ['armed']
+GETTABLEN R14 R2 3
+GETTABLEKS R14 R14 K14 ['x']
+SETTABLEKS R14 R13 K22 ['height']
+  595:             peak=row[3].y,rank=rank,reset=row[4].x,time=row[4].y}
+GETTABLEN R14 R2 3
+GETTABLEKS R14 R14 K15 ['y']
+SETTABLEKS R14 R13 K23 ['peak']
+SETTABLEKS R11 R13 K24 ['rank']
+GETTABLEN R14 R2 4
+GETTABLEKS R14 R14 K14 ['x']
+SETTABLEKS R14 R13 K25 ['reset']
+GETTABLEN R14 R2 4
+GETTABLEKS R14 R14 K15 ['y']
+SETTABLEKS R14 R13 K26 ['time']
+  594:         nextRace.rows[slot]={id=id,active=row[2].y,armed=row[2].z,height=row[3].x,
+SETTABLE R13 R12 R9
+  584:     for slot=1,header[4].x do
+FORNLOOP R7 L6
+  597:     if race.phase~=nextRace.phase or race.stage~=nextRace.stage or race.serial~=nextRace.serial then
+L13: GETUPVAL R7 U3
+GETTABLEKS R7 R7 K7 ['phase']
+GETTABLEKS R8 R4 K7 ['phase']
+JUMPIFNOTEQ R7 R8 L14
+GETUPVAL R7 U3
+GETTABLEKS R7 R7 K6 ['stage']
+GETTABLEKS R8 R4 K6 ['stage']
+JUMPIFNOTEQ R7 R8 L14
+GETUPVAL R7 U3
+GETTABLEKS R7 R7 K8 ['serial']
+GETTABLEKS R8 R4 K8 ['serial']
+JUMPIFEQ R7 R8 L15
+  598:         log("RACE_STATE","L"..nextRace.stage.." phase="..nextRace.phase.." race="..nextRace.serial)
+L14: GETUPVAL R7 U1
+LOADK R8 K28 ['RACE_STATE']
+LOADK R10 K29 ['L']
+GETTABLEKS R11 R4 K6 ['stage']
+LOADK R12 K30 [' phase=']
+GETTABLEKS R13 R4 K7 ['phase']
+LOADK R14 K31 [' race=']
+GETTABLEKS R15 R4 K8 ['serial']
+CONCAT R9 R10 R15
+CALLFB R7 2 0 [12]
+  600:     race=nextRace
+L15: SETUPVAL R4 U3
+  601:     return true
+LOADB R7 1
+RETURN R7 1
+
+Function 44 (publish):
+  605:     net:publish(snapshot())
+GETUPVAL R0 U0
+GETUPVAL R2 U1
+CALL R2 0 -1
+NAMECALL R0 R0 K0 ['publish']
+CALL R0 -1 0
+  606: end
+RETURN R0 0
+
+Function 45 (beginCourse):
+  609:     race.stage=stage
+GETUPVAL R2 U0
+SETTABLEKS R1 R2 K0 ['stage']
+  610:     race.serial=race.serial+1
+GETUPVAL R2 U0
+GETUPVAL R4 U0
+GETTABLEKS R4 R4 K2 ['serial']
+ADDK R3 R4 K1 [1]
+SETTABLEKS R3 R2 K2 ['serial']
+  611:     race.phase=#players>=2 and COUNTDOWN or WAIT
+GETUPVAL R2 U0
+LENGTH R4 R0
+LOADN R5 2
+JUMPIFNOTLE R5 R4 L0
+LOADN R3 1
+JUMP L1
+L0: LOADN R3 0
+L1: SETTABLEKS R3 R2 K3 ['phase']
+  612:     race.remaining=race.phase==COUNTDOWN and 3 or 0
+GETUPVAL R2 U0
+GETUPVAL R4 U0
+GETTABLEKS R4 R4 K3 ['phase']
+JUMPXEQKN R4 K1 L2 NOT [1]
+LOADN R3 3
+JUMP L3
+L2: LOADN R3 0
+L3: SETTABLEKS R3 R2 K4 ['remaining']
+  613:     race.elapsed,race.finishes,race.rows=0,0,{}
+GETUPVAL R2 U0
+GETUPVAL R3 U0
+GETUPVAL R4 U0
+LOADN R5 0
+LOADN R6 0
+REMARK allocation: table hash 0
+NEWTABLE R7 0 0
+SETTABLEKS R5 R2 K5 ['elapsed']
+SETTABLEKS R6 R3 K6 ['finishes']
+SETTABLEKS R7 R4 K7 ['rows']
+  614:     for slot=1,math.min(4,#players) do
+LOADN R4 1
+REMARK builtin math.min/2
+LOADN R6 4
+LENGTH R7 R0
+FASTCALL2 19 R6 R7 L4
+GETIMPORT R5 10 [math.min]
+CALL R5 2 1
+L4: MOVE R2 R5
+LOADN R3 1
+FORNPREP R2 L6
+  615:         race.rows[slot]={id=players[slot].playerID,active=1,armed=0,height=0,peak=0,rank=0,reset=1,time=0}
+L5: GETUPVAL R5 U0
+GETTABLEKS R5 R5 K7 ['rows']
+REMARK allocation: table template 8
+DUPTABLE R6 20
+GETTABLE R7 R0 R4
+GETTABLEKS R7 R7 K21 ['playerID']
+SETTABLEKS R7 R6 K11 ['id']
+SETTABLE R6 R5 R4
+  614:     for slot=1,math.min(4,#players) do
+FORNLOOP R2 L5
+  617:     log("COURSE_PREPARE","L"..stage.." players="..#race.rows.." race="..race.serial)
+L6: GETUPVAL R2 U1
+LOADK R3 K22 ['COURSE_PREPARE']
+LOADK R5 K23 ['L']
+MOVE R6 R1
+LOADK R7 K24 [' players=']
+GETUPVAL R9 U0
+GETTABLEKS R9 R9 K7 ['rows']
+LENGTH R8 R9
+LOADK R9 K25 [' race=']
+GETUPVAL R10 U0
+GETTABLEKS R10 R10 K2 ['serial']
+CONCAT R4 R5 R10
+CALLFB R2 2 0 [0]
+  618:     publish()
+GETUPVAL R2 U2
+CALLFB R2 0 0 [1]
+  619: end
+RETURN R0 0
+
+Function 46 (onSnapshot):
+  624:     onSnapshot=function(rows) return applySnapshot(rows) end,
+GETUPVAL R1 U0
+MOVE R2 R0
+CALL R1 1 -1
+RETURN R1 -1
+
+Function 47 (onAuthority):
+  626:         log("AUTHORITY_CHANGED","local="..tostring(isLocal).." previous="..tostring(previousID))
+GETUPVAL R2 U0
+LOADK R3 K0 ['AUTHORITY_CHANGED']
+LOADK R5 K1 ['local=']
+REMARK builtin tostring/1
+FASTCALL1 63 R0 L0
+MOVE R7 R0
+GETIMPORT R6 3 [tostring]
+CALL R6 1 1
+L0: LOADK R7 K4 [' previous=']
+REMARK builtin tostring/1
+FASTCALL1 63 R1 L1
+MOVE R9 R1
+GETIMPORT R8 3 [tostring]
+CALL R8 1 1
+L1: CONCAT R4 R5 R8
+CALLFB R2 2 0 [0]
+  627:         nextPublish=0
+LOADN R2 0
+SETUPVAL R2 U1
+  628:     end,
+RETURN R0 0
+
+Function 48 (onRoster):
+REMARK allocation: table hash 0
+  630:         local ids={}
+NEWTABLE R1 0 0
+  631:         for _,player in ipairs(players) do ids[#ids+1]=tostring(player.playerID) end
+GETIMPORT R2 1 [ipairs]
+MOVE R3 R0
+CALLFB R2 1 3 [0]
+FORGPREP_INEXT R2 L2
+L0: LENGTH R8 R1
+ADDK R7 R8 K2 [1]
+REMARK builtin tostring/1
+GETTABLEKS R9 R6 K3 ['playerID']
+FASTCALL1 63 R9 L1
+GETIMPORT R8 5 [tostring]
+CALL R8 1 1
+L1: SETTABLE R8 R1 R7
+L2: FORGLOOP R2 L0 2 [inext]
+  632:         log("ROSTER",table.concat(ids,","))
+GETUPVAL R2 U0
+LOADK R3 K6 ['ROSTER']
+GETIMPORT R4 9 [table.concat]
+MOVE R5 R1
+LOADK R6 K10 [',']
+CALL R4 2 -1
+CALL R2 -1 0
+  633:     end,
+RETURN R0 0
+
+Function 49 (onSignal):
+  637:         if code==1 and round==net.round and tuple(a,0,1000000000,1,3,0,0,true) and
+JUMPXEQKN R0 K0 L0 NOT [1]
+GETUPVAL R5 U0
+GETTABLEKS R5 R5 K1 ['round']
+JUMPIFNOTEQ R4 R5 L0
+GETUPVAL R5 U1
+MOVE R6 R1
+LOADN R7 0
+LOADK R8 K2 [1000000000]
+LOADN R9 1
+LOADN R10 3
+LOADN R11 0
+LOADN R12 0
+LOADB R13 1
+CALLFB R5 8 1 [0]
+JUMPIFNOT R5 L0
+  638:             a.x==race.serial and a.y==race.stage then
+GETTABLEKS R5 R1 K3 ['x']
+GETUPVAL R6 U2
+GETTABLEKS R6 R6 K4 ['serial']
+JUMPIFNOTEQ R5 R6 L0
+GETTABLEKS R5 R1 K5 ['y']
+GETUPVAL R6 U2
+GETTABLEKS R6 R6 K6 ['stage']
+JUMPIFNOTEQ R5 R6 L0
+  639:             releasedSerial=a.x
+GETTABLEKS R5 R1 K3 ['x']
+SETUPVAL R5 U3
+  640:             log("GO_SIGNAL","L"..a.y.." race="..a.x)
+GETUPVAL R5 U4
+LOADK R6 K7 ['GO_SIGNAL']
+LOADK R8 K8 ['L']
+GETTABLEKS R9 R1 K5 ['y']
+LOADK R10 K9 [' race=']
+GETTABLEKS R11 R1 K3 ['x']
+CONCAT R7 R8 R11
+CALLFB R5 2 0 [1]
+  642:     end,
+L0: RETURN R0 0
+
+Function 50 (onInput):
+  643:     onInput=function() end -- All race decisions use SDK player positions.
+RETURN R0 0
+
+Function 51 (updateAuthority):
+  647:     local players=net:players()
+GETUPVAL R1 U0
+NAMECALL R1 R1 K0 ['players']
+CALLFB R1 1 1 [0]
+REMARK allocation: table hash 0
+  648:     local present={}
+NEWTABLE R2 0 0
+  649:     for _,player in ipairs(players) do present[player.playerID]=player end
+GETIMPORT R3 2 [ipairs]
+MOVE R4 R1
+CALLFB R3 1 3 [1]
+FORGPREP_INEXT R3 L1
+L0: GETTABLEKS R8 R7 K3 ['playerID']
+SETTABLE R7 R2 R8
+L1: FORGLOOP R3 L0 2 [inext]
+  650:     local active=0
+LOADN R3 0
+  651:     for _,row in ipairs(race.rows) do
+GETIMPORT R4 2 [ipairs]
+GETUPVAL R5 U1
+GETTABLEKS R5 R5 K4 ['rows']
+CALLFB R4 1 3 [2]
+FORGPREP_INEXT R4 L5
+  652:         if row.active==1 then
+L2: GETTABLEKS R9 R8 K5 ['active']
+JUMPXEQKN R9 K6 L5 NOT [1]
+  653:             if not present[row.id] then
+GETTABLEKS R10 R8 K7 ['id']
+GETTABLE R9 R2 R10
+JUMPIF R9 L4
+  654:                 row.active=0
+LOADN R9 0
+SETTABLEKS R9 R8 K5 ['active']
+  655:                 log("PARTICIPANT_LEFT",tostring(row.id))
+GETUPVAL R9 U2
+LOADK R10 K8 ['PARTICIPANT_LEFT']
+REMARK builtin tostring/1
+GETTABLEKS R12 R8 K7 ['id']
+FASTCALL1 63 R12 L3
+GETIMPORT R11 10 [tostring]
+CALL R11 1 -1
+L3: CALL R9 -1 0
+JUMP L5
+  656:             else active=active+1 end
+L4: ADDK R3 R3 K6 [1]
+  651:     for _,row in ipairs(race.rows) do
+L5: FORGLOOP R4 L2 2 [inext]
+  659:     if race.phase==WAIT then
+GETUPVAL R4 U1
+GETTABLEKS R4 R4 K11 ['phase']
+JUMPXEQKN R4 K12 L9 NOT [0]
+REMARK allocation: table hash 0
+  660:         local ready={}
+NEWTABLE R4 0 0
+  661:         for _,player in ipairs(players) do
+GETIMPORT R5 2 [ipairs]
+MOVE R6 R1
+CALLFB R5 1 3 [3]
+FORGPREP_INEXT R5 L7
+  662:             if atStart(relative(player)) and #ready<4 then ready[#ready+1]=player end
+L6: GETUPVAL R10 U3
+GETUPVAL R11 U4
+MOVE R12 R9
+CALL R11 1 -1
+CALL R10 -1 1
+JUMPIFNOT R10 L7
+LENGTH R10 R4
+LOADN R11 4
+JUMPIFNOTLT R10 R11 L7
+LENGTH R11 R4
+ADDK R10 R11 K6 [1]
+SETTABLE R9 R4 R10
+  661:         for _,player in ipairs(players) do
+L7: FORGLOOP R5 L6 2 [inext]
+  664:         if #ready>=2 then net:newRound(); beginCourse(ready,race.stage) end
+LENGTH R5 R4
+LOADN R6 2
+JUMPIFNOTLE R6 R5 L8
+GETUPVAL R5 U0
+NAMECALL R5 R5 K13 ['newRound']
+CALLFB R5 1 0 [4]
+GETUPVAL R5 U5
+MOVE R6 R4
+GETUPVAL R7 U1
+GETTABLEKS R7 R7 K14 ['stage']
+CALLFB R5 2 0 [5]
+  665:         return
+L8: RETURN R0 0
+  667:     if active==0 or (race.phase==COUNTDOWN and active<2) then
+L9: JUMPXEQKN R3 K12 L10 [0]
+GETUPVAL R4 U1
+GETTABLEKS R4 R4 K11 ['phase']
+JUMPXEQKN R4 K6 L11 NOT [1]
+LOADN R4 2
+JUMPIFNOTLT R3 R4 L11
+  668:         log("RACE_CANCEL","remaining="..active)
+L10: GETUPVAL R4 U2
+LOADK R5 K15 ['RACE_CANCEL']
+LOADK R7 K16 ['remaining=']
+MOVE R8 R3
+CONCAT R6 R7 R8
+CALLFB R4 2 0 [6]
+  669:         race.phase,race.remaining=WAIT,0
+GETUPVAL R4 U1
+GETUPVAL R5 U1
+LOADN R6 0
+LOADN R7 0
+SETTABLEKS R6 R4 K11 ['phase']
+SETTABLEKS R7 R5 K17 ['remaining']
+  670:         publish()
+GETUPVAL R4 U6
+CALLFB R4 0 0 [7]
+  671:         return
+RETURN R0 0
+  673:     race.remaining=math.max(0,race.remaining-dt)
+L11: GETUPVAL R4 U1
+REMARK builtin math.max/2
+LOADN R6 0
+GETUPVAL R8 U1
+GETTABLEKS R8 R8 K17 ['remaining']
+SUB R7 R8 R0
+FASTCALL2 18 R6 R7 L12
+GETIMPORT R5 20 [math.max]
+CALL R5 2 1
+L12: SETTABLEKS R5 R4 K17 ['remaining']
+  674:     if race.phase==COUNTDOWN then
+GETUPVAL R4 U1
+GETTABLEKS R4 R4 K11 ['phase']
+JUMPXEQKN R4 K6 L14 NOT [1]
+  675:         if race.remaining==0 then
+GETUPVAL R4 U1
+GETTABLEKS R4 R4 K17 ['remaining']
+JUMPXEQKN R4 K12 L13 NOT [0]
+  676:             race.phase,race.remaining,race.elapsed=RACING,180,0
+GETUPVAL R4 U1
+GETUPVAL R5 U1
+GETUPVAL R6 U1
+LOADN R7 2
+LOADN R8 180
+LOADN R9 0
+SETTABLEKS R7 R4 K11 ['phase']
+SETTABLEKS R8 R5 K17 ['remaining']
+SETTABLEKS R9 R6 K21 ['elapsed']
+  677:             log("RACE_START","L"..race.stage)
+GETUPVAL R4 U2
+LOADK R5 K22 ['RACE_START']
+LOADK R7 K23 ['L']
+GETUPVAL R8 U1
+GETTABLEKS R8 R8 K14 ['stage']
+CONCAT R6 R7 R8
+CALLFB R4 2 0 [8]
+  678:             net:signal(1,Vec3.new(race.serial,race.stage,0),0,0)
+GETUPVAL R4 U0
+LOADN R6 1
+GETIMPORT R7 26 [Vec3.new]
+GETUPVAL R8 U1
+GETTABLEKS R8 R8 K27 ['serial']
+GETUPVAL R9 U1
+GETTABLEKS R9 R9 K14 ['stage']
+LOADN R10 0
+CALLFB R7 3 1 [9]
+LOADN R8 0
+LOADN R9 0
+NAMECALL R4 R4 K28 ['signal']
+CALLFB R4 5 0 [10]
+  679:             publish()
+GETUPVAL R4 U6
+CALLFB R4 0 0 [11]
+  681:         return
+L13: RETURN R0 0
+  683:     if race.phase==RESULTS or race.phase==FINAL then
+L14: GETUPVAL R4 U1
+GETTABLEKS R4 R4 K11 ['phase']
+JUMPXEQKN R4 K29 L15 [3]
+GETUPVAL R4 U1
+GETTABLEKS R4 R4 K11 ['phase']
+JUMPXEQKN R4 K30 L19 NOT [4]
+  684:         if race.remaining==0 then
+L15: GETUPVAL R4 U1
+GETTABLEKS R4 R4 K17 ['remaining']
+JUMPXEQKN R4 K12 L18 NOT [0]
+  685:             local stage=race.phase==FINAL and 1 or race.stage+1
+GETUPVAL R4 U1
+GETTABLEKS R4 R4 K11 ['phase']
+JUMPXEQKN R4 K30 L16 NOT [4]
+LOADN R3 1
+JUMP L17
+L16: GETUPVAL R4 U1
+GETTABLEKS R4 R4 K14 ['stage']
+ADDK R3 R4 K6 [1]
+  686:             net:newRound()
+L17: GETUPVAL R4 U0
+NAMECALL R4 R4 K13 ['newRound']
+CALLFB R4 1 0 [12]
+  687:             beginCourse(players,stage)
+GETUPVAL R4 U5
+MOVE R5 R1
+MOVE R6 R3
+CALLFB R4 2 0 [13]
+  689:         return
+L18: RETURN R0 0
+  691:     race.elapsed=math.min(180,race.elapsed+dt)
+L19: GETUPVAL R4 U1
+REMARK builtin math.min/2
+LOADN R6 180
+GETUPVAL R8 U1
+GETTABLEKS R8 R8 K21 ['elapsed']
+ADD R7 R8 R0
+FASTCALL2 19 R6 R7 L20
+GETIMPORT R5 32 [math.min]
+CALL R5 2 1
+L20: SETTABLEKS R5 R4 K21 ['elapsed']
+  692:     local unfinished=0
+LOADN R1 0
+  694:     for _,row in ipairs(race.rows) do
+GETIMPORT R4 2 [ipairs]
+GETUPVAL R5 U1
+GETTABLEKS R5 R5 K4 ['rows']
+CALLFB R4 1 3 [14]
+FORGPREP_INEXT R4 L36
+  695:         if row.active==1 and row.rank==0 then
+L21: GETTABLEKS R9 R8 K5 ['active']
+JUMPXEQKN R9 K6 L36 NOT [1]
+GETTABLEKS R9 R8 K33 ['rank']
+JUMPXEQKN R9 K12 L36 NOT [0]
+  696:             local p=relative(present[row.id])
+GETUPVAL R9 U4
+GETTABLEKS R11 R8 K7 ['id']
+GETTABLE R10 R2 R11
+CALLFB R9 1 1 [15]
+  697:             if p then
+JUMPIFNOT R9 L33
+  698:                 if row.armed==0 then
+GETTABLEKS R10 R8 K34 ['armed']
+JUMPXEQKN R10 K12 L23 NOT [0]
+  699:                     if atStart(p) then row.armed=1; log("RUN_ARMED",tostring(row.id)) end
+GETUPVAL R10 U3
+MOVE R11 R9
+CALLFB R10 1 1 [16]
+JUMPIFNOT R10 L35
+LOADN R10 1
+SETTABLEKS R10 R8 K34 ['armed']
+GETUPVAL R10 U2
+LOADK R11 K35 ['RUN_ARMED']
+REMARK builtin tostring/1
+GETTABLEKS R13 R8 K7 ['id']
+FASTCALL1 63 R13 L22
+GETIMPORT R12 10 [tostring]
+CALL R12 1 -1
+L22: CALL R10 -1 0
+JUMP L35
+  700:                 elseif p.y < -3 or math.abs(p.x)>6 or p.z<1 or p.z>11 or (row.peak>3 and p.y<1.5) then
+L23: GETTABLEKS R10 R9 K36 ['y']
+LOADN R11 -3
+JUMPIFLT R10 R11 L25
+REMARK builtin math.abs/1
+GETTABLEKS R11 R9 K37 ['x']
+FASTCALL1 2 R11 L24
+GETIMPORT R10 39 [math.abs]
+CALL R10 1 1
+L24: LOADN R11 6
+JUMPIFLT R11 R10 L25
+GETTABLEKS R10 R9 K40 ['z']
+LOADN R11 1
+JUMPIFLT R10 R11 L25
+GETTABLEKS R10 R9 K40 ['z']
+LOADN R11 11
+JUMPIFLT R11 R10 L25
+GETTABLEKS R10 R8 K41 ['peak']
+LOADN R11 3
+JUMPIFNOTLT R11 R10 L27
+GETTABLEKS R10 R9 K36 ['y']
+LOADK R11 K42 [1.5]
+JUMPIFNOTLT R10 R11 L27
+  701:                     row.reset,row.armed,row.height,row.peak=row.reset+1,0,0,0
+L25: GETTABLEKS R11 R8 K43 ['reset']
+ADDK R10 R11 K6 [1]
+LOADN R11 0
+LOADN R12 0
+LOADN R13 0
+SETTABLEKS R10 R8 K43 ['reset']
+SETTABLEKS R11 R8 K34 ['armed']
+SETTABLEKS R12 R8 K44 ['height']
+SETTABLEKS R13 R8 K41 ['peak']
+  702:                     log("FALL_RECOVERY",tostring(row.id).." reset="..row.reset)
+GETUPVAL R10 U2
+LOADK R11 K45 ['FALL_RECOVERY']
+REMARK builtin tostring/1
+GETTABLEKS R14 R8 K7 ['id']
+FASTCALL1 63 R14 L26
+GETIMPORT R13 10 [tostring]
+CALL R13 1 1
+L26: LOADK R14 K46 [' reset=']
+GETTABLEKS R15 R8 K43 ['reset']
+CONCAT R12 R13 R15
+CALLFB R10 2 0 [17]
+JUMP L35
+REMARK builtin math.max/2+
+  704:                     row.height=math.max(0,math.min(22,p.y))
+L27: LOADN R11 0
+REMARK builtin math.min/2
+LOADN R13 22
+GETTABLEKS R14 R9 K36 ['y']
+FASTCALL2 19 R13 R14 L28
+GETIMPORT R12 32 [math.min]
+CALL R12 2 -1
+L28: FASTCALL 18 L29
+GETIMPORT R10 20 [math.max]
+CALL R10 -1 1
+L29: SETTABLEKS R10 R8 K44 ['height']
+REMARK builtin math.max/2
+  705:                     row.peak=math.max(row.peak,row.height)
+GETTABLEKS R11 R8 K41 ['peak']
+GETTABLEKS R12 R8 K44 ['height']
+FASTCALL2 18 R11 R12 L30
+GETIMPORT R10 20 [math.max]
+CALL R10 2 1
+L30: SETTABLEKS R10 R8 K41 ['peak']
+REMARK builtin math.abs/1
+  706:                     if math.abs(p.x)<=1.7 and p.z>=4.3 and p.z<=7.7 and p.y>=goalHeight() and p.y<=goalHeight()+2.5 then
+GETTABLEKS R11 R9 K37 ['x']
+FASTCALL1 2 R11 L31
+GETIMPORT R10 39 [math.abs]
+CALL R10 1 1
+L31: LOADK R11 K47 [1.7]
+JUMPIFNOTLE R10 R11 L35
+GETTABLEKS R10 R9 K40 ['z']
+LOADK R11 K48 [4.2999999999999998]
+JUMPIFNOTLE R11 R10 L35
+GETTABLEKS R10 R9 K40 ['z']
+LOADK R11 K49 [7.7000000000000002]
+JUMPIFNOTLE R10 R11 L35
+GETTABLEKS R10 R9 K36 ['y']
+GETUPVAL R11 U7
+CALLFB R11 0 1 [18]
+JUMPIFNOTLE R11 R10 L35
+GETTABLEKS R10 R9 K36 ['y']
+GETUPVAL R12 U7
+CALLFB R12 0 1 [19]
+ADDK R11 R12 K50 [2.5]
+JUMPIFNOTLE R10 R11 L35
+  707:                         race.finishes=race.finishes+1
+GETUPVAL R10 U1
+GETUPVAL R12 U1
+GETTABLEKS R12 R12 K51 ['finishes']
+ADDK R11 R12 K6 [1]
+SETTABLEKS R11 R10 K51 ['finishes']
+  708:                         row.rank,row.time=race.finishes,race.elapsed
+GETUPVAL R10 U1
+GETTABLEKS R10 R10 K51 ['finishes']
+GETUPVAL R11 U1
+GETTABLEKS R11 R11 K21 ['elapsed']
+SETTABLEKS R10 R8 K33 ['rank']
+SETTABLEKS R11 R8 K52 ['time']
+  709:                         log("FINISH",tostring(row.id).." rank="..row.rank.." time="..row.time)
+GETUPVAL R10 U2
+LOADK R11 K53 ['FINISH']
+REMARK builtin tostring/1
+GETTABLEKS R14 R8 K7 ['id']
+FASTCALL1 63 R14 L32
+GETIMPORT R13 10 [tostring]
+CALL R13 1 1
+L32: LOADK R14 K54 [' rank=']
+GETTABLEKS R15 R8 K33 ['rank']
+LOADK R16 K55 [' time=']
+GETTABLEKS R17 R8 K52 ['time']
+CONCAT R12 R13 R17
+CALLFB R10 2 0 [20]
+JUMP L35
+  713:                 traceLimited("Tower","POSE_MISSING",tostring(row.id),5)
+L33: GETUPVAL R10 U8
+LOADK R11 K56 ['Tower']
+LOADK R12 K57 ['POSE_MISSING']
+REMARK builtin tostring/1
+GETTABLEKS R14 R8 K7 ['id']
+FASTCALL1 63 R14 L34
+GETIMPORT R13 10 [tostring]
+CALL R13 1 1
+L34: LOADN R14 5
+CALLFB R10 4 0 [21]
+  715:             if row.rank==0 then unfinished=unfinished+1 end
+L35: GETTABLEKS R10 R8 K33 ['rank']
+JUMPXEQKN R10 K12 L36 NOT [0]
+ADDK R1 R1 K6 [1]
+  694:     for _,row in ipairs(race.rows) do
+L36: FORGLOOP R4 L21 2 [inext]
+  718:     if unfinished==0 or race.remaining==0 then
+JUMPXEQKN R1 K12 L37 [0]
+GETUPVAL R4 U1
+GETTABLEKS R4 R4 K17 ['remaining']
+JUMPXEQKN R4 K12 L42 NOT [0]
+  719:         race.phase=race.stage==3 and FINAL or RESULTS
+L37: GETUPVAL R4 U1
+GETUPVAL R6 U1
+GETTABLEKS R6 R6 K14 ['stage']
+JUMPXEQKN R6 K29 L38 NOT [3]
+LOADN R5 4
+JUMP L39
+L38: LOADN R5 3
+L39: SETTABLEKS R5 R4 K11 ['phase']
+  720:         race.remaining=race.phase==FINAL and 12 or 8
+GETUPVAL R4 U1
+GETUPVAL R6 U1
+GETTABLEKS R6 R6 K11 ['phase']
+JUMPXEQKN R6 K30 L40 NOT [4]
+LOADN R5 12
+JUMP L41
+L40: LOADN R5 8
+L41: SETTABLEKS R5 R4 K17 ['remaining']
+  721:         log("COURSE_RESULT","L"..race.stage.." finishes="..race.finishes)
+GETUPVAL R4 U2
+LOADK R5 K58 ['COURSE_RESULT']
+LOADK R7 K23 ['L']
+GETUPVAL R8 U1
+GETTABLEKS R8 R8 K14 ['stage']
+LOADK R9 K59 [' finishes=']
+GETUPVAL R10 U1
+GETTABLEKS R10 R10 K51 ['finishes']
+CONCAT R6 R7 R10
+CALLFB R4 2 0 [22]
+  722:         publish()
+GETUPVAL R4 U6
+CALLFB R4 0 0 [23]
+  724: end
+L42: RETURN R0 0
+
+Function 52 (localEffects):
+  727:     local row,slot=rowFor(LocalPlayer.playerID)
+GETUPVAL R1 U0
+GETIMPORT R2 2 [LocalPlayer.playerID]
+CALLFB R1 1 2 [0]
+  728:     if not row or row.active==0 then
+JUMPIFNOT R1 L0
+GETTABLEKS R3 R1 K3 ['active']
+JUMPXEQKN R3 K4 L3 NOT [0]
+  729:         if LocalPlayer.bodyPosition.y-origin.y < -3 and now>=nextHold then
+L0: GETIMPORT R4 7 [LocalPlayer.bodyPosition.y]
+GETUPVAL R5 U1
+GETTABLEKS R5 R5 K6 ['y']
+SUB R3 R4 R5
+LOADN R4 -3
+JUMPIFNOTLT R3 R4 L2
+GETUPVAL R3 U2
+JUMPIFNOTLE R3 R0 L2
+  730:             nextHold=now+1
+ADDK R3 R0 K8 [1]
+SETUPVAL R3 U2
+  731:             setPlayerPosition(origin+Vec3.new((race.stage-1)*12,1.2,4.2),false)
+GETIMPORT R3 10 [setPlayerPosition]
+GETUPVAL R5 U1
+GETIMPORT R6 13 [Vec3.new]
+GETUPVAL R9 U3
+GETTABLEKS R9 R9 K15 ['stage']
+SUBK R8 R9 K8 [1]
+MULK R7 R8 K14 [12]
+LOADK R8 K16 [1.2]
+LOADK R9 K17 [4.2000000000000002]
+CALLFB R6 3 1 [1]
+ADD R4 R5 R6
+LOADB R5 0
+CALLFB R3 2 0 [2]
+  732:             log("SPECTATOR_RECOVERY",tostring(LocalPlayer.playerID))
+GETUPVAL R3 U4
+LOADK R4 K18 ['SPECTATOR_RECOVERY']
+REMARK builtin tostring/1
+GETIMPORT R6 2 [LocalPlayer.playerID]
+FASTCALL1 63 R6 L1
+GETIMPORT R5 20 [tostring]
+CALL R5 1 -1
+L1: CALL R3 -1 0
+  734:         clearHandHit()
+L2: GETUPVAL R3 U5
+CALLFB R3 0 0 [3]
+  735:         return
+RETURN R0 0
+  737:     local token=race.serial..":"..race.stage..":"..row.reset
+L3: GETUPVAL R4 U3
+GETTABLEKS R4 R4 K21 ['serial']
+LOADK R5 K22 [':']
+GETUPVAL R6 U3
+GETTABLEKS R6 R6 K15 ['stage']
+LOADK R7 K22 [':']
+GETTABLEKS R8 R1 K23 ['reset']
+CONCAT R3 R4 R8
+  738:     local spawn=origin+Vec3.new((race.stage-1)*12+(slot-2.5)*1.2,1.2,4.2)
+GETUPVAL R5 U1
+GETIMPORT R6 13 [Vec3.new]
+GETUPVAL R10 U3
+GETTABLEKS R10 R10 K15 ['stage']
+SUBK R9 R10 K8 [1]
+MULK R8 R9 K14 [12]
+SUBK R10 R2 K24 [2.5]
+MULK R9 R10 K16 [1.2]
+ADD R7 R8 R9
+LOADK R8 K16 [1.2]
+LOADK R9 K17 [4.2000000000000002]
+CALLFB R6 3 1 [4]
+ADD R4 R5 R6
+  739:     if localReset~=token then
+GETUPVAL R5 U6
+JUMPIFEQ R5 R3 L4
+  740:         localReset=token
+SETUPVAL R3 U6
+  741:         setPlayerPosition(spawn,false)
+GETIMPORT R5 10 [setPlayerPosition]
+MOVE R6 R4
+LOADB R7 0
+CALLFB R5 2 0 [5]
+  742:         clearHandHit()
+GETUPVAL R5 U5
+CALLFB R5 0 0 [6]
+  743:         log("LOCAL_RECOVERY",token)
+GETUPVAL R5 U4
+LOADK R6 K25 ['LOCAL_RECOVERY']
+MOVE R7 R3
+CALLFB R5 2 0 [7]
+  745:     if race.phase==COUNTDOWN and releasedSerial~=race.serial and now>=nextHold then
+L4: GETUPVAL R5 U3
+GETTABLEKS R5 R5 K26 ['phase']
+JUMPXEQKN R5 K8 L5 NOT [1]
+GETUPVAL R5 U7
+GETUPVAL R6 U3
+GETTABLEKS R6 R6 K21 ['serial']
+JUMPIFEQ R5 R6 L5
+GETUPVAL R5 U2
+JUMPIFNOTLE R5 R0 L5
+  746:         nextHold=now+.1
+ADDK R5 R0 K27 [0.10000000000000001]
+SETUPVAL R5 U2
+  747:         if (LocalPlayer.bodyPosition-spawn):length()>.4 then setPlayerPosition(spawn,false) end
+GETIMPORT R6 28 [LocalPlayer.bodyPosition]
+SUB R5 R6 R4
+NAMECALL R5 R5 K29 ['length']
+CALLFB R5 1 1 [8]
+LOADK R6 K30 [0.40000000000000002]
+JUMPIFNOTLT R6 R5 L5
+GETIMPORT R5 10 [setPlayerPosition]
+MOVE R6 R4
+LOADB R7 0
+CALLFB R5 2 0 [9]
+  750:     if row.rank>0 and LocalPlayer.bodyPosition.y-origin.y < -3 and now>=nextHold then
+L5: GETTABLEKS R5 R1 K31 ['rank']
+LOADN R6 0
+JUMPIFNOTLT R6 R5 L7
+GETIMPORT R6 7 [LocalPlayer.bodyPosition.y]
+GETUPVAL R7 U1
+GETTABLEKS R7 R7 K6 ['y']
+SUB R5 R6 R7
+LOADN R6 -3
+JUMPIFNOTLT R5 R6 L7
+GETUPVAL R5 U2
+JUMPIFNOTLE R5 R0 L7
+  751:         nextHold=now+1
+ADDK R5 R0 K8 [1]
+SETUPVAL R5 U2
+  752:         setPlayerPosition(origin+Vec3.new((race.stage-1)*12,goalHeight()+1.2,6),false)
+GETIMPORT R5 10 [setPlayerPosition]
+GETUPVAL R7 U1
+GETIMPORT R8 13 [Vec3.new]
+GETUPVAL R11 U3
+GETTABLEKS R11 R11 K15 ['stage']
+SUBK R10 R11 K8 [1]
+MULK R9 R10 K14 [12]
+GETUPVAL R11 U8
+CALLFB R11 0 1 [10]
+ADDK R10 R11 K16 [1.2]
+LOADN R11 6
+CALLFB R8 3 1 [11]
+ADD R6 R7 R8
+LOADB R7 0
+CALLFB R5 2 0 [12]
+  753:         log("FINISHER_RECOVERY",tostring(row.id))
+GETUPVAL R5 U4
+LOADK R6 K32 ['FINISHER_RECOVERY']
+REMARK builtin tostring/1
+GETTABLEKS R8 R1 K33 ['id']
+FASTCALL1 63 R8 L6
+GETIMPORT R7 20 [tostring]
+CALL R7 1 -1
+L6: CALL R5 -1 0
+  755:     local finishToken=race.serial..":"..race.stage
+L7: GETUPVAL R5 U3
+GETTABLEKS R5 R5 K21 ['serial']
+LOADK R6 K22 [':']
+GETUPVAL R7 U3
+GETTABLEKS R7 R7 K15 ['stage']
+CONCAT R4 R5 R7
+  756:     if row.rank>0 and localFinish~=finishToken then
+GETTABLEKS R5 R1 K31 ['rank']
+LOADN R6 0
+JUMPIFNOTLT R6 R5 L8
+GETUPVAL R5 U9
+JUMPIFEQ R5 R4 L8
+  757:         localFinish=finishToken
+SETUPVAL R4 U9
+  758:         startVibration(true,.5,.25)
+GETIMPORT R5 35 [startVibration]
+LOADB R6 1
+LOADK R7 K36 [0.5]
+LOADK R8 K37 [0.25]
+CALLFB R5 3 0 [13]
+  759:         startVibration(false,.5,.25)
+GETIMPORT R5 35 [startVibration]
+LOADB R6 0
+LOADK R7 K36 [0.5]
+LOADK R8 K37 [0.25]
+CALLFB R5 3 0 [14]
+  761:     if row.height>best then
+L8: GETTABLEKS R5 R1 K38 ['height']
+GETUPVAL R6 U10
+JUMPIFNOTLT R6 R5 L12
+REMARK builtin math.min/2
+  762:         best=math.min(22,row.height)
+LOADN R6 22
+GETTABLEKS R7 R1 K38 ['height']
+FASTCALL2 19 R6 R7 L9
+GETIMPORT R5 41 [math.min]
+CALL R5 2 1
+L9: SETUPVAL R5 U10
+REMARK builtin math.floor/1
+  763:         if math.floor(best)>savedMeter then
+GETUPVAL R6 U10
+FASTCALL1 12 R6 L10
+GETIMPORT R5 43 [math.floor]
+CALL R5 1 1
+L10: GETUPVAL R6 U11
+JUMPIFNOTLT R6 R5 L12
+REMARK builtin math.floor/1
+  764:             savedMeter=math.floor(best)
+GETUPVAL R6 U10
+FASTCALL1 12 R6 L11
+GETIMPORT R5 43 [math.floor]
+CALL R5 1 1
+L11: SETUPVAL R5 U11
+  765:             dataSave({towerBest=best})
+GETIMPORT R5 45 [dataSave]
+REMARK allocation: table template 1
+DUPTABLE R6 47
+GETUPVAL R7 U10
+SETTABLEKS R7 R6 K46 ['towerBest']
+CALLFB R5 1 0 [15]
+  768: end
+L12: RETURN R0 0
+
+Function 53 (??):
+  781:         if a.rank>0 or b.rank>0 then
+GETTABLEKS R2 R0 K0 ['rank']
+LOADN R3 0
+JUMPIFLT R3 R2 L0
+GETTABLEKS R2 R1 K0 ['rank']
+LOADN R3 0
+JUMPIFNOTLT R3 R2 L5
+  782:             if a.rank==0 then return false end
+L0: GETTABLEKS R2 R0 K0 ['rank']
+JUMPXEQKN R2 K1 L1 NOT [0]
+LOADB R2 0
+RETURN R2 1
+  783:             if b.rank==0 then return true end
+L1: GETTABLEKS R2 R1 K0 ['rank']
+JUMPXEQKN R2 K1 L2 NOT [0]
+LOADB R2 1
+RETURN R2 1
+  784:             return a.rank<b.rank
+L2: GETTABLEKS R3 R0 K0 ['rank']
+GETTABLEKS R4 R1 K0 ['rank']
+JUMPIFLT R3 R4 L3
+LOADB R2 0 +1
+L3: LOADB R2 1
+L4: RETURN R2 1
+  786:         if a.active~=b.active then return a.active>b.active end
+L5: GETTABLEKS R2 R0 K2 ['active']
+GETTABLEKS R3 R1 K2 ['active']
+JUMPIFEQ R2 R3 L8
+GETTABLEKS R3 R0 K2 ['active']
+GETTABLEKS R4 R1 K2 ['active']
+JUMPIFLT R4 R3 L6
+LOADB R2 0 +1
+L6: LOADB R2 1
+L7: RETURN R2 1
+  787:         if a.height~=b.height then return a.height>b.height end
+L8: GETTABLEKS R2 R0 K3 ['height']
+GETTABLEKS R3 R1 K3 ['height']
+JUMPIFEQ R2 R3 L11
+GETTABLEKS R3 R0 K3 ['height']
+GETTABLEKS R4 R1 K3 ['height']
+JUMPIFLT R4 R3 L9
+LOADB R2 0 +1
+L9: LOADB R2 1
+L10: RETURN R2 1
+  788:         return a.id<b.id
+L11: GETTABLEKS R3 R0 K4 ['id']
+GETTABLEKS R4 R1 K4 ['id']
+JUMPIFLT R3 R4 L12
+LOADB R2 0 +1
+L12: LOADB R2 1
+L13: RETURN R2 1
+
+Function 54 (display):
+REMARK allocation: table hash 5
+  771:     local titles={
+NEWTABLE R0 8 0
+  772:         [WAIT]="ENTER START PAD\nNEED 2-4 RACERS",
+LOADN R1 0
+LOADK R2 K0 ['ENTER START PAD\x0ANEED 2-4 RACERS']
+SETTABLE R2 R0 R1
+  773:         [COUNTDOWN]="START IN "..math.ceil(race.remaining),
+LOADK R2 K1 ['START IN ']
+REMARK builtin math.ceil/1
+GETUPVAL R4 U0
+GETTABLEKS R4 R4 K2 ['remaining']
+FASTCALL1 7 R4 L0
+GETIMPORT R3 5 [math.ceil]
+CALL R3 1 1
+L0: CONCAT R1 R2 R3
+SETTABLEN R1 R0 1
+  774:         [RACING]="RACE "..math.ceil(race.remaining).."s",
+LOADK R2 K6 ['RACE ']
+REMARK builtin math.ceil/1
+GETUPVAL R4 U0
+GETTABLEKS R4 R4 K2 ['remaining']
+FASTCALL1 7 R4 L1
+GETIMPORT R3 5 [math.ceil]
+CALL R3 1 1
+L1: LOADK R4 K7 ['s']
+CONCAT R1 R2 R4
+SETTABLEN R1 R0 2
+  775:         [RESULTS]="NEXT TOWER IN "..math.ceil(race.remaining),
+LOADK R2 K8 ['NEXT TOWER IN ']
+REMARK builtin math.ceil/1
+GETUPVAL R4 U0
+GETTABLEKS R4 R4 K2 ['remaining']
+FASTCALL1 7 R4 L2
+GETIMPORT R3 5 [math.ceil]
+CALL R3 1 1
+L2: CONCAT R1 R2 R3
+SETTABLEN R1 R0 3
+  776:         [FINAL]="ALL 3 CLEAR\nRESTART IN "..math.ceil(race.remaining)
+LOADK R2 K9 ['ALL 3 CLEAR\x0ARESTART IN ']
+REMARK builtin math.ceil/1
+GETUPVAL R4 U0
+GETTABLEKS R4 R4 K2 ['remaining']
+FASTCALL1 7 R4 L3
+GETIMPORT R3 5 [math.ceil]
+CALL R3 1 1
+L3: CONCAT R1 R2 R3
+SETTABLEN R1 R0 4
+REMARK allocation: table hash 0
+  778:     local sorted={}
+NEWTABLE R1 0 0
+  779:     for _,row in ipairs(race.rows) do sorted[#sorted+1]=row end
+GETIMPORT R2 11 [ipairs]
+GETUPVAL R3 U0
+GETTABLEKS R3 R3 K12 ['rows']
+CALLFB R2 1 3 [0]
+FORGPREP_INEXT R2 L5
+L4: LENGTH R8 R1
+ADDK R7 R8 K13 [1]
+SETTABLE R6 R1 R7
+L5: FORGLOOP R2 L4 2 [inext]
+  780:     table.sort(sorted,function(a,b)
+GETIMPORT R2 16 [table.sort]
+MOVE R3 R1
+DUPCLOSURE R4 K17 []
+CALLFB R2 2 0 [1]
+REMARK allocation: table hash 0
+  790:     local names={}
+NEWTABLE R2 0 0
+  791:     for _,player in ipairs(net:players()) do
+GETIMPORT R3 11 [ipairs]
+GETUPVAL R4 U1
+NAMECALL R4 R4 K18 ['players']
+CALL R4 1 -1
+CALL R3 -1 3
+FORGPREP_INEXT R3 L8
+  792:         names[player.playerID]=string.sub(string.gsub(player.playerName,"%c",""),1,10)
+L6: GETTABLEKS R8 R7 K19 ['playerID']
+REMARK builtin string.sub/3
+GETIMPORT R10 22 [string.gsub]
+GETTABLEKS R11 R7 K23 ['playerName']
+LOADK R12 K24 ['%c']
+LOADK R13 K25 ['']
+CALLFB R10 3 1 [2]
+LOADN R11 1
+LOADN R12 10
+FASTCALL 45 L7
+GETIMPORT R9 27 [string.sub]
+CALL R9 3 1
+L7: SETTABLE R9 R2 R8
+  791:     for _,player in ipairs(net:players()) do
+L8: FORGLOOP R3 L6 2 [inext]
+  794:     local text="TOWER "..race.stage.." / 3\n"..titles[race.phase]
+LOADK R4 K28 ['TOWER ']
+GETUPVAL R5 U0
+GETTABLEKS R5 R5 K29 ['stage']
+LOADK R6 K30 [' / 3\x0A']
+GETUPVAL R8 U0
+GETTABLEKS R8 R8 K31 ['phase']
+GETTABLE R7 R0 R8
+CONCAT R3 R4 R7
+  795:     local mine=rowFor(LocalPlayer.playerID)
+GETUPVAL R4 U2
+GETIMPORT R5 33 [LocalPlayer.playerID]
+CALLFB R4 1 1 [3]
+MOVE R0 R4
+  796:     if race.phase~=WAIT and (not mine or mine.active==0) then text=text.."\nSPECTATING - NEXT TOWER" end
+GETUPVAL R4 U0
+GETTABLEKS R4 R4 K31 ['phase']
+JUMPXEQKN R4 K34 L10 [0]
+JUMPIFNOT R0 L9
+GETTABLEKS R4 R0 K35 ['active']
+JUMPXEQKN R4 K34 L10 NOT [0]
+L9: MOVE R4 R3
+LOADK R5 K36 ['\x0ASPECTATING - NEXT TOWER']
+CONCAT R3 R4 R5
+  797:     for place,row in ipairs(sorted) do
+L10: GETIMPORT R4 11 [ipairs]
+MOVE R5 R1
+CALLFB R4 1 3 [4]
+FORGPREP_INEXT R4 L16
+  798:         local status=row.active==0 and "LEFT" or (row.rank>0 and string.format("FINISH #%d %.1fs",row.rank,row.time) or string.format("%.1fm",row.height))
+L11: GETTABLEKS R9 R8 K35 ['active']
+JUMPXEQKN R9 K34 L12 NOT [0]
+LOADK R0 K37 ['LEFT']
+JUMP L14
+L12: GETTABLEKS R9 R8 K38 ['rank']
+LOADN R10 0
+JUMPIFNOTLT R10 R9 L13
+GETIMPORT R9 40 [string.format]
+LOADK R10 K41 ['FINISH #%d %.1fs']
+GETTABLEKS R11 R8 K38 ['rank']
+GETTABLEKS R12 R8 K42 ['time']
+CALLFB R9 3 1 [5]
+MOVE R0 R9
+JUMPIF R0 L14
+L13: GETIMPORT R9 40 [string.format]
+LOADK R10 K43 ['%.1fm']
+GETTABLEKS R11 R8 K44 ['height']
+CALLFB R9 2 1 [6]
+MOVE R0 R9
+  799:         text=text.."\n"..place..". "..(names[row.id] or "RACER "..row.id).."  "..status
+L14: MOVE R9 R3
+LOADK R10 K45 ['\x0A']
+MOVE R11 R7
+LOADK R12 K46 ['. ']
+GETTABLEKS R14 R8 K47 ['id']
+GETTABLE R13 R2 R14
+JUMPIF R13 L15
+LOADK R14 K48 ['RACER ']
+GETTABLEKS R15 R8 K47 ['id']
+CONCAT R13 R14 R15
+L15: LOADK R14 K49 ['  ']
+MOVE R15 R0
+CONCAT R3 R9 R15
+  797:     for place,row in ipairs(sorted) do
+L16: FORGLOOP R4 L11 2 [inext]
+  801:     for stage=1,3 do
+LOADN R6 1
+LOADN R4 3
+LOADN R5 1
+FORNPREP R4 L19
+  802:         if labels[stage] and lastLabels[stage]~=text then labels[stage]:setText(text); lastLabels[stage]=text end
+L17: GETUPVAL R8 U3
+GETTABLE R7 R8 R6
+JUMPIFNOT R7 L18
+GETUPVAL R8 U4
+GETTABLE R7 R8 R6
+JUMPIFEQ R7 R3 L18
+GETUPVAL R8 U3
+GETTABLE R7 R8 R6
+MOVE R9 R3
+NAMECALL R7 R7 K50 ['setText']
+CALLFB R7 2 0 [7]
+GETUPVAL R7 U4
+SETTABLE R3 R7 R6
+  801:     for stage=1,3 do
+L18: FORNLOOP R4 L17
+  804: end
+L19: RETURN R0 0
+
+Function 55 (onEvent):
+  807:     net:onEvent(tag,data)
+GETUPVAL R2 U0
+MOVE R4 R0
+MOVE R5 R1
+NAMECALL R2 R2 K0 ['onEvent']
+CALLFB R2 3 0 [0]
+  808: end
+RETURN R0 0
+
+Function 56 (tick):
+  811:     local now=os.clock()
+GETIMPORT R0 2 [os.clock]
+CALLFB R0 0 1 [0]
+  812:     local dt=previousClock and math.max(0,math.min(.25,now-previousClock)) or 0
+GETUPVAL R2 U0
+JUMPIFNOT R2 L2
+REMARK builtin math.max/2+
+LOADN R2 0
+REMARK builtin math.min/2
+LOADK R4 K3 [0.25]
+GETUPVAL R6 U0
+SUB R5 R0 R6
+FASTCALL2 19 R4 R5 L0
+GETIMPORT R3 6 [math.min]
+CALL R3 2 -1
+L0: FASTCALL 18 L1
+GETIMPORT R1 8 [math.max]
+CALL R1 -1 1
+L1: JUMPIF R1 L3
+L2: LOADN R1 0
+  813:     previousClock=now
+L3: SETUPVAL R0 U0
+  814:     net:tick(dt)
+GETUPVAL R2 U1
+MOVE R4 R1
+NAMECALL R2 R2 K9 ['tick']
+CALLFB R2 2 0 [1]
+  815:     if not playerReady("Tower") then
+GETUPVAL R2 U2
+LOADK R3 K10 ['Tower']
+CALLFB R2 1 1 [2]
+JUMPIF R2 L5
+  816:         if previousMembership then log("LOCAL_LEFT_MAP"); localReset=nil end
+GETUPVAL R2 U3
+JUMPIFNOT R2 L4
+GETUPVAL R2 U4
+LOADK R3 K11 ['LOCAL_LEFT_MAP']
+CALLFB R2 1 0 [3]
+LOADNIL R2
+SETUPVAL R2 U5
+  817:         previousMembership=false
+L4: LOADB R2 0
+SETUPVAL R2 U3
+  818:         return
+RETURN R0 0
+  820:     previousMembership=true
+L5: LOADB R2 1
+SETUPVAL R2 U3
+  821:     if not origin then
+GETUPVAL R2 U6
+JUMPIF R2 L10
+  822:         local marker=GameObject.findGameObject("PortOrigin")
+GETIMPORT R2 14 [GameObject.findGameObject]
+LOADK R3 K15 ['PortOrigin']
+CALLFB R2 1 1 [4]
+  823:         if not marker then traceOnce("Tower","OBJECT_MISSING","PortOrigin"); return end
+JUMPIF R2 L6
+GETUPVAL R3 U7
+LOADK R4 K10 ['Tower']
+LOADK R5 K16 ['OBJECT_MISSING']
+LOADK R6 K15 ['PortOrigin']
+CALLFB R3 3 0 [5]
+RETURN R0 0
+  824:         origin=marker.position
+L6: GETTABLEKS R3 R2 K17 ['position']
+SETUPVAL R3 U6
+  825:         for stage=1,3 do labels[stage]=GameObject.findGameObject(stage==1 and "TowerStatus" or "TowerStatus_L"..stage) end
+LOADN R5 1
+LOADN R3 3
+LOADN R4 1
+FORNPREP R3 L10
+L7: GETUPVAL R6 U8
+GETIMPORT R7 14 [GameObject.findGameObject]
+JUMPXEQKN R5 K18 L8 NOT [1]
+LOADK R8 K19 ['TowerStatus']
+JUMP L9
+L8: LOADK R9 K20 ['TowerStatus_L']
+MOVE R10 R5
+CONCAT R8 R9 R10
+L9: CALLFB R7 1 1 [6]
+SETTABLE R7 R6 R5
+FORNLOOP R3 L7
+  827:     if not initialized then
+L10: GETUPVAL R2 U9
+JUMPIF R2 L14
+  828:         local saved=dataLoad()
+GETIMPORT R2 22 [dataLoad]
+CALLFB R2 0 1 [7]
+REMARK builtin type/1
+  829:         if type(saved)=="table" and numberIn(saved.towerBest,0,22) then best=saved.towerBest end
+FASTCALL1 40 R2 L11
+MOVE R4 R2
+GETIMPORT R3 24 [type]
+CALL R3 1 1
+L11: JUMPXEQKS R3 K25 L12 NOT ['table']
+GETUPVAL R3 U10
+GETTABLEKS R4 R2 K26 ['towerBest']
+LOADN R5 0
+LOADN R6 22
+CALLFB R3 3 1 [8]
+JUMPIFNOT R3 L12
+GETTABLEKS R3 R2 K26 ['towerBest']
+SETUPVAL R3 U11
+REMARK builtin math.floor/1
+  830:         savedMeter=math.floor(best)
+L12: GETUPVAL R4 U11
+FASTCALL1 12 R4 L13
+GETIMPORT R3 28 [math.floor]
+CALL R3 1 1
+L13: SETUPVAL R3 U12
+  831:         PlayerSettings.maxJumpSpeed,PlayerSettings.jumpMultiplier=6.5,1.1
+GETIMPORT R3 30 [PlayerSettings]
+GETIMPORT R4 30 [PlayerSettings]
+LOADK R5 K31 [6.5]
+LOADK R6 K32 [1.1000000000000001]
+SETTABLEKS R5 R3 K33 ['maxJumpSpeed']
+SETTABLEKS R6 R4 K34 ['jumpMultiplier']
+  832:         initialized=true
+LOADB R3 1
+SETUPVAL R3 U9
+  834:     if not net.ready then
+L14: GETUPVAL R2 U1
+GETTABLEKS R2 R2 K35 ['ready']
+JUMPIF R2 L17
+  835:         for _,label in pairs(labels) do label:setText("TOWER - SYNCING RACE") end
+GETIMPORT R2 37 [pairs]
+GETUPVAL R3 U8
+CALLFB R2 1 3 [9]
+FORGPREP_NEXT R2 L16
+L15: LOADK R9 K38 ['TOWER - SYNCING RACE']
+NAMECALL R7 R6 K39 ['setText']
+CALLFB R7 2 0 [10]
+L16: FORGLOOP R2 L15 2
+REMARK allocation: table hash 0
+  836:         lastLabels={}
+NEWTABLE R2 0 0
+SETUPVAL R2 U13
+  837:         return
+RETURN R0 0
+  839:     if net:isAuthority() then
+L17: GETUPVAL R2 U1
+NAMECALL R2 R2 K40 ['isAuthority']
+CALLFB R2 1 1 [11]
+JUMPIFNOT R2 L18
+  840:         updateAuthority(dt)
+GETUPVAL R2 U14
+MOVE R3 R1
+CALLFB R2 1 0 [12]
+  841:         if now>=nextPublish then nextPublish=now+.6; publish() end
+GETUPVAL R2 U15
+JUMPIFNOTLE R2 R0 L18
+ADDK R2 R0 K41 [0.59999999999999998]
+SETUPVAL R2 U15
+GETUPVAL R2 U16
+CALLFB R2 0 0 [13]
+  843:     localEffects(now)
+L18: GETUPVAL R2 U17
+MOVE R3 R0
+CALLFB R2 1 0 [14]
+  844:     display()
+GETUPVAL R2 U18
+CALLFB R2 0 0 [15]
+  845: end
+RETURN R0 0
+
+Function 57 (??):
+  848:     return "stage="..race.stage.." phase="..race.phase.." racers="..#race.rows.." finishes="..race.finishes.." sync="..tostring(net.ready)
+LOADK R1 K0 ['stage=']
+GETUPVAL R2 U0
+GETTABLEKS R2 R2 K1 ['stage']
+LOADK R3 K2 [' phase=']
+GETUPVAL R4 U0
+GETTABLEKS R4 R4 K3 ['phase']
+LOADK R5 K4 [' racers=']
+GETUPVAL R7 U0
+GETTABLEKS R7 R7 K5 ['rows']
+LENGTH R6 R7
+LOADK R7 K6 [' finishes=']
+GETUPVAL R8 U0
+GETTABLEKS R8 R8 K7 ['finishes']
+LOADK R9 K8 [' sync=']
+REMARK builtin tostring/1
+GETUPVAL R11 U1
+GETTABLEKS R11 R11 K9 ['ready']
+FASTCALL1 63 R11 L0
+GETIMPORT R10 11 [tostring]
+CALL R10 1 1
+L0: CONCAT R0 R1 R10
+RETURN R0 1
+
+Function 58 (??):
+    2: local previousLeft, previousRight
+LOADNIL R0
+LOADNIL R1
+REMARK allocation: table hash 0
+    3: local reported = {}
+NEWTABLE R2 0 0
+REMARK allocation: table hash 0
+    4: local lastReported = {}
+NEWTABLE R3 0 0
+    5: local trackingState
+LOADNIL R4
+    6: local build = "1.3.1-qa"
+LOADK R5 K0 ['1.3.1-qa']
+    7: local function trace(name, event, detail)
+DUPCLOSURE R6 K1 ['trace']
+   11: local function traceOnce(name, event, detail)
+DUPCLOSURE R7 K2 ['traceOnce']
+CAPTURE VAL R2
+CAPTURE VAL R6
+   18: local function traceLimited(name, event, detail, interval)
+DUPCLOSURE R8 K3 ['traceLimited']
+CAPTURE VAL R3
+CAPTURE VAL R6
+   26: local function positionText(p)
+DUPCLOSURE R9 K4 ['positionText']
+REMARK allocation: closure with 3 upvalues
+   30: local function playerReady(name)
+NEWCLOSURE R10 P4
+CAPTURE VAL R7
+CAPTURE REF R4
+CAPTURE VAL R6
+REMARK allocation: closure with 2 upvalues
+   51: local function handHitsPanel(center)
+NEWCLOSURE R11 P5
+CAPTURE REF R0
+CAPTURE REF R1
+REMARK allocation: closure with 2 upvalues
+   66: local function clearHandHit()
+NEWCLOSURE R11 P6
+CAPTURE REF R0
+CAPTURE REF R1
+REMARK allocation: closure with 2 upvalues
+   70: local function reportBoot(name)
+NEWCLOSURE R12 P7
+CAPTURE VAL R6
+CAPTURE REF R5
+REMARK allocation: closure with 4 upvalues
+   76: local function installDiagnostics(mapName, readState)
+NEWCLOSURE R13 P8
+CAPTURE VAL R8
+CAPTURE VAL R6
+CAPTURE REF R5
+CAPTURE VAL R9
+  116: build = "1.4.0-mp-qa"
+LOADK R5 K5 ['1.4.0-mp-qa']
+REMARK allocation: table hash 1
+  118: local PortNet = {}
+NEWTABLE R14 1 0
+REMARK allocation: table hash 17
+  119: local Net = {}
+NEWTABLE R15 32 0
+  120: Net.__index = Net
+SETTABLEKS R15 R15 K6 ['__index']
+  122: local function finite(value)
+DUPCLOSURE R16 K7 ['finite']
+  126: local function integer(value, minimum, maximum)
+DUPCLOSURE R17 K8 ['integer']
+CAPTURE VAL R16
+  130: function PortNet.new(options)
+DUPCLOSURE R18 K9 ['new']
+CAPTURE VAL R15
+SETTABLEKS R18 R14 K10 ['new']
+  141: function Net:log(event, detail)
+DUPCLOSURE R18 K11 ['log']
+SETTABLEKS R18 R15 K12 ['log']
+  145: function Net:reject(reason)
+DUPCLOSURE R18 K13 ['reject']
+SETTABLEKS R18 R15 K14 ['reject']
+  152: function Net:players() return self.roster end
+DUPCLOSURE R18 K15 ['players']
+SETTABLEKS R18 R15 K16 ['players']
+  154: function Net:isAuthority()
+DUPCLOSURE R18 K17 ['isAuthority']
+SETTABLEKS R18 R15 K18 ['isAuthority']
+  159: function Net:member(player)
+DUPCLOSURE R18 K19 ['member']
+SETTABLEKS R18 R15 K20 ['member']
+  166: function Net:value(value)
+DUPCLOSURE R18 K21 ['value']
+CAPTURE VAL R16
+SETTABLEKS R18 R15 K22 ['value']
+  173: function Net:invalidate()
+DUPCLOSURE R18 K23 ['invalidate']
+SETTABLEKS R18 R15 K24 ['invalidate']
+  180: function Net:publish(rows)
+DUPCLOSURE R18 K25 ['publish']
+CAPTURE VAL R17
+SETTABLEKS R18 R15 K26 ['publish']
+  198: function Net:newRound()
+DUPCLOSURE R18 K27 ['newRound']
+SETTABLEKS R18 R15 K28 ['newRound']
+  208: function Net:input(code,a,b,c)
+DUPCLOSURE R18 K29 ['input']
+CAPTURE VAL R17
+SETTABLEKS R18 R15 K30 ['input']
+  219: function Net:signal(code,a,b,c)
+DUPCLOSURE R18 K31 ['signal']
+CAPTURE VAL R17
+SETTABLEKS R18 R15 K32 ['signal']
+  228: function Net:requestSync()
+DUPCLOSURE R18 K33 ['requestSync']
+SETTABLEKS R18 R15 K34 ['requestSync']
+  232: function Net:packet(kind,key,a,b,c,sequence)
+DUPCLOSURE R18 K35 ['packet']
+SETTABLEKS R18 R15 K36 ['packet']
+  236: function Net:emit(packet)
+DUPCLOSURE R18 K37 ['emit']
+SETTABLEKS R18 R15 K38 ['emit']
+  241: function Net:tick(dt)
+DUPCLOSURE R18 K39 ['tick']
+CAPTURE VAL R16
+CAPTURE VAL R17
+SETTABLEKS R18 R15 K40 ['tick']
+  381: function Net:onEvent(tag,data)
+DUPCLOSURE R18 K41 ['onEvent']
+CAPTURE VAL R17
+SETTABLEKS R18 R15 K42 ['onEvent']
+REMARK allocation: table template 7
+  513: local race = {stage=1, phase=WAIT, remaining=0, elapsed=0, finishes=0, serial=0, rows={}}
+DUPTABLE R18 52
+REMARK allocation: table hash 0
+NEWTABLE R19 0 0
+SETTABLEKS R19 R18 K51 ['rows']
+  514: local origin, net
+LOADNIL R19
+LOADNIL R20
+REMARK allocation: table hash 0
+  515: local labels, lastLabels = {}, {}
+NEWTABLE R21 0 0
+REMARK allocation: table hash 0
+NEWTABLE R22 0 0
+  516: local nextPublish, previousClock, nextHold = 0, nil, 0
+LOADN R23 0
+LOADNIL R24
+LOADN R25 0
+  517: local localReset, localFinish, previousMembership
+LOADNIL R26
+LOADNIL R27
+LOADNIL R28
+  518: local releasedSerial = -1
+LOADN R29 -1
+  519: local best, savedMeter, initialized = 0, 0, false
+LOADN R30 0
+LOADN R31 0
+LOADB R32 0
+  520: reportBoot("Tower")
+MOVE R33 R12
+LOADK R34 K53 ['Tower']
+CALL R33 1 0
+  522: local function log(event, detail)
+DUPCLOSURE R12 K54 ['log']
+CAPTURE VAL R6
+  526: local function numberIn(value, low, high, integer)
+DUPCLOSURE R33 K55 ['numberIn']
+  531: local function tuple(value, xLow, xHigh, yLow, yHigh, zLow, zHigh, integer)
+DUPCLOSURE R34 K56 ['tuple']
+CAPTURE VAL R33
+REMARK allocation: closure with 1 upvalues
+  538: local function goalHeight()
+NEWCLOSURE R35 P31
+CAPTURE REF R18
+REMARK allocation: closure with 3 upvalues
+  542: local function relative(player)
+NEWCLOSURE R36 P32
+CAPTURE REF R19
+CAPTURE VAL R34
+CAPTURE REF R18
+  549: local function atStart(p)
+DUPCLOSURE R37 K57 ['atStart']
+REMARK allocation: closure with 1 upvalues
+  553: local function rowFor(id)
+NEWCLOSURE R38 P34
+CAPTURE REF R18
+REMARK allocation: closure with 1 upvalues
+  559: local function snapshot()
+NEWCLOSURE R39 P35
+CAPTURE REF R18
+REMARK allocation: closure with 4 upvalues
+  569: local function applySnapshot(rows)
+NEWCLOSURE R40 P36
+CAPTURE VAL R34
+CAPTURE VAL R12
+CAPTURE VAL R33
+CAPTURE REF R18
+REMARK allocation: closure with 2 upvalues
+  604: local function publish()
+NEWCLOSURE R41 P37
+CAPTURE REF R20
+CAPTURE VAL R39
+REMARK allocation: closure with 3 upvalues
+  608: local function beginCourse(players, stage)
+NEWCLOSURE R42 P38
+CAPTURE REF R18
+CAPTURE VAL R12
+CAPTURE VAL R41
+  621: net=PortNet.new({
+GETTABLEKS R43 R14 K10 ['new']
+REMARK allocation: table template 7
+DUPTABLE R44 65
+  623:     log=log,
+SETTABLEKS R12 R44 K12 ['log']
+  624:     onSnapshot=function(rows) return applySnapshot(rows) end,
+DUPCLOSURE R45 K66 ['onSnapshot']
+CAPTURE VAL R40
+SETTABLEKS R45 R44 K60 ['onSnapshot']
+REMARK allocation: closure with 2 upvalues
+  625:     onAuthority=function(isLocal,previousID)
+NEWCLOSURE R45 P40
+CAPTURE VAL R12
+CAPTURE REF R23
+SETTABLEKS R45 R44 K61 ['onAuthority']
+  629:     onRoster=function(players)
+DUPCLOSURE R45 K67 ['onRoster']
+CAPTURE VAL R12
+SETTABLEKS R45 R44 K62 ['onRoster']
+REMARK allocation: closure with 5 upvalues
+  634:     onSignal=function(code,a,b,c,round)
+NEWCLOSURE R45 P42
+CAPTURE REF R20
+CAPTURE VAL R34
+CAPTURE REF R18
+CAPTURE REF R29
+CAPTURE VAL R12
+SETTABLEKS R45 R44 K63 ['onSignal']
+  643:     onInput=function() end -- All race decisions use SDK player positions.
+DUPCLOSURE R45 K68 ['onInput']
+SETTABLEKS R45 R44 K64 ['onInput']
+  621: net=PortNet.new({
+CALL R43 1 1
+MOVE R20 R43
+REMARK allocation: closure with 9 upvalues
+  646: local function updateAuthority(dt)
+NEWCLOSURE R14 P44
+CAPTURE REF R20
+CAPTURE REF R18
+CAPTURE VAL R12
+CAPTURE VAL R37
+CAPTURE VAL R36
+CAPTURE VAL R42
+CAPTURE VAL R41
+CAPTURE VAL R35
+CAPTURE VAL R8
+REMARK allocation: closure with 12 upvalues
+  726: local function localEffects(now)
+NEWCLOSURE R43 P45
+CAPTURE VAL R38
+CAPTURE REF R19
+CAPTURE REF R25
+CAPTURE REF R18
+CAPTURE VAL R12
+CAPTURE VAL R11
+CAPTURE REF R26
+CAPTURE REF R29
+CAPTURE VAL R35
+CAPTURE REF R27
+CAPTURE REF R30
+CAPTURE REF R31
+REMARK allocation: closure with 5 upvalues
+  770: local function display()
+NEWCLOSURE R44 P46
+CAPTURE REF R18
+CAPTURE REF R20
+CAPTURE VAL R38
+CAPTURE VAL R21
+CAPTURE REF R22
+REMARK allocation: closure with 1 upvalues
+  806: function onEvent(tag,data)
+NEWCLOSURE R45 P47
+CAPTURE REF R20
+SETGLOBAL R45 K42 ['onEvent']
+REMARK allocation: closure with 19 upvalues
+  810: function tick()
+NEWCLOSURE R45 P48
+CAPTURE REF R24
+CAPTURE REF R20
+CAPTURE VAL R10
+CAPTURE REF R28
+CAPTURE VAL R12
+CAPTURE REF R26
+CAPTURE REF R19
+CAPTURE VAL R7
+CAPTURE VAL R21
+CAPTURE REF R32
+CAPTURE VAL R33
+CAPTURE REF R30
+CAPTURE REF R31
+CAPTURE REF R22
+CAPTURE VAL R14
+CAPTURE REF R23
+CAPTURE VAL R41
+CAPTURE VAL R43
+CAPTURE VAL R44
+SETGLOBAL R45 K40 ['tick']
+  847: installDiagnostics("Tower",function()
+MOVE R45 R13
+LOADK R46 K53 ['Tower']
+REMARK allocation: closure with 2 upvalues
+NEWCLOSURE R47 P49
+CAPTURE REF R18
+CAPTURE REF R20
+CALL R45 2 0
+  850: 
+CLOSEUPVALS R0
+RETURN R0 0
+

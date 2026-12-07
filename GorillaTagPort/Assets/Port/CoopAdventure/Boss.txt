@@ -1,0 +1,176 @@
+-- Authority-owned guardian. A partner-buffed friend exposes a core for the other player.
+local boss={
+    pattern=1,phase=0,exposure=0,thrower=0,cutter=0,
+    firstThrower=0,firstCutter=0,lastSerial=0,revision=0,recovery=0,
+}
+local previousSword={}
+local core=Vec3.new(0,1.2,61.5)
+local function bossLog(event,detail) trace("CoopAdventure",event,detail) end
+local function touchSegment(from,to,point)
+    local movement,offset=to-from,point-from
+    local squared=movement:dot(movement)
+    local t=squared>.00001 and math.max(0,math.min(1,offset:dot(movement)/squared)) or 0
+    return (from+movement*t-point):length()
+end
+local function markBoss()
+    boss.revision=boss.revision+1
+    Adventure.changed()
+end
+local function validVector(v)
+    local ok,x,y,z=pcall(function() return v.x,v.y,v.z end)
+    return ok and type(x)=="number" and type(y)=="number" and type(z)=="number" and
+        x==x and y==y and z==z and math.abs(x)<1e8 and math.abs(y)<1e8 and math.abs(z)<1e8
+end
+local function resetBoss(retry)
+    previousSword={}
+    if not retry then
+        boss={pattern=1,phase=0,exposure=0,thrower=0,cutter=0,
+            firstThrower=0,firstCutter=0,lastSerial=0,revision=boss.revision+1,recovery=0}
+    else
+        boss.phase,boss.exposure,boss.recovery,boss.thrower,boss.cutter=0,0,0,0,0
+        markBoss()
+    end
+end
+local function bossHit(target,thrower,cutter,serial)
+    if target~=1 or boss.phase~=0 or serial<=boss.lastSerial or thrower==cutter then return false end
+    if boss.pattern==2 and (thrower~=boss.firstCutter or cutter~=boss.firstThrower) then
+        bossLog("BOSS_ROLE_REJECT","thrower="..thrower.." cutter="..cutter)
+        return false
+    end
+    boss.thrower,boss.cutter,boss.lastSerial=thrower,cutter,serial
+    boss.phase,boss.exposure=1,12
+    previousSword={}
+    markBoss()
+    Adventure.emitFeedback(14,Vec3.new(boss.pattern,boss.phase,cutter),0,0)
+    bossLog("BOSS_SHIELD_BREAK","pattern="..boss.pattern.." thrower="..thrower.." cutter="..cutter)
+    return true
+end
+local function cutCore(player,dt)
+    local hand,rotation,body=player.rightHandPosition,player.rightHandRotation,player.bodyPosition
+    local id=player.playerID
+    if not Adventure.motionValid or not hand or not rotation or not body or dt<=0 then
+        if previousSword[id] then bossLog("BOSS_TRACKING_LOST","player="..id) end
+        previousSword[id]=nil
+        return false
+    end
+    local tip=hand+Vec3.rotate(Vec3.new(0,0,1),rotation)*1.04
+    local previous=previousSword[id]
+    previousSword[id]={hand=hand,tip=tip,body=body}
+    if not previous then return false end
+    local motion=tip-previous.tip
+    local bodyMotion=body-previous.body
+    if motion:length()>1.35 or bodyMotion:length()>.8 or (motion-bodyMotion):length()/dt<1.55 then return false end
+    for n=0,6 do
+        local t=n/6
+        local from=previous.hand+(hand-previous.hand)*t
+        local to=previous.tip+motion*t
+        -- Large striped art core bounds (.53,.24,.20), plus blade tolerance.
+        for x=-1,1 do
+            local centre=Adventure.origin+core+Vec3.new(x*.32,0,0)
+            if touchSegment(from,to,centre)<=.30 then return true end
+        end
+    end
+    return false
+end
+local function updateBoss(dt)
+    if boss.phase==2 then
+        boss.recovery=math.max(0,boss.recovery-dt)
+        if boss.recovery==0 then
+            if boss.pattern==1 then
+                boss.pattern,boss.phase,boss.exposure=2,0,0
+                markBoss()
+                bossLog("BOSS_ROLE_SWAP","thrower="..boss.firstCutter.." cutter="..boss.firstThrower)
+            else Adventure.complete(4) end
+        end
+        return
+    end
+    if boss.phase~=1 then return end
+    boss.exposure=math.max(0,boss.exposure-dt)
+    local player=Adventure.player(boss.cutter)
+    if player and cutCore(player,dt) then
+        boss.phase,boss.recovery=2,1.0
+        if boss.pattern==1 then boss.firstThrower,boss.firstCutter=boss.thrower,boss.cutter end
+        previousSword={}
+        markBoss()
+        Adventure.emitFeedback(14,Vec3.new(boss.pattern,boss.phase,boss.cutter),0,0)
+        bossLog("BOSS_CORE_CUT","pattern="..boss.pattern.." player="..boss.cutter)
+    elseif boss.exposure==0 then
+        boss.phase=0
+        previousSword={}
+        markBoss()
+        bossLog("BOSS_WINDOW_EXPIRED","pattern="..boss.pattern)
+    end
+end
+local function show(name,visible)
+    local object=Adventure.object(name)
+    if object then object:setVisibility(visible) end
+end
+local function renderBoss()
+    local active=Adventure.state.stage==4 and Adventure.state.phase==1
+    show("CoopGuardianShieldIntact",boss.phase==0)
+    show("CoopGuardianShieldBroken",boss.phase~=0)
+    show("CoopGuardianWeakLocked",boss.phase==0)
+    show("CoopGuardianWeakExposed",boss.phase==1)
+    show("CoopGuardianWeakCut",boss.phase==2 or Adventure.state.stage>4)
+    show("CoopGuardianRolesRound1",boss.pattern==1)
+    show("CoopGuardianRolesRound2",boss.pattern==2)
+    for slot=1,2 do
+        local blade=Adventure.object("CoopBlade_"..slot)
+        local player=Adventure.player(Adventure.duo[slot])
+        local visible=active and player and player.rightHandPosition and player.rightHandRotation
+        if blade then
+            blade:setVisibility(visible and true or false)
+            if visible then blade.position=player.rightHandPosition; blade.rotation=player.rightHandRotation end
+        end
+    end
+    local barrier=Adventure.object("CoopBossBarrier")
+    if barrier then
+        barrier:setVisibility(false)
+        barrier:setCollision(Adventure.state.stage<=4)
+    end
+    local label=Adventure.object("CoopGuardianInstruction")
+    local text
+    if Adventure.state.stage>4 then text="GUARDIAN REPAIRED - BRING YOUR FRIEND"
+    elseif boss.phase==1 then text="PLAYER "..boss.cutter.." CUT THE STRIPED CORE | "..math.ceil(boss.exposure).."s"
+    elseif boss.phase==2 then text="NICE CUT! "..(boss.pattern==1 and "SWAP ROLES" or "EXIT OPEN")
+    elseif boss.pattern==2 then text="SWAP! PLAYER "..boss.firstCutter.." THROW / "..boss.firstThrower.." BUFF + CUT"
+    else text="HOLD FRIEND > PARTNER PULLS CHEEKS > THROW > PARTNER CUTS CORE" end
+    if label then label:setText(text) end
+    if active then Adventure.status(text) end
+    local exitOpen=Adventure.exitHit==1
+    show("CoopExitClosed",not exitOpen)
+    show("CoopExitOpen",exitOpen)
+    show("CoopExitSuccess",Adventure.state.phase==2)
+end
+Adventure.register({
+    id=4,firstKey=50,lastKey=59,
+    reset=resetBoss,update=updateBoss,render=renderBoss,friendHit=bossHit,
+    rows=function()
+        return {
+            {50,Vec3.new(boss.pattern,boss.phase,boss.exposure),Vec3.new(boss.thrower,boss.cutter,boss.lastSerial),
+                Vec3.new(boss.firstThrower,boss.firstCutter,boss.revision)},
+            {51,Vec3.new(boss.recovery,0,0),0,0},
+        }
+    end,
+    validate=function(rows)
+        local row,timer=rows[50],rows[51]
+        if not row or not timer or not validVector(row[1]) or not validVector(row[2]) or
+            not validVector(row[3]) or not validVector(timer[1]) then return false end
+        local a,b,c=row[1],row[2],row[3]
+        return a.x%1==0 and a.x>=1 and a.x<=2 and a.y%1==0 and a.y>=0 and a.y<=2 and
+            a.z>=0 and a.z<=12 and timer[1].x>=0 and timer[1].x<=1 and
+            b.x%1==0 and b.y%1==0 and b.z%1==0 and b.x>=0 and b.y>=0 and b.z>=0 and
+            c.x>=0 and c.y>=0 and c.z>=0
+    end,
+    apply=function(rows)
+        local a,b,c=rows[50][1],rows[50][2],rows[50][3]
+        boss={pattern=a.x,phase=a.y,exposure=a.z,thrower=b.x,cutter=b.y,lastSerial=b.z,
+            firstThrower=c.x,firstCutter=c.y,revision=c.z,recovery=rows[51][1].x}
+        previousSword={}
+    end,
+    feedback=function(code,value)
+        if code==14 and validVector(value) and value.z==LocalPlayer.playerID then
+            startVibration(false,.5,.12)
+        end
+    end,
+})

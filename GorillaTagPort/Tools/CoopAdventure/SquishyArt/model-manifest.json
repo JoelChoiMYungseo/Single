@@ -1,0 +1,32 @@
+{
+  "Friend": {
+    "parts": 69
+  },
+  "Charge": {
+    "parts": 45
+  },
+  "Happy": {
+    "parts": 3
+  },
+  "Pedestal": {
+    "parts": 16
+  },
+  "PedestalReady": {
+    "parts": 3
+  },
+  "PedestalSuccess": {
+    "parts": 24
+  },
+  "TargetFrame": {
+    "parts": 70
+  },
+  "TargetIdle": {
+    "parts": 34
+  },
+  "TargetReady": {
+    "parts": 34
+  },
+  "TargetSuccess": {
+    "parts": 6
+  }
+}

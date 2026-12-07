@@ -1,0 +1,205 @@
+-- Authority-owned rules. Player poses come from SDK Players, never a pose stream.
+local Fighting = {}
+local function length(v) return v:length() end
+local function segmentDistance(point, start, finish)
+    local delta = finish-start
+    local squared = delta:dot(delta)
+    local t = squared>0 and math.max(0, math.min(1, (point-start):dot(delta)/squared)) or 0
+    return length(point-(start+delta*t))
+end
+local function sweptArmDistance(start, finish, shoulder, fist)
+    local movement,arm=finish-start,fist-shoulder
+    local offset=start-shoulder
+    local aa,bb,cc=movement:dot(movement),movement:dot(arm),arm:dot(arm)
+    local dd,ee=movement:dot(offset),arm:dot(offset)
+    local denominator=aa*cc-bb*bb
+    if aa<.000001 then return segmentDistance(start,shoulder,fist) end
+    if cc<.000001 then return segmentDistance(shoulder,start,finish) end
+    local t=denominator>.000001 and math.max(0,math.min(1,(bb*ee-cc*dd)/denominator)) or 0
+    local u=(bb*t+ee)/cc
+    if u<0 then u=0; t=math.max(0,math.min(1,-dd/aa))
+    elseif u>1 then u=1; t=math.max(0,math.min(1,(bb-dd)/aa)) end
+    return length(offset+movement*t-arm*u)
+end
+local function tracked(player)
+    return player and player.bodyPosition and player.leftHandPosition and player.rightHandPosition
+end
+local function hand(player, index)
+    if index==1 then return player.leftHandPosition end
+    return player.rightHandPosition
+end
+function Fighting.new()
+    return {roster={}, queue={}, fighters={0,0}, hp={10,10}, wins={0,0}, round=1,
+        phase=0, remaining=0, revision=0, match=0, ready={}, samples={},
+        cooldown={0,0}, stun={0,0}, stop={0,0}, exposed={0,0}, notice=0,
+        winner=0, rematch={}, tickTime=0}
+end
+-- phase 0 solo, 1 countdown, 2 fighting, 3 round break, 4 match result.
+-- notice 1 high, 2 middle, 3 block, 4 counter, 5 departure, 6 tracking pause.
+function Fighting.slot(state, id)
+    for i=1,2 do if state.fighters[i]==id then return i end end
+    return 0
+end
+function Fighting.changed(state, notice)
+    state.revision=state.revision+1
+    state.notice=notice or 0
+end
+function Fighting.begin(state, fresh)
+    if fresh then state.round=1; state.wins={0,0}; state.match=state.match+1 end
+    state.hp={10,10}; state.phase=1; state.remaining=3; state.winner=0
+    state.cooldown={0,0}; state.stun={0,0}; state.stop={0,0}; state.exposed={0,0}
+    state.samples={}; state.rematch={}
+    Fighting.changed(state)
+end
+function Fighting.roster(state, players)
+    local roster, ids = {}, {}
+    for _,player in ipairs(players) do
+        if not player.isInVStump then roster[player.playerID]=player; table.insert(ids,player.playerID) end
+    end
+    table.sort(ids)
+    local changed=false
+    for id in pairs(state.roster) do
+        if not roster[id] then state.ready[id]=nil; state.rematch[id]=nil; changed=true end
+    end
+    for _,id in ipairs(ids) do if not state.roster[id] then changed=true end end
+    state.roster=roster
+    local departed=false
+    for i=1,2 do
+        if state.fighters[i]~=0 and (not roster[state.fighters[i]] or not state.ready[state.fighters[i]]) then
+            state.fighters[i]=0; departed=true
+        end
+    end
+    -- Preserve existing queue order. Actor IDs order simultaneous new arrivals.
+    local queue, queued={},{}
+    for _,id in ipairs(state.queue) do
+        if roster[id] and state.ready[id] and Fighting.slot(state,id)==0 then
+            table.insert(queue,id); queued[id]=true
+        end
+    end
+    for _,id in ipairs(ids) do
+        if state.ready[id] and not queued[id] and Fighting.slot(state,id)==0 then table.insert(queue,id) end
+    end
+    state.queue=queue
+    for i=1,2 do
+        if state.fighters[i]==0 and #queue>0 then state.fighters[i]=table.remove(queue,1); changed=true end
+    end
+    if departed then
+        state.phase=0; state.samples={}; state.rematch={}; Fighting.changed(state,5)
+    end
+    if state.fighters[1]~=0 and state.fighters[2]~=0 and state.phase==0 then Fighting.begin(state,true)
+    elseif state.fighters[1]==0 or state.fighters[2]==0 then
+        if state.phase~=0 then state.phase=0; Fighting.changed(state,5) end
+    end
+    if changed then Fighting.changed(state,departed and 5 or state.notice) end
+    return changed
+end
+function Fighting.command(state, id, action)
+    if not state.roster[id] then return false end
+    if action==1 then state.ready[id]=true
+    elseif action==2 then state.ready[id]=nil
+    elseif action==3 and state.phase==4 and Fighting.slot(state,id)>0 then state.rematch[id]=true
+    else return false end
+    Fighting.changed(state)
+    if state.phase==4 and state.rematch[state.fighters[1]] and state.rematch[state.fighters[2]] then
+        Fighting.begin(state,true)
+    end
+    return true
+end
+local function finishRound(state, winner)
+    state.winner=winner
+    if winner>0 then state.wins[winner]=state.wins[winner]+1 end
+    if state.wins[1]>=2 or state.wins[2]>=2 or state.round>=3 then
+        state.phase=4; state.remaining=0
+        state.winner=state.wins[1]==state.wins[2] and 0 or (state.wins[1]>state.wins[2] and 1 or 2)
+    else state.phase=3; state.remaining=3 end
+    Fighting.changed(state,state.notice)
+end
+local function guards(defender, attacker, swing, zone)
+    local body=defender.bodyPosition
+    local direction=(attacker.bodyPosition-body):getSafeNormal()
+    local left,right=defender.leftHandPosition-body,defender.rightHandPosition-body
+    local raised=zone==1 and .12 or -.35
+    if left.y<raised or right.y<raised or left:dot(direction)<.08 or right:dot(direction)<.08 then return false end
+    if length(left)>1.15 or length(right)>1.15 then return false end
+    -- Approximate forearms with body-relative shoulder anchors and tracked hands.
+    local side=Vec3.new(direction.z,0,-direction.x)*.22
+    local shoulder=body+Vec3.new(0,.25,0)
+    return sweptArmDistance(swing.from,swing.to,shoulder-side,defender.leftHandPosition)<.3 or
+        sweptArmDistance(swing.from,swing.to,shoulder+side,defender.rightHandPosition)<.3
+end
+function Fighting.step(state, dt)
+    state.tickTime=state.tickTime+math.max(0,dt)
+    local poses={state.roster[state.fighters[1]],state.roster[state.fighters[2]]}
+    if state.phase==0 or state.phase==4 then state.samples={}; return end
+    if not tracked(poses[1]) or not tracked(poses[2]) or dt<=0 or dt>.1 then
+        state.samples={}
+        if state.notice~=6 then Fighting.changed(state,6) end
+        return
+    end
+    if state.notice==6 then Fighting.changed(state) end
+    state.remaining=math.max(0,state.remaining-dt)
+    if state.phase==1 or state.phase==3 then
+        state.samples={}
+        if state.remaining==0 then
+            if state.phase==3 then state.round=state.round+1; Fighting.begin(state,false)
+            else state.phase=2; state.remaining=60; Fighting.changed(state) end
+        end
+        return
+    end
+    if state.remaining==0 then
+        finishRound(state,state.hp[1]==state.hp[2] and 0 or (state.hp[1]>state.hp[2] and 1 or 2)); return
+    end
+    local swings={ {}, {} }
+    for slot=1,2 do
+        state.cooldown[slot]=math.max(0,state.cooldown[slot]-dt)
+        state.stun[slot]=math.max(0,state.stun[slot]-dt)
+        state.stop[slot]=math.max(0,state.stop[slot]-dt)
+        state.exposed[slot]=math.max(0,state.exposed[slot]-dt)
+        local previous=state.samples[slot]
+        local current=poses[slot]
+        if previous and length(current.bodyPosition-previous.body)<.8 then
+            for index=1,2 do
+                local from,to=previous[index],hand(current,index)
+                local delta=to-from
+                local speed=length(delta)/dt
+                -- Tracking jumps and locomotion alone do not count as punches.
+                local relative=delta-(current.bodyPosition-previous.body)
+                local target=poses[3-slot].bodyPosition
+                if speed>1.5 and speed<14 and length(relative)/dt>1.2 and length(to-current.bodyPosition)<1.5 and
+                    relative:dot((target-from):getSafeNormal())/dt>.7 then
+                    swings[slot][index]={from=from,to=to}
+                    if state.cooldown[slot]==0 and state.stun[slot]==0 and state.stop[slot]==0 then state.exposed[slot]=.35 end
+                end
+            end
+        end
+        state.samples[slot]={hand(current,1),hand(current,2),body=current.bodyPosition}
+    end
+    for slot=1,2 do
+        local other=3-slot
+        if state.cooldown[slot]==0 and state.stun[slot]==0 and state.stop[slot]==0 then
+            for index=1,2 do
+                local swing=swings[slot][index]
+                if swing then
+                    local defender=poses[other]
+                    local zone=0
+                    if segmentDistance(defender.bodyPosition+Vec3.new(0,.55,0),swing.from,swing.to)<.28 then zone=1
+                    elseif segmentDistance(defender.bodyPosition,swing.from,swing.to)<.38 then zone=2 end
+                    if zone>0 then
+                        state.cooldown[slot]=.4
+                        if guards(defender,poses[slot],swing,zone) then
+                            state.stun[slot]=.5; state.exposed[slot]=.5
+                            state.stop={.08,.08}; Fighting.changed(state,3)
+                        else
+                            local counter=state.exposed[other]>0
+                            state.hp[other]=math.max(0,state.hp[other]-(counter and 3 or (zone==1 and 2 or 1)))
+                            state.stop={counter and .2 or .08,counter and .2 or .08}
+                            Fighting.changed(state,counter and 4 or zone)
+                            if state.hp[other]==0 then finishRound(state,slot) end
+                        end
+                        return
+                    end
+                end
+            end
+        end
+    end
+end

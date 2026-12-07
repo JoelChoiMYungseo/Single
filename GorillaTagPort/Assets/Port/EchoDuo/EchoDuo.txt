@@ -1,0 +1,302 @@
+-- Echo Escape: exactly two players, alternating pulse caller and safety-switch runner.
+local Duo={phase=0,stage=1,revision=0,spawn=0,reason=0,elapsed=0,reveal=0,alert=0,
+    ids={0,0},votes={0,0},cooldowns={0,0},grace=0,pulseSeq=0,
+    hunter=Vec3.new(0,1,22),heard=Vec3.new(0,1,6),target=0}
+local net,origin,lastClock,lastLabel,lastRole1,lastRole2
+local objects,samples={},{}
+local appliedRound,appliedSpawn,appliedSlot=-1,-1,0
+local nextPublish,nextIntent,nextScan=0,0,0
+local readyObjects=false
+local signalPulse,signalRound,signalRevision=0,-1,-1
+local stageZ={6,21,36}
+local required={"PortOrigin","EchoStatus","EchoRole1","EchoRole2","Opponent",
+    "EchoConsent_1","EchoConsent_2","EchoConsentLabel_1","EchoConsentLabel_2",
+    "EchoCaller_1","EchoCaller_2","EchoCaller_3","EchoSwitch_1","EchoSwitch_2","EchoSwitch_3",
+    "SoundCover_0","SoundCover_1","SoundCover_2","SoundCover_3","SoundCover_4"}
+local function log(event,detail) trace("EchoDuo",event,detail) end
+local function limited(event,detail) traceLimited("EchoDuo",event,detail,5) end
+local function object(name)
+    if not objects[name] then objects[name]=GameObject.findGameObject(name) end
+    return objects[name]
+end
+local function int(v,lo,hi) return type(v)=="number" and v==v and v%1==0 and v>=lo and v<=hi end
+local function vec(v,limit)
+    if type(v)~="table" and type(v)~="userdata" then return false end
+    local ok,x,y,z=pcall(function() return v.x,v.y,v.z end)
+    return ok and type(x)=="number" and type(y)=="number" and type(z)=="number"
+        and x==x and y==y and z==z and math.abs(x)<=limit and math.abs(y)<=limit and math.abs(z)<=limit
+end
+local function objectCheck(now)
+    if now<nextScan then return readyObjects end
+    nextScan=now+1
+    local missing
+    for _,name in ipairs(required) do if not object(name) then missing=missing or name; limited("OBJECT_MISSING",name) end end
+    if missing then
+        readyObjects=false
+        local label=object("EchoStatus")
+        if label then label:setText("MAP OBJECT MISSING\n"..missing.."\nRELOAD MAP") end
+    else
+        if not readyObjects then log("OBJECTS_READY") end
+        readyObjects=true
+    end
+    return readyObjects
+end
+local function slot(id)
+    if id~=0 and Duo.ids[1]==id then return 1 end
+    if id~=0 and Duo.ids[2]==id then return 2 end
+    return 0
+end
+local function player(id)
+    for _,p in ipairs(net:players()) do if p.playerID==id then return p end end
+    return nil
+end
+local function localPos(p) return p.bodyPosition-origin end
+local function within(p,c,h)
+    return math.abs(p.x-c.x)<=h.x and math.abs(p.y-c.y)<=h.y and math.abs(p.z-c.z)<=h.z
+end
+local function atEntry(p) return p and p.bodyPosition and within(localPos(p),Vec3.new(0,1.2,4),Vec3.new(3,2.1,2)) end
+local function caller() return Duo.stage==2 and 2 or 1 end
+local function checkpoint() return stageZ[math.min(Duo.stage,3)] end
+local function consentPos(i)
+    return origin+Vec3.new(i==1 and -.9 or .9,1.3,Duo.phase==3 and 51.8 or checkpoint()-1)
+end
+local function touches(p,position)
+    if not p or not p.bodyPosition or (p.bodyPosition-position):length()>2 then return false end
+    return (p.rightHandPosition and (p.rightHandPosition-position):length()<=.45)
+        or (p.leftHandPosition and (p.leftHandPosition-position):length()<=.45)
+end
+local function rows()
+    return {
+        {1,Vec3.new(Duo.phase,Duo.stage,Duo.revision),Vec3.new(Duo.elapsed,Duo.reveal,Duo.alert),Vec3.new(Duo.spawn,Duo.reason,Duo.target)},
+        {2,Duo.hunter,Duo.heard,Vec3.new(Duo.votes[1],Duo.votes[2],Duo.grace)},
+        {3,Vec3.new(Duo.ids[1],Duo.ids[2],Duo.pulseSeq),Vec3.new(Duo.cooldowns[1],Duo.cooldowns[2],0),0},
+    }
+end
+local function apply(snapshot,round)
+    local a,b,c=snapshot[1],snapshot[2],snapshot[3]
+    local count=0;for _ in pairs(snapshot) do count=count+1 end
+    if count~=3 or not a or not b or not c or not vec(a[1],1e8) or not vec(a[2],1e8) or not vec(a[3],1e8)
+        or not vec(b[1],10000) or not vec(b[2],10000) or not vec(b[3],10) or not vec(c[1],1e8) or not vec(c[2],2)
+        or not int(a[1].x,0,4) or not int(a[1].y,1,4) or not int(a[1].z,0,1e8)
+        or a[2].x<0 or a[2].y<0 or a[2].y>4 or a[2].z<0 or a[2].z>4
+        or not int(a[3].x,0,1e8) or not int(a[3].y,0,5) or not int(a[3].z,0,1e7)
+        or not int(c[1].x,0,1e7) or not int(c[1].y,0,1e7) or not int(c[1].z,0,1e8)
+        or (c[1].x~=0 and c[1].x==c[1].y) or b[3].x<0 or b[3].y<0 or b[3].z<0
+        or c[2].x<0 or c[2].y<0 then limited("SNAPSHOT_INVALID","fields");return false end
+    if round==net.round and a[1].z<Duo.revision then limited("SNAPSHOT_OLD","revision");return false end
+    Duo.phase,Duo.stage,Duo.revision=a[1].x,a[1].y,a[1].z
+    Duo.elapsed,Duo.reveal,Duo.alert=a[2].x,a[2].y,a[2].z
+    Duo.spawn,Duo.reason,Duo.target=a[3].x,a[3].y,a[3].z
+    Duo.hunter,Duo.heard=b[1],b[2]
+    Duo.votes={b[3].x,b[3].y};Duo.grace=b[3].z
+    Duo.ids={c[1].x,c[1].y};Duo.pulseSeq=c[1].z;Duo.cooldowns={c[2].x,c[2].y}
+    return true
+end
+local function changed(event)
+    Duo.revision=Duo.revision+1
+    log(event,"stage="..Duo.stage.." revision="..Duo.revision.." reason="..Duo.reason)
+    net:publish(rows())
+end
+local function resetCheckpoint(event)
+    Duo.phase=1;Duo.reason=0;Duo.spawn=Duo.spawn+1;Duo.elapsed=0;Duo.reveal=0;Duo.alert=0
+    Duo.grace=2;Duo.votes={0,0};Duo.cooldowns={0,0};samples={}
+    Duo.hunter=Vec3.new(0,1,math.min(checkpoint()+16,50));Duo.heard=Vec3.new(0,1,checkpoint());Duo.target=0
+    changed(event)
+end
+local function pause(reason,event)
+    Duo.phase=4;Duo.reason=reason;Duo.votes={0,0};Duo.reveal=0;Duo.alert=0;samples={}
+    changed(event)
+end
+local function fail(reason)
+    Duo.phase=2;Duo.reason=reason;Duo.votes={0,0};Duo.reveal=0;Duo.alert=0
+    changed("TEAM_FAIL")
+end
+net=PortNet.new({tag="SingleEchoDuoV2",log=function(event,detail) limited(event,tostring(detail)) end,
+    onSnapshot=apply,
+    onAuthority=function(isLocal,previous)
+        samples={};signalPulse=0
+        log("AUTHORITY_CHANGE",tostring(isLocal).." previous="..tostring(previous))
+    end,
+    onRoster=function(ps) log("ROSTER_CHANGED","count="..#ps) end,
+    onSignal=function(code,a,b,c,round)
+        if code==1 and round==net.round and vec(a,1e8) and int(a.x,0,1e8)
+            and (round~=signalRound or a.x>signalRevision) then
+            signalRound=round;signalRevision=a.x;signalPulse=os.clock()+1.2
+            if a.y==LocalPlayer.playerID then startVibration(false,.3,.08) end
+        end
+    end,
+    onInput=function(p,code,a,b,c)
+        local i=slot(p.playerID)
+        if not origin or i==0 or code~=1 or a~=Duo.stage or b~=Duo.spawn or Duo.phase==1 then limited("INPUT_REJECT","generation_or_role");return end
+        if not p.rightHandPosition then limited("INPUT_REJECT","tracking_missing");return end
+        if atEntry(p) or touches(p,consentPos(i)) then
+            Duo.votes[i]=5;changed("CONSENT")
+        else limited("INPUT_REJECT","enter_green_or_touch_own_panel") end
+    end,
+})
+local function membership()
+    local lost=false
+    for i=1,2 do
+        if Duo.ids[i]~=0 and not player(Duo.ids[i]) then
+            log("PARTNER_LEFT","slot="..i);Duo.ids[i]=0;Duo.votes[i]=0;lost=true
+        end
+    end
+    if lost and Duo.phase==1 then pause(3,"PARTNER_PAUSE") end
+    for _,p in ipairs(net:players()) do
+        if slot(p.playerID)==0 then
+            for i=1,2 do if Duo.ids[i]==0 then Duo.ids[i]=p.playerID;Duo.votes[i]=0;log("PARTNER_JOIN","slot="..i);break end end
+        end
+    end
+end
+local function hear(p,isPulse)
+    local at=localPos(p)
+    Duo.alert=4;Duo.heard=Vec3.new(at.x,1,at.z);Duo.target=p.playerID
+    if isPulse then
+        Duo.reveal=4;Duo.pulseSeq=Duo.pulseSeq+1
+        log("PULSE_APPROVED","caller="..p.playerID)
+        net:signal(1,Vec3.new(Duo.pulseSeq,p.playerID,Duo.stage),0,0)
+    end
+end
+local function simulate(dt,elapsed)
+    Duo.elapsed=Duo.elapsed+dt
+    Duo.reveal=math.max(0,Duo.reveal-dt);Duo.alert=math.max(0,Duo.alert-dt);Duo.grace=math.max(0,Duo.grace-dt)
+    local ps={player(Duo.ids[1]),player(Duo.ids[2])}
+    if not ps[1] or not ps[2] then pause(3,"PARTNER_PAUSE");return end
+    for i=1,2 do
+        local p=ps[i]
+        if not p.rightHandPosition then pause(4,"TRACKING_PAUSE");return end
+        if Duo.grace==0 then
+            local at=localPos(p)
+            if at.y< -3 or math.abs(at.x)>4 or at.z<1 or at.z>55 then fail(2);return end
+            if (Duo.hunter-at):length()<.8 then fail(1);return end
+        end
+    end
+    if Duo.grace>0 then return end
+    if Duo.stage==4 then
+        if within(localPos(ps[1]),Vec3.new(0,1,51),Vec3.new(3,2,2)) and within(localPos(ps[2]),Vec3.new(0,1,51),Vec3.new(3,2,2)) then
+            Duo.phase=3;Duo.votes={0,0};changed("TEAM_CLEAR")
+        else limited("WAIT_EXIT_PARTNER","both_enter_cyan_exit") end
+        return
+    end
+    local call=caller()
+    for i=1,2 do
+        local p=ps[i]
+        Duo.cooldowns[i]=math.max(0,Duo.cooldowns[i]-dt)
+        local sample=samples[i] or {}
+        local motion=sample.hand and p.rightHandPosition-sample.hand
+        local swing=elapsed>0 and elapsed<=.1 and motion and motion:length()<=.8 and motion:length()/elapsed>2.4
+        if elapsed>.1 or (motion and motion:length()>.8) then limited("MOTION_REJECT","slot="..i) end
+        if swing and not sample.swing and Duo.cooldowns[i]==0 then
+            local at=localPos(p)
+            if i==call and (Vec3.new(at.x,1,at.z)-Vec3.new(0,1,checkpoint())):length()<=2 then
+                Duo.cooldowns[i]=.8;hear(p,true)
+            else limited("PULSE_REJECT",i~=call and "runner_role" or "stand_in_caller_ring") end
+        end
+        sample.hand=p.rightHandPosition;sample.swing=swing and true or false;samples[i]=sample
+        if p.velocity and p.velocity:length()>1.8 then hear(p,false);limited("MOVEMENT_NOISE","slot="..i) end
+    end
+    local runner=ps[3-call]
+    if touches(runner,object("EchoSwitch_"..Duo.stage).position) then
+        if Duo.reveal>0 then
+            log("SAFETY_ACTIVATED","runner="..runner.playerID.." caller="..ps[call].playerID)
+            Duo.stage=Duo.stage+1;resetCheckpoint(Duo.stage==4 and "EXIT_UNLOCKED" or "ROLE_SWAP");return
+        else limited("SWITCH_REJECT","ask_caller_for_pulse") end
+    end
+    if Duo.alert>0 then
+        local delta=Duo.heard-Duo.hunter
+        local nextPos=Duo.hunter+delta:getSafeNormal()*math.min(delta:length(),dt*1.15)
+        local blocked=false
+        for i=0,4 do if within(nextPos,object("SoundCover_"..i).position-origin,Vec3.new(1.35,2,1.35)) then blocked=true end end
+        if not blocked then Duo.hunter=nextPos else limited("COVER_BLOCKED","hunter_stopped") end
+    end
+    if Duo.elapsed>18 then limited("PROGRESS_STALLED","caller_pulse_runner_touch_switch") end
+    if Duo.elapsed>90 then fail(5) end
+end
+local function setText(name,text)
+    local label=object(name)
+    if label then label:setText(text) end
+end
+local function render()
+    local i=slot(LocalPlayer.playerID)
+    if Duo.phase==1 and i>0 and (appliedRound~=net.round or appliedSpawn~=Duo.spawn or appliedSlot~=i) then
+        setPlayerPosition(origin+Vec3.new(i==1 and -.7 or .7,1.2,checkpoint()),false)
+        log("CHECKPOINT_RESTORE","slot="..i.." stage="..Duo.stage)
+    end
+    appliedRound,appliedSpawn,appliedSlot=net.round,Duo.spawn,i
+    object("Opponent").position=origin+Duo.hunter
+    for n=0,4 do object("SoundCover_"..n):setVisibility(Duo.phase==1 and (Duo.reveal>0 or os.clock()<signalPulse)) end
+    for n=1,3 do object("EchoSwitch_"..n):setVisibility(Duo.stage>n or (Duo.phase==1 and Duo.stage==n and Duo.reveal>0)) end
+    for n=1,2 do
+        local visible=Duo.phase==2 or Duo.phase==3 or Duo.phase==4
+        local panel,label=object("EchoConsent_"..n),object("EchoConsentLabel_"..n)
+        panel.position=consentPos(n);label.position=panel.position+Vec3.new(0,0,-.14)
+        panel:setVisibility(visible);label:setVisibility(visible)
+        label:setText("SLOT "..n.."\nTOUCH TO "..(Duo.phase==3 and "REPLAY" or "RESUME"))
+    end
+    local count=(Duo.ids[1]~=0 and 1 or 0)+(Duo.ids[2]~=0 and 1 or 0)
+    local text
+    if not net.ready then text="SYNCING TWO-PLAYER ROOM\nWAIT FOR PARTNER STATE\nPLEASE STAY IN THE MAP"
+    elseif count<2 then text="WAITING FOR PARTNER | "..count.."/2\nENTER GREEN START WHEN TOGETHER\nTWO PLAYERS ARE REQUIRED"
+    elseif Duo.phase==0 then text="TWO PLAYERS READY\nBOTH ENTER GREEN START\nCALLER AND RUNNER WORK TOGETHER"
+    elseif Duo.phase==2 then text=(Duo.reason==1 and "CAUGHT BY THE HUNTER" or
+        (Duo.reason==2 and "LEFT THE SAFE PATH" or "SAFETY WINDOW TIMED OUT"))..
+        "\nBOTH TOUCH YOUR RESUME PANELS\nOR RETURN TO GREEN START"
+    elseif Duo.phase==3 then text="TEAM ESCAPED TOGETHER!\nBOTH TOUCH YOUR REPLAY PANELS\nTO START AGAIN"
+    elseif Duo.phase==4 then text=(Duo.reason==4 and "HAND TRACKING LOST - PAUSED" or "PARTNER LOST - PAUSED").."\nRESTORE PARTNER AND HAND TRACKING\nBOTH TOUCH YOUR RESUME PANELS"
+    elseif Duo.stage==4 then text="EXIT UNLOCKED\nBOTH ENTER THE CYAN EXIT\nWAIT FOR YOUR PARTNER"
+    else text="STAGE "..Duo.stage.." | "..(Duo.alert>0 and "HUNTER HEARD YOU" or "QUIET").."\nCALLER: PULSE FROM THE CYAN RING\nRUNNER: TOUCH THE AMBER SWITCH" end
+    if text~=lastLabel then setText("EchoStatus",text);lastLabel=text end
+    for n=1,2 do
+        local role=Duo.stage<4 and (n==caller() and "CALLER" or "RUNNER") or "EXIT PARTNER"
+        local task=Duo.stage==4 and "ENTER CYAN EXIT TOGETHER" or (n==caller() and "SWING RIGHT HAND IN CYAN RING" or "ASK FOR PULSE, THEN TOUCH SWITCH")
+        local action=Duo.votes[n]>0 and "READY - WAIT FOR PARTNER" or "TOUCH YOUR PANEL TO RESUME"
+        if Duo.phase==0 then action="ENTER GREEN START TOGETHER"
+        elseif Duo.phase==1 then action=Duo.stage==4 and "WAIT FOR YOUR PARTNER" or
+            (n==caller() and "KEEP RUNNER IN PULSE WINDOW" or "WAIT FOR YOUR CALLER")
+        elseif Duo.phase==3 then action="TOUCH YOUR PANEL TO REPLAY" end
+        local roleText="SLOT "..n.." | "..role.."\n"..task.."\n"..action
+        if n==1 and roleText~=lastRole1 then setText("EchoRole1",roleText);lastRole1=roleText end
+        if n==2 and roleText~=lastRole2 then setText("EchoRole2",roleText);lastRole2=roleText end
+    end
+end
+function onEvent(tag,data) net:onEvent(tag,data) end
+function tick()
+    local now=os.clock();local elapsed=lastClock and now-lastClock or 0;lastClock=now
+    local dt=math.min(math.max(elapsed,0),.05)
+    net:tick(dt)
+    if not playerReady("EchoDuo") then appliedSlot=0;lastClock=nil;return end
+    if not objectCheck(now) then return end
+    origin=object("PortOrigin").position
+    if net:isAuthority() then
+        membership()
+        for i=1,2 do Duo.votes[i]=math.max(0,Duo.votes[i]-dt) end
+        if Duo.phase==1 then simulate(dt,elapsed)
+        elseif Duo.ids[1]~=0 and Duo.ids[2]~=0 and Duo.votes[1]>0 and Duo.votes[2]>0 then
+            local a,b=player(Duo.ids[1]),player(Duo.ids[2])
+            if a and b and a.rightHandPosition and b.rightHandPosition then
+                if Duo.phase==3 then Duo.stage=1 end
+                net:newRound();resetCheckpoint(Duo.phase==0 and "TEAM_START" or "TEAM_RESTART")
+            end
+        end
+    end
+    local i=slot(LocalPlayer.playerID)
+    if net.ready and i>0 and Duo.phase~=1 and now>=nextIntent
+        and (atEntry(LocalPlayer) or touches(LocalPlayer,consentPos(i))) then
+        net:input(1,Duo.stage,Duo.spawn,0);nextIntent=now+.5
+    end
+    render()
+    if net:isAuthority() and now>=nextPublish then net:publish(rows());nextPublish=now+.2 end
+end
+-- The map's actual label is EchoStatus. Stop after a partial failing tick.
+local runTick=tick
+local faulted=false
+function tick()
+    if faulted then return end
+    local ok,message=pcall(runTick)
+    if not ok then
+        faulted=true
+        log("RUNTIME_ERROR",tostring(message));log("RUN_STOPPED","save_log_and_rejoin_map")
+        pcall(function() setText("EchoStatus","SCRIPT ERROR\nSAVE LOG AND REJOIN MAP\nYOUR PARTNER SHOULD ALSO REJOIN") end)
+    end
+end
+reportBoot("EchoDuo")

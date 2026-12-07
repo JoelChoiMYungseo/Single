@@ -40,6 +40,11 @@ namespace Autohand {
 
         [UnityEditor.InitializeOnLoadMethod]
         public static void CheckSceneForOldPoses() {
+            // 새 프로젝트나 배치 검증에는 설정 에셋이 없을 수 있다.
+            // 이 상태에서 handSettings.quality를 읽으면 에디터 초기화 중 예외가 난다.
+            if(handSettings == null)
+                return;
+
             if(!loaded) {
                 if(window != null)
                     window.Close();

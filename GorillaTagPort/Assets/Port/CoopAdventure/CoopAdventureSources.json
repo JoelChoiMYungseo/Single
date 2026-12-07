@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0-coop-qa",
+  "maxPlayers": 2,
+  "scene": "Assets/Scenes/CoopAdventurePort.unity",
+  "scripts": [
+    "HandHit.txt", "MultiplayerCommon.txt", "CoopAdventure/Campaign.txt",
+    "CoopAdventure/Magnetic.txt", "CoopAdventure/Hose.txt", "CoopAdventure/Friend.txt",
+    "CoopAdventure/Boss.txt", "CoopAdventure/EntryPoint.txt"
+  ]
+}

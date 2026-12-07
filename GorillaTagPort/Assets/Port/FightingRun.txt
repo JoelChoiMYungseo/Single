@@ -1,0 +1,280 @@
+-- Composed after HandHit, MultiplayerCommon and FightingDuel. No TrialCommon.
+local duel=Fighting.new()
+local network
+local origin, label, dummy
+local lastClock, lastPublished, lastRevision=nil,0,-1
+local entryLatched, lastButton, lastAction=false,false,0
+local localRound, localSlot, localRevision=-1,-1,-1
+local acceptedRound, signalRevision=0,-1
+local feedbackStop=0
+local actionPlate, actionLabel, entryLabel, panelAction, panelCenter
+local lastEntryText
+local nextPanelInput=0
+local training={hp=3, dummy=5, cycle=0, cooldown=0, stop=0, round=1, result=0, samples=nil}
+local function log(event, detail) trace("Fighting",event,detail) end
+local function vector(a,b,c) return Vec3.new(a,b,c) end
+local function inEntry(player)
+    if not origin or not player or not player.bodyPosition then return false end
+    local p=player.bodyPosition-origin
+    return math.abs(p.x)<=3 and p.y>=-1 and p.y<=3.5 and p.z>=2 and p.z<=6
+end
+local function finite(value, minimum, maximum, integer)
+    return type(value)=="number" and value==value and value>=minimum and value<=maximum and
+        (not integer or value==math.floor(value))
+end
+local function tuple(value, minimum, maximum, integer)
+    return (type(value)=="table" or type(value)=="userdata") and finite(value.x,minimum,maximum,integer) and finite(value.y,minimum,maximum,integer) and
+        finite(value.z,minimum,maximum,integer)
+end
+local function stateRows()
+    local rows={
+        {1,vector(duel.phase,duel.round,duel.match),vector(duel.hp[1],duel.hp[2],duel.remaining),vector(duel.wins[1],duel.wins[2],duel.winner)},
+        {2,vector(duel.fighters[1],duel.fighters[2],duel.revision),vector(duel.cooldown[1],duel.cooldown[2],duel.notice),vector(duel.stun[1],duel.stun[2],0)},
+        {3,vector(duel.stop[1],duel.stop[2],0),vector(duel.exposed[1],duel.exposed[2],0),#duel.queue},
+        {4,vector(training.hp,training.dummy,training.round),vector(training.cycle,training.cooldown,training.stop),training.result}}
+    for i,id in ipairs(duel.queue) do table.insert(rows,{10+i,id,0,0}) end
+    local ids={}
+    for id in pairs(duel.roster) do table.insert(ids,id) end
+    table.sort(ids)
+    for i,id in ipairs(ids) do
+        table.insert(rows,{20+i,id,duel.ready[id] and 1 or 0,duel.rematch[id] and 1 or 0})
+    end
+    return rows
+end
+local function applyRows(rows, round)
+    -- Decode transaction into a fresh candidate before committing any field.
+    local byKey={}
+    for key,value in pairs(rows) do
+        byKey[key]={key,value[1],value[2],value[3]}
+    end
+    local a,b,c,t=byKey[1],byKey[2],byKey[3],byKey[4]
+    if not a or not b or not c or not t then log("SNAPSHOT_INVALID","missing header"); return false end
+    if not tuple(a[2],0,1000000,true) or not finite(a[2].x,0,4,true) or not finite(a[2].y,1,3,true) or
+        not tuple(a[3],0,60) or not finite(a[3].x,0,10,true) or not finite(a[3].y,0,10,true) or
+        not tuple(a[4],0,3,true) or not finite(a[4].z,0,2,true) or
+        not tuple(b[2],0,1000000000,true) or not tuple(b[3],0,6) or not finite(b[3].z,0,6,true) or
+        not tuple(b[4],0,.5) or not tuple(c[2],0,.2) or not tuple(c[3],0,.5) or not finite(c[4],0,4,true) or
+        not tuple(t[2],0,20,true) or not finite(t[2].z,1,3,true) or not tuple(t[3],0,4) or not finite(t[4],0,2,true) then
+        log("SNAPSHOT_INVALID","bounds"); return false
+    end
+    if round<acceptedRound or (round==acceptedRound and b[2].z<signalRevision) then
+        log("STATE_DELAYED","older than combat signal"); return false
+    end
+    local candidate=Fighting.new()
+    candidate.phase=a[2].x; candidate.round=a[2].y; candidate.match=a[2].z
+    candidate.hp={a[3].x,a[3].y}; candidate.remaining=a[3].z
+    candidate.wins={a[4].x,a[4].y}; candidate.winner=a[4].z
+    candidate.fighters={b[2].x,b[2].y}; candidate.revision=b[2].z
+    candidate.cooldown={b[3].x,b[3].y}; candidate.notice=b[3].z
+    candidate.stun={b[4].x,b[4].y}; candidate.stop={c[2].x,c[2].y}; candidate.exposed={c[3].x,c[3].y}
+    if candidate.fighters[1]~=0 and candidate.fighters[1]==candidate.fighters[2] then return false end
+    for _,player in ipairs(network:players()) do candidate.roster[player.playerID]=player end
+    for key,row in pairs(byKey) do
+        if key>=21 and key<=24 then
+            if not finite(row[2],1,1000000000,true) or not finite(row[3],0,1,true) or not finite(row[4],0,1,true) then return false end
+            candidate.ready[row[2]]=row[3]==1; candidate.rematch[row[2]]=row[4]==1
+        elseif key>=11 and key<=14 then
+            if not finite(row[2],1,1000000000,true) then return false end
+            candidate.queue[key-10]=row[2]
+        elseif key>4 then return false end
+    end
+    if #candidate.queue~=c[4] then return false end
+    duel=candidate
+    acceptedRound=round; signalRevision=math.max(signalRevision,candidate.revision)
+    training.hp=t[2].x; training.dummy=t[2].y; training.round=t[2].z
+    training.cycle=t[3].x; training.cooldown=t[3].y; training.stop=t[3].z; training.result=t[4]; training.samples=nil
+    log("STATE_APPLIED","revision="..duel.revision.." phase="..duel.phase)
+    return true
+end
+local function command(player, code)
+    if not player or not duel.roster[player.playerID] then return end
+    local id=player.playerID
+    if code==1 and inEntry(player) then
+        local count=0; for _,ready in pairs(duel.ready) do if ready then count=count+1 end end
+        if not duel.ready[id] and count>=4 then return end
+        duel.ready[id]=true; Fighting.changed(duel); log("JOIN_QUEUE","player="..id)
+    elseif code==2 then
+        duel.ready[id]=nil; duel.rematch[id]=nil; Fighting.changed(duel); log("LEAVE_MATCH","player="..id)
+    elseif code==3 and duel.phase==4 and Fighting.slot(duel,id)>0 then
+        duel.rematch[id]=true; Fighting.changed(duel)
+        if duel.rematch[duel.fighters[1]] and duel.rematch[duel.fighters[2]] then
+            network:newRound(); Fighting.begin(duel,true); log("REMATCH","match="..duel.match)
+        end
+    elseif code==3 and duel.phase==0 and training.result>0 then
+        training={hp=3,dummy=5,cycle=0,cooldown=0,stop=0,round=1,result=0}; Fighting.changed(duel)
+    end
+end
+local function combatSignal(code,a,b,c,round)
+    if code~=1 or not tuple(a,0,1000000000,true) or not tuple(b,0,60) or not tuple(c,0,3,true) or
+        not finite(a.y,1,4,true) or not finite(a.z,0,4,true) or
+        not finite(b.x,0,10,true) or not finite(b.y,0,10,true) or not finite(c.z,0,2,true) then return end
+    if round~=acceptedRound and not network:isAuthority() then network:requestSync(); return end
+    if a.x<=signalRevision then return end
+    signalRevision=a.x
+    if not network:isAuthority() then
+        duel.revision=a.x; duel.notice=a.y; duel.phase=a.z
+        duel.hp={b.x,b.y}; duel.remaining=b.z; duel.wins={c.x,c.y}; duel.winner=c.z
+    end
+    if Fighting.slot(duel,LocalPlayer.playerID)>0 then
+        feedbackStop=a.y==4 and .2 or .08
+        startVibration(true,.45,feedbackStop); startVibration(false,.45,feedbackStop)
+    end
+    log("COMBAT_SIGNAL","revision="..a.x.." notice="..a.y)
+end
+network=PortNet.new({tag="FightingMP", onSnapshot=applyRows, onInput=command,
+    onSignal=combatSignal, onAuthority=function(isLocal,previous)
+        duel.samples={}; training.samples=nil
+        if isLocal then
+            if network.round==0 then network:newRound() end
+            lastRevision=-1; log("AUTHORITY_RESUME","previous="..previous)
+        end
+    end, log=log})
+local function solo(dt)
+    local player=LocalPlayer
+    if not dummy or not player.leftHandPosition or not player.rightHandPosition or not player.bodyPosition then training.samples=nil; return end
+    if dt<=0 or dt>.1 or training.result>0 then training.samples=nil; return end
+    if training.stop>0 then training.stop=math.max(0,training.stop-dt); training.samples=nil; return end
+    training.cooldown=math.max(0,training.cooldown-dt); training.cycle=training.cycle+dt
+    local windup=training.cycle>math.max(.8,2-training.round*.3)
+    dummy:setColor(windup and vector(1,.1,.1) or vector(.3,.5,.8))
+    for index=1,2 do
+        local position=index==1 and player.leftHandPosition or player.rightHandPosition
+        local previous=training.samples and training.samples[index]
+        if previous and training.cooldown==0 then
+            local speed=(position-previous):length()/dt
+            if speed>1.5 and speed<14 and (position-dummy.position):length()<.9 then
+                training.dummy=math.max(0,training.dummy-(windup and 2 or 1)); training.cooldown=.4; training.stop=windup and .2 or .08
+                log(windup and "TRAINING_COUNTER" or "TRAINING_PUNCH"); startVibration(index==1,.3,.08)
+                if training.dummy<=0 then
+                    training.round=training.round+1
+                    if training.round>3 then training.round=3; training.result=1
+                    else training.dummy=3+training.round*2; training.cycle=0 end
+                end
+                Fighting.changed(duel); break
+            end
+        end
+    end
+    training.samples={player.leftHandPosition,player.rightHandPosition}
+    if training.cycle>math.max(.8,2-training.round*.3)+.6 then
+        training.cycle=0
+        if (player.bodyPosition-dummy.position):length()<2 then
+            local toward=(dummy.position-player.bodyPosition):getSafeNormal()
+            local left,right=player.leftHandPosition-player.bodyPosition,player.rightHandPosition-player.bodyPosition
+            if left.y>-.15 and right.y>-.15 and left:dot(toward)>.1 and right:dot(toward)>.1 and left:length()<1 and right:length()<1 then
+                training.cooldown=.5; log("TRAINING_BLOCK")
+            else training.hp=training.hp-1; log("TRAINING_HIT") end
+            if training.hp<=0 then training.result=2 end
+            Fighting.changed(duel)
+        end
+    end
+end
+local function display()
+    local slot=Fighting.slot(duel,LocalPlayer.playerID)
+    local count=0; for _ in pairs(duel.roster) do count=count+1 end
+    if dummy then dummy:setVisibility(count<=1) end
+    if network.ready and slot>0 and duel.phase==1 and (localRound~=network.round or localSlot~=slot or localRevision~=duel.match*10+duel.round) then
+        setPlayerPosition(origin+vector(slot==1 and -1.1 or 1.1,1.2,10.65),false)
+        localRound=network.round; localSlot=slot; localRevision=duel.match*10+duel.round
+    elseif slot==0 and localSlot>0 then
+        setPlayerPosition(origin+vector(4,1.2,5),false); localSlot=0
+    end
+    if not label then return end
+    if not network.ready then label:setText("FIGHTING | SYNCING ROOM"); return end
+    if count<=1 then
+        label:setText("SOLO TRAINING | HP "..training.hp.." | DUMMY "..training.dummy.." | ROUND "..training.round..
+            (training.result>0 and "\nHIT THE VISIBLE PLATE TO REPLAY" or "\nPUNCH FAST | RED = COUNTER | BOTH HANDS FRONT = BLOCK")); return
+    end
+    local names={}
+    for i=1,2 do local p=duel.roster[duel.fighters[i]]; names[i]=p and p.playerName or "WAITING" end
+    local role=slot>0 and ("FIGHTER "..slot) or "SPECTATOR | ENTER GREEN AREA TO QUEUE"
+    for i,id in ipairs(duel.queue) do if id==LocalPlayer.playerID then role="SPECTATOR | QUEUE "..i end end
+    local notices={[0]="",[1]="HIGH HIT",[2]="MID HIT",[3]="BLOCK | ATTACKER STUN",[4]="COUNTER",[5]="PLAYER LEFT",[6]="TRACKING PAUSED"}
+    local phase=duel.phase==1 and ("START IN "..math.ceil(duel.remaining)) or
+        duel.phase==3 and "ROUND BREAK" or duel.phase==4 and
+        ((duel.winner==0 and "DRAW" or (names[duel.winner].." WINS")).." | BOTH HIT YOUR PLATE TO REMATCH") or
+        duel.phase==0 and "WAITING FOR TWO READY FIGHTERS" or ("ROUND "..duel.round.." | "..math.ceil(duel.remaining).."s")
+    label:setText(role.."\n"..names[1].." HP "..duel.hp[1].." ["..duel.wins[1].."] vs "..
+        names[2].." HP "..duel.hp[2].." ["..duel.wins[2].."]\n"..phase.."\n"..(notices[duel.notice] or "").."\nRETURN TO GREEN ENTRY TO LEAVE")
+end
+local function gesturePanel(now)
+    local count=#network:players()
+    local slot=Fighting.slot(duel,LocalPlayer.playerID)
+    local action
+    if network.ready and count<=1 and training.result>0 then action="HIT TO REPLAY TRAINING"
+    elseif network.ready and duel.phase==4 and slot>0 and not duel.rematch[LocalPlayer.playerID] then
+        action="HIT TO REMATCH\nBOTH FIGHTERS MUST AGREE"
+    end
+    if action~=panelAction then
+        panelAction=action; clearHandHit()
+        if actionPlate then actionPlate:setVisibility(action~=nil) end
+        if actionLabel then actionLabel:setVisibility(action~=nil) end
+        if action then
+            local forward=LocalPlayer.headRotation and Vec3.rotate(vector(0,0,1),LocalPlayer.headRotation) or vector(0,0,1)
+            panelCenter=LocalPlayer.bodyPosition+vector(forward.x*.7,.1,forward.z*.7)
+            if actionPlate then actionPlate.position=panelCenter end
+            if actionLabel then actionLabel.position=panelCenter+vector(0,0,-.09); actionLabel:setText(action) end
+            log("PANEL_READY",action)
+        end
+    end
+    if action and panelCenter and actionPlate and handHitsPanel(panelCenter) and now>=nextPanelInput then
+        network:input(3,0,0,0); nextPanelInput=now+.5; log("PANEL_HIT",action)
+    end
+end
+function onEvent(tag,data) network:onEvent(tag,data) end
+function tick()
+    local now=os.clock(); local dt=lastClock and now-lastClock or 0; lastClock=now
+    network:tick(dt)
+    if not LocalPlayer then return end
+    if LocalPlayer.isInVStump then
+        lastClock=nil; feedbackStop=0; entryLatched=false; return
+    end
+    if not origin then
+        local marker=GameObject.findGameObject("PortOrigin")
+        if not marker then traceOnce("Fighting","ORIGIN_MISSING"); return end
+        origin=marker.position; label=GameObject.findGameObject("FightingStatus"); dummy=GameObject.findGameObject("Opponent")
+        actionPlate=GameObject.findGameObject("HandPanel"); actionLabel=GameObject.findGameObject("HandPanelLabel")
+        entryLabel=GameObject.findGameObject("EntryInstruction")
+        if actionPlate then actionPlate:setVisibility(false) else traceOnce("Fighting","OBJECT_MISSING","HandPanel") end
+        if actionLabel then actionLabel:setVisibility(false) end
+    end
+    if network:isAuthority() and network.ready then
+        Fighting.roster(duel,network:players())
+        local count=0; for _ in pairs(duel.roster) do count=count+1 end
+        local before=duel.revision
+        if count<=1 then solo(dt) else training.samples=nil; Fighting.step(duel,dt) end
+        if duel.revision~=before then
+            log(duel.notice==6 and "TRACKING_PAUSED" or "RULE_STATE",
+                "revision="..duel.revision.." phase="..duel.phase.." notice="..duel.notice)
+        end
+        if count>1 and duel.revision~=before and duel.notice>=1 and duel.notice<=4 then
+            local sent=network:signal(1,vector(duel.revision,duel.notice,duel.phase),
+                vector(duel.hp[1],duel.hp[2],duel.remaining),vector(duel.wins[1],duel.wins[2],duel.winner))
+            if not sent then log("SIGNAL_BACKPRESSURE","snapshot recovery") end
+        end
+        if duel.revision~=lastRevision or now-lastPublished>=.5 then
+            network:publish(stateRows()); lastRevision=duel.revision; lastPublished=now
+        end
+    end
+    local entry=inEntry(LocalPlayer)
+    if network.ready and entry and not entryLatched then
+        entryLatched=network:input(duel.ready[LocalPlayer.playerID] and 2 or 1,0,0,0)
+    elseif not entry then entryLatched=false end
+    local buttons=PlayerInput
+    local button=buttons and (buttons.leftSecondaryButton or buttons.rightPrimaryButton)
+    if network.ready and button and not lastButton and now-lastAction>.5 then
+        network:input(buttons.leftSecondaryButton and 2 or 3,0,0,0); lastAction=now
+    end
+    lastButton=button
+    if entryLabel then
+        local text=duel.ready[LocalPlayer.playerID] and "RETURN THROUGH GREEN ENTRY TO LEAVE" or "ENTER GREEN AREA TO JOIN | SOLO WHEN ALONE"
+        if text~=lastEntryText then entryLabel:setText(text); lastEntryText=text end
+    end
+    if feedbackStop>0 then
+        feedbackStop=math.max(0,feedbackStop-math.max(0,math.min(dt,.1)))
+        setPlayerVelocity(vector(0,0,0))
+    end
+    display()
+    gesturePanel(now)
+end
+installDiagnostics("Fighting",function() return "multiplayer phase="..duel.phase.." revision="..duel.revision end)
+reportBoot("Fighting")

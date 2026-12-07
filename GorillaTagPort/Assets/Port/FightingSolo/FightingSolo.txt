@@ -1,0 +1,329 @@
+-- Check the swept hand path so a fast hit can cross the panel between ticks.
+local previousLeft, previousRight
+local reported = {}
+local lastReported = {}
+local trackingState
+local build = "1.3.2-qa"
+local function trace(name, event, detail)
+    print("[SINGLE QA] " .. name .. " " .. event .. (detail and " " .. detail or ""))
+end
+
+local function traceOnce(name, event, detail)
+    local key = event .. (detail or "")
+    if reported[key] then return end
+    reported[key] = true
+    trace(name, event, detail)
+end
+
+local function traceLimited(name, event, detail, interval)
+    local key = name .. ":" .. event
+    local now = os.clock()
+    if lastReported[key] and now-lastReported[key] < (interval or 10) then return end
+    lastReported[key] = now
+    trace(name, event, detail)
+end
+
+local function positionText(p)
+    return string.format("%.2f,%.2f,%.2f", p.x, p.y, p.z)
+end
+
+local function playerReady(name)
+    if LocalPlayer == nil or LocalPlayer.bodyPosition == nil then
+        traceOnce(name, "WAIT_PLAYER")
+        return false
+    end
+    if LocalPlayer.isInVStump then
+        traceOnce(name, "WAIT_IN_LOBBY")
+        return false
+    end
+    traceOnce(name, "IN_MAP")
+    local tracked = (LocalPlayer.leftHandPosition and "L" or "-") ..
+        (LocalPlayer.rightHandPosition and "R" or "-")
+    if trackingState ~= tracked then
+        trackingState = tracked
+        trace(name, tracked=="LR" and "TRACKING_READY" or "TRACKING_LOST", "hands=" .. tracked)
+    end
+    if LocalPlayer.leftHandPosition == nil and LocalPlayer.rightHandPosition == nil then
+        traceOnce(name, "NO_HAND_TRACKING")
+    end
+    return true
+end
+local function handHitsPanel(center)
+    local left, right = LocalPlayer.leftHandPosition, LocalPlayer.rightHandPosition
+    local function crosses(previous, current)
+        if not center or not previous or not current then return false end
+        local offset, movement = center - previous, current - previous
+        local length = movement:length()
+        if length < .025 or length > .9 or offset:length() <= .36 then return false end
+        local fraction = math.max(0, math.min(1, offset:dot(movement) / (length * length)))
+        return (offset - movement * fraction):length() <= .36
+    end
+    local hit = crosses(previousLeft, left) or crosses(previousRight, right)
+    previousLeft, previousRight = left, right
+    return hit
+end
+
+local function clearHandHit()
+    previousLeft, previousRight = nil, nil
+end
+
+local function reportBoot(name)
+    trace(name, "BOOT", "build=" .. build)
+end
+
+-- One protected tick per frame. A fault stops this run to avoid replaying a
+-- partially completed attack/reset. Re-entering the room starts a clean script.
+local function installDiagnostics(mapName, readState)
+    local run = tick
+    local faulted, previousClock = false, nil
+    local nextHeartbeat = 0
+    tick = function(frameDt)
+        if faulted then return end
+        local name = type(mapName)=="function" and mapName() or mapName
+        local ok, message = pcall(function()
+            local now = os.clock()
+            local elapsed = previousClock and now-previousClock or 0
+            previousClock = now
+            if elapsed > .25 then
+                traceLimited(name, "FRAME_GAP", string.format("seconds=%.3f", elapsed))
+            end
+            if now >= nextHeartbeat then
+                nextHeartbeat = now+15
+                local body = LocalPlayer and LocalPlayer.bodyPosition
+                trace(name, "HEARTBEAT", "build=" .. build .. " " .. readState() ..
+                    " body=" .. (body and positionText(body) or "missing"))
+            end
+            run(frameDt)
+        end)
+        if not ok then
+            faulted = true
+            trace(name, "RUNTIME_ERROR", "build=" .. build .. " " .. tostring(message))
+            trace(name, "RUN_STOPPED", "save log and rejoin room")
+            -- Best-effort feedback even if the gameplay label caused the fault.
+            pcall(function()
+                for i=1,5 do
+                    local key = name=="Samurai" and "SamuraiStatus_"..i or
+                        (name=="Tower" and (i==1 and "TowerStatus" or "TowerStatus_L"..i) or name.."Status")
+                    local label = GameObject.findGameObject(key)
+                    if label then label:setText("SCRIPT ERROR\nSAVE QUEST LOG - REJOIN ROOM") end
+                    if name~="Samurai" and name~="Tower" then break end
+                end
+            end)
+        end
+    end
+end
+
+-- Frozen one-player Fighting Training release. Derived from the deployed 1.3.1 rules.
+local Trial={name="Fighting",level=1,state="ready",health=3,time=0,objects={}}
+local origin, lastClock, previousHands, previousBody, lastText
+local panelAction, panelPosition, panelInitialized
+local enemyHP,cycle,stun,hitstop,cooldown=5,0,0,0,0
+local lastProgress, lastTracked=0,nil
+local required={"PortOrigin","FightingStatus","Opponent","HandPanel","HandPanelLabel","EntryInstruction"}
+local readyObjects=false
+local zero=Vec3.new(0,0,0)
+local function object(name)
+    if not Trial.objects[name] then Trial.objects[name]=GameObject.findGameObject(name) end
+    return Trial.objects[name]
+end
+local function show(text)
+    local label=object("FightingStatus")
+    if label and text~=lastText then label:setText(text); lastText=text end
+end
+local function world(x,y,z) return origin+Vec3.new(x,y,z) end
+local function inside(p,c,h)
+    return math.abs(p.x-c.x)<=h.x and math.abs(p.y-c.y)<=h.y and math.abs(p.z-c.z)<=h.z
+end
+local function checkObjects()
+    if readyObjects then return true end
+    local missing={}
+    for _,name in ipairs(required) do if not object(name) then table.insert(missing,name) end end
+    if #missing>0 then
+        traceLimited("Fighting","OBJECT_MISSING",table.concat(missing,","),8)
+        show("MAP OBJECT MISSING\n"..missing[1].."\nSAVE LOG AND REJOIN MAP")
+        return false
+    end
+    readyObjects=true; origin=object("PortOrigin").position
+    trace("Fighting","OBJECTS_READY","count="..#required)
+    return true
+end
+local function resetSamples()
+    previousHands=nil; previousBody=nil; clearHandHit()
+end
+local function panel(action)
+    local plate,label=object("HandPanel"),object("HandPanelLabel")
+    if not panelInitialized or action~=panelAction then
+        panelInitialized=true; panelAction=action; clearHandHit()
+        plate:setVisibility(action~=nil); label:setVisibility(action~=nil)
+        if action then
+            panelPosition=LocalPlayer.bodyPosition+Vec3.new(0,.2,.8)
+            plate.position=panelPosition; label.position=panelPosition+Vec3.new(0,0,-.09)
+            label:setText(action)
+            trace("Fighting","PANEL_READY",action:gsub("\n"," / "))
+        end
+    end
+    if action and handHitsPanel(panelPosition) then
+        trace("Fighting","PANEL_HIT",action:gsub("\n"," / ")); return true
+    end
+    if action then traceLimited("Fighting","PANEL_WAIT","move hand outside plate, then swipe through centre",8) end
+    return false
+end
+local function begin(reason)
+    panel(nil); Trial.state="running"; Trial.health=3; Trial.time=0
+    enemyHP=3+Trial.level*2; cycle=0; stun=0; hitstop=0; cooldown=0; lastProgress=0
+    resetSamples(); setPlayerPosition(world(0,1.2,5),false)
+    local dummy=object("Opponent"); dummy.position=world(0,1,10); dummy:setVisibility(true)
+    dummy:setColor(Vec3.new(.3,.5,.8))
+    trace("Fighting","START","reason="..reason.." level="..Trial.level.." dummy="..enemyHP)
+end
+local function fail(reason)
+    Trial.state="failed"; resetSamples(); setPlayerPosition(world(0,1.2,1.25),false)
+    trace("Fighting","FAIL","reason="..reason.." level="..Trial.level)
+end
+local function finish()
+    Trial.state="clear"; resetSamples()
+    startVibration(true,.35,.12); startVibration(false,.35,.12)
+    trace("Fighting","CLEAR","level="..Trial.level.." seconds="..string.format("%.1f",Trial.time))
+end
+local function sweepsBox(from,to,center)
+    if not from then return false end
+    local low,high=0,1
+    local halves={x=.55,y=1,z=.55}
+    for _,axis in ipairs({"x","y","z"}) do
+        local delta=to[axis]-from[axis]
+        if math.abs(delta)<.000001 then
+            if math.abs(from[axis]-center[axis])>halves[axis] then return false end
+        else
+            local a=(center[axis]-halves[axis]-from[axis])/delta
+            local b=(center[axis]+halves[axis]-from[axis])/delta
+            low=math.max(low,math.min(a,b)); high=math.min(high,math.max(a,b))
+            if low>high then return false end
+        end
+    end
+    return true
+end
+local function updateFight(dt,hands,velocities,prior)
+    local dummy=object("Opponent")
+    if hitstop>0 then hitstop=math.max(0,hitstop-dt); return end
+    stun=math.max(0,stun-dt); cooldown=math.max(0,cooldown-dt)
+    cycle=cycle+dt
+    local delay=math.max(.8,2-Trial.level*.3)
+    local windup=cycle>delay
+    dummy:setColor(windup and Vec3.new(1,.1,.1) or Vec3.new(.3,.5,.8))
+    for index=1,2 do
+        if sweepsBox(prior and prior[index],hands[index],dummy.position) then
+            local speed=velocities[index]:length()
+            if stun>0 then traceLimited("Fighting","PUNCH_REJECT","reason=block_stun remaining="..stun,5)
+            elseif cooldown>0 then traceLimited("Fighting","PUNCH_REJECT","reason=cooldown remaining="..cooldown,5)
+            elseif speed<=1.5 then traceLimited("Fighting","PUNCH_REJECT","reason=slow_hand speed="..speed.." need>1.5",5)
+            else
+                enemyHP=math.max(0,enemyHP-(windup and 2 or 1)); cooldown=.4
+                hitstop=windup and .3 or .06; lastProgress=Trial.time
+                trace("Fighting",windup and "COUNTER" or "PUNCH","hand="..index.." dummy_hp="..enemyHP)
+                startVibration(index==1,.3,.08)
+                if enemyHP==0 then finish() end
+                return
+            end
+        end
+    end
+    if cycle>delay+.6 then
+        cycle=0
+        if (dummy.position-LocalPlayer.bodyPosition):length()<2 then
+            local left,right=hands[1]-LocalPlayer.bodyPosition,hands[2]-LocalPlayer.bodyPosition
+            local toward=(dummy.position-LocalPlayer.bodyPosition):getSafeNormal()
+            local blocked=left.y>-.15 and right.y>-.15 and left:dot(toward)>.1 and right:dot(toward)>.1 and left:length()<1 and right:length()<1
+            if blocked then
+                stun=.5; lastProgress=Trial.time
+                trace("Fighting","BLOCK","both hands forward; punch resumes after .5s")
+                startVibration(true,.3,.08); startVibration(false,.3,.08)
+            else
+                Trial.health=Trial.health-1
+                trace("Fighting","HIT_TAKEN","hp="..Trial.health.." reason=both_hands_not_in_guard")
+                if Trial.health<=0 then fail("health_depleted") end
+            end
+        else traceLimited("Fighting","ATTACK_MISSED","player outside dummy range",8) end
+    end
+end
+local function tutorial()
+    local header="ROUND "..Trial.level.."/3 | HP "..Trial.health.." | DUMMY "..enemyHP
+    local distance=(LocalPlayer.bodyPosition-object("Opponent").position):length()
+    if distance>2.5 then show(header.."\nAPPROACH THE BLUE DUMMY\nSWING EITHER HAND INTO ITS BODY")
+    elseif stun>0 then show(header.."\nBLOCKED! BRIEF PUNCH RECOVERY\nKEEP BOTH HANDS IN FRONT")
+    elseif cycle>math.max(.8,2-Trial.level*.3) then show(header.."\nRED! PUNCH NOW FOR A COUNTER\nOR BOTH HANDS FORWARD TO BLOCK")
+    elseif Trial.level==2 then show(header.."\nTWO HANDS FORWARD TO BLOCK\nBLUE DUMMY? PUNCH TO FINISH")
+    elseif Trial.level==3 then show(header.."\nRED PUNCHES DEAL DOUBLE DAMAGE\nBEAT THE LAST TRAINING ROUND")
+    else show(header.."\nPUNCH FAST INTO THE BLUE DUMMY\nRETRACT YOUR HAND, THEN REPEAT") end
+    if Trial.time-lastProgress>8 then
+        traceLimited("Fighting","PROGRESS_STALLED","distance="..distance.." dummy="..enemyHP.." cycle="..cycle,8)
+    end
+end
+function tick()
+    if not playerReady("Fighting") then lastClock=nil; resetSamples(); return end
+    if not checkObjects() then lastClock=nil; resetSamples(); return end
+    panelInitialized=panelInitialized or false
+    local hands={LocalPlayer.leftHandPosition,LocalPlayer.rightHandPosition}
+    local tracked=hands[1]~=nil and hands[2]~=nil
+    if tracked~=lastTracked then
+        trace("Fighting",tracked and "INPUT_RECOVERED" or "INPUT_BLOCKED","reason=hand_tracking")
+        lastTracked=tracked
+    end
+    if not tracked then
+        lastClock=nil; resetSamples()
+        show("HANDS NOT TRACKED\nMOVE BOTH CONTROLLERS INTO VIEW\nTRAINING PAUSES UNTIL THEY RETURN")
+        return
+    end
+    local now=os.clock(); local elapsed=lastClock and now-lastClock or 0; lastClock=now
+    local prior=previousHands
+    local valid=elapsed>0 and elapsed<=.1 and previousBody and (LocalPlayer.bodyPosition-previousBody):length()<.8
+    if prior then
+        for index=1,2 do if (hands[index]-prior[index]):length()>.9 then valid=false end end
+    end
+    local velocities={zero,zero}
+    if valid and prior then
+        local bodyDelta=LocalPlayer.bodyPosition-previousBody
+        for index=1,2 do velocities[index]=(hands[index]-prior[index]-bodyDelta)/elapsed end
+    elseif prior then traceLimited("Fighting","MOTION_SKIPPED","tracking_jump_or_frame_gap elapsed="..elapsed,8) end
+    previousHands={hands[1],hands[2]}; previousBody=LocalPlayer.bodyPosition
+    local dt=valid and math.min(elapsed,.05) or 0
+    if not valid then clearHandHit() end
+    if Trial.state=="ready" then
+        panel(nil)
+        show("FIGHTING TRAINING | 3 ROUNDS\nFOLLOW GREEN ARROWS TO START\nPUNCH FAST / BLOCK WITH BOTH HANDS")
+        if inside(LocalPlayer.bodyPosition,world(0,1.2,4),Vec3.new(3,2.1,2)) then begin("entry_zone")
+        else traceLimited("Fighting","WAIT_ENTRY","follow green arrows into the ring",8) end
+        return
+    end
+    if Trial.state=="failed" then
+        show("TRAINING STOPPED | TRY AGAIN\nSWIPE THE GREEN RETRY PLATE\nOR FOLLOW ENTRY ARROWS FORWARD")
+        if panel("SWIPE TO\nRETRY") then
+            trace("Fighting","RESTART","source=retry_plate"); begin("retry_plate")
+        elseif inside(LocalPlayer.bodyPosition,world(0,1.2,4),Vec3.new(3,2.1,2)) then
+            trace("Fighting","RESTART","source=entry"); begin("entry_retry")
+        end
+        return
+    end
+    if Trial.state=="failed" then
+        show("TRAINING FAILED\nSWIPE THE GREEN PLATE TO RETRY\nOR FOLLOW ARROWS INTO THE RING")
+        local retry=panel("SWIPE TO\nRETRY")
+        if retry or inside(LocalPlayer.bodyPosition,world(0,1.2,4),Vec3.new(3,2.1,2)) then
+            trace("Fighting","RESTART","same level="..Trial.level); begin(retry and "retry_plate" or "retry_entry")
+        end
+        return
+    end
+    if Trial.state=="clear" then
+        local action=Trial.level<3 and "SWIPE FOR\nNEXT ROUND" or "SWIPE TO\nREPLAY"
+        show(Trial.level<3 and "ROUND CLEAR\nSWIPE THE GREEN PLATE\nTO START THE NEXT ROUND" or "ALL 3 ROUNDS CLEAR\nSWIPE THE GREEN PLATE\nTO PLAY AGAIN FROM ROUND 1")
+        if panel(action) then
+            local replay=Trial.level==3; Trial.level=Trial.level%3+1
+            trace("Fighting",replay and "REPLAY" or "NEXT_LEVEL","level="..Trial.level); begin(replay and "replay_plate" or "next_plate")
+        end
+        return
+    end
+    local p=LocalPlayer.bodyPosition-origin
+    if p.y < -3 or math.abs(p.x)>13 or p.z<1 or p.z>29 then fail("out_of_bounds"); return end
+    Trial.time=Trial.time+dt
+    updateFight(dt,hands,velocities,valid and prior or nil)
+    if Trial.state=="running" then tutorial() end
+end
+installDiagnostics("Fighting",function() return "solo state="..Trial.state.." level="..Trial.level.." hp="..Trial.health.." dummy="..enemyHP end)
+reportBoot("Fighting")

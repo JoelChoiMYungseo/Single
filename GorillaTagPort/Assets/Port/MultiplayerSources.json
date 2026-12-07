@@ -1,0 +1,16 @@
+{
+  "version": "1.4.0-mp-qa",
+  "maxPlayers": 4,
+  "maps": [
+    { "game": "Tower", "scripts": ["TowerRun.txt"] },
+    { "game": "Magnetic", "scripts": ["MagneticRun.txt"] },
+    { "game": "Cart", "scripts": ["CartRun.txt"] },
+    { "game": "Survivor", "scripts": ["SurvivorRun.txt"] },
+    { "game": "Samurai", "scripts": ["SamuraiRun.txt"] },
+    { "game": "Echo", "scripts": ["EchoRun.txt"] },
+    { "game": "HoseCleaner", "scripts": ["HoseCleanerRun.txt"] },
+    { "game": "Plunger", "scripts": ["PlungerMultiplayer.txt"] },
+    { "game": "Squishy", "scripts": ["SquishyRun.txt"] },
+    { "game": "Fighting", "scripts": ["FightingDuel.txt", "FightingRun.txt"] }
+  ]
+}

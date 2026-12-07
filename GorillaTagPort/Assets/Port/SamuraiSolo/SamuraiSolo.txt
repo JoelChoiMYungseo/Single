@@ -1,0 +1,540 @@
+-- Check the swept hand path so a fast hit can cross the panel between ticks.
+local previousLeft, previousRight
+local reported = {}
+local lastReported = {}
+local trackingState
+local build = "1.3.2-qa"
+local function trace(name, event, detail)
+    print("[SINGLE QA] " .. name .. " " .. event .. (detail and " " .. detail or ""))
+end
+
+local function traceOnce(name, event, detail)
+    local key = event .. (detail or "")
+    if reported[key] then return end
+    reported[key] = true
+    trace(name, event, detail)
+end
+
+local function traceLimited(name, event, detail, interval)
+    local key = name .. ":" .. event
+    local now = os.clock()
+    if lastReported[key] and now-lastReported[key] < (interval or 10) then return end
+    lastReported[key] = now
+    trace(name, event, detail)
+end
+
+local function positionText(p)
+    return string.format("%.2f,%.2f,%.2f", p.x, p.y, p.z)
+end
+
+local function playerReady(name)
+    if LocalPlayer == nil or LocalPlayer.bodyPosition == nil then
+        traceOnce(name, "WAIT_PLAYER")
+        return false
+    end
+    if LocalPlayer.isInVStump then
+        traceOnce(name, "WAIT_IN_LOBBY")
+        return false
+    end
+    traceOnce(name, "IN_MAP")
+    local tracked = (LocalPlayer.leftHandPosition and "L" or "-") ..
+        (LocalPlayer.rightHandPosition and "R" or "-")
+    if trackingState ~= tracked then
+        trackingState = tracked
+        trace(name, tracked=="LR" and "TRACKING_READY" or "TRACKING_LOST", "hands=" .. tracked)
+    end
+    if LocalPlayer.leftHandPosition == nil and LocalPlayer.rightHandPosition == nil then
+        traceOnce(name, "NO_HAND_TRACKING")
+    end
+    return true
+end
+local function handHitsPanel(center)
+    local left, right = LocalPlayer.leftHandPosition, LocalPlayer.rightHandPosition
+    local function crosses(previous, current)
+        if not center or not previous or not current then return false end
+        local offset, movement = center - previous, current - previous
+        local length = movement:length()
+        if length < .025 or length > .9 or offset:length() <= .36 then return false end
+        local fraction = math.max(0, math.min(1, offset:dot(movement) / (length * length)))
+        return (offset - movement * fraction):length() <= .36
+    end
+    local hit = crosses(previousLeft, left) or crosses(previousRight, right)
+    previousLeft, previousRight = left, right
+    return hit
+end
+
+local function clearHandHit()
+    previousLeft, previousRight = nil, nil
+end
+
+local function reportBoot(name)
+    trace(name, "BOOT", "build=" .. build)
+end
+
+-- One protected tick per frame. A fault stops this run to avoid replaying a
+-- partially completed attack/reset. Re-entering the room starts a clean script.
+local function installDiagnostics(mapName, readState)
+    local run = tick
+    local faulted, previousClock = false, nil
+    local nextHeartbeat = 0
+    tick = function(frameDt)
+        if faulted then return end
+        local name = type(mapName)=="function" and mapName() or mapName
+        local ok, message = pcall(function()
+            local now = os.clock()
+            local elapsed = previousClock and now-previousClock or 0
+            previousClock = now
+            if elapsed > .25 then
+                traceLimited(name, "FRAME_GAP", string.format("seconds=%.3f", elapsed))
+            end
+            if now >= nextHeartbeat then
+                nextHeartbeat = now+15
+                local body = LocalPlayer and LocalPlayer.bodyPosition
+                trace(name, "HEARTBEAT", "build=" .. build .. " " .. readState() ..
+                    " body=" .. (body and positionText(body) or "missing"))
+            end
+            run(frameDt)
+        end)
+        if not ok then
+            faulted = true
+            trace(name, "RUNTIME_ERROR", "build=" .. build .. " " .. tostring(message))
+            trace(name, "RUN_STOPPED", "save log and rejoin room")
+            -- Best-effort feedback even if the gameplay label caused the fault.
+            pcall(function()
+                for i=1,5 do
+                    local key = name=="Samurai" and "SamuraiStatus_"..i or
+                        (name=="Tower" and (i==1 and "TowerStatus" or "TowerStatus_L"..i) or name.."Status")
+                    local label = GameObject.findGameObject(key)
+                    if label then label:setText("SCRIPT ERROR\nSAVE QUEST LOG - REJOIN ROOM") end
+                    if name~="Samurai" and name~="Tower" then break end
+                end
+            end)
+        end
+    end
+end
+
+-- Solo survival. The editor supplies a fixed pool and the scene's coordinate markers.
+local name = "Samurai"
+local waveLength, overtime, choiceLength = 60, 20, 18
+local quotas = {3, 5, 7}
+local goals = {3, 8}
+local spawnIntervals = {4.4, 3.4, 2.7}
+local caps = {5, 7, 10}
+local spawnPoints = {
+    {-10, 9}, {0, 8}, {10, 9}, {10, 17}, {10, 25}, {0, 25}, {-10, 25}, {-10, 17},
+}
+local amber, white = Vec3.new(1,.65,.18), Vec3.new(1,.94,.78)
+local pale, red = Vec3.new(.76,.9,1), Vec3.new(1,.18,.13)
+local violet, vermilion = Vec3.new(.48,.29,.77), Vec3.new(.77,.19,.13)
+local entry = Vec3.new(0,1.2,4)
+local choiceCenters = {Vec3.new(-3.7,1.2,9), Vec3.new(3.7,1.2,9)}
+local state, origin, blade, lastClock = "ready"
+local enemies, signs, choices = {}, {}, {}
+local lastText
+local wave, waveTime, spawnIn, spawned, kills, waveKills, hp, xp, level
+local power, reach, invulnerable, attackLogged
+local choiceTime, choiceArmed, entryArmed
+local lastHand, lastTip, lastBody
+local bladeVisible, bladeWarn
+local stepTime, spawnCursor = 0, 0
+local missingObject, helpBoard, lastHelp
+local lastProgress, trackingBlocked = 0, false
+
+local function help(text)
+    if helpBoard and text~=lastHelp then helpBoard:setText(text); lastHelp=text end
+end
+
+local function missingFeedback()
+    local text="MAP OBJECT MISSING\n"..(missingObject or "UNKNOWN").."\nRELOAD THIS MAP"
+    for i=1,5 do
+        local board=GameObject.findGameObject("SamuraiStatus_"..i)
+        if board then board:setText(text) end
+    end
+    traceLimited(name,"INPUT_BLOCKED","missing="..tostring(missingObject),10)
+end
+
+local function inside(p, center, x, y, z)
+    return math.abs(p.x-center.x)<=x and math.abs(p.y-center.y)<=y and math.abs(p.z-center.z)<=z
+end
+
+local function show(text)
+    if lastText == text then return end
+    lastText = text
+    -- Unity's legacy TextMesh can be visible through the gate from both sides.
+    local atGate = state=="ready" or state=="failed" or state=="clear"
+    for i, sign in ipairs(signs) do
+        sign:setText(((i==1)==atGate) and text or "")
+    end
+end
+
+local function find(key)
+    local found = GameObject.findGameObject(key)
+    if not found then
+        missingObject=key
+        traceLimited(name,"OBJECT_MISSING",key,10)
+    end
+    return found
+end
+
+local function bindScene()
+    local marker = find("PortOrigin")
+    local sword = find("Blade")
+    local pool, boards, pads = {}, {}, {}
+    for i=1,10 do
+        local visual = find("SamuraiSpirit_"..i)
+        if not visual then return false end
+        pool[i] = {visual=visual, brute=i>7, active=false}
+    end
+    for i=1,5 do
+        boards[i] = find("SamuraiStatus_"..i)
+        if not boards[i] then return false end
+    end
+    for i,key in ipairs({"Power","Reach"}) do
+        local pad, label = find("Samurai"..key.."Pad"), find("Samurai"..key.."Label")
+        if not pad or not label then return false end
+        pads[i] = {pad,label}
+    end
+    local guide=find("SamuraiHelp")
+    if not marker or not sword or not guide then return false end
+    helpBoard=guide
+    origin, blade, enemies, signs, choices = marker.position, sword, pool, boards, pads
+    blade:setVisibility(false)
+    bladeVisible = false
+    for _, enemy in ipairs(enemies) do enemy.visual:setVisibility(false) end
+    for _, pair in ipairs(choices) do
+        for _, object in ipairs(pair) do object:setVisibility(false) end
+    end
+    if missingObject then trace(name,"OBJECT_RECOVERED",missingObject); missingObject=nil end
+    trace(name, "ORIGIN_READY", positionText(origin))
+    return true
+end
+
+local function hideEnemy(enemy)
+    enemy.active = false
+    enemy.visual:setVisibility(false)
+end
+
+local function clearEnemies()
+    for _, enemy in ipairs(enemies) do
+        if enemy.active then hideEnemy(enemy) end
+    end
+end
+
+local function hideBlade()
+    lastHand, lastTip, lastBody = nil, nil, nil
+    if bladeVisible then blade:setVisibility(false); bladeVisible=false end
+end
+
+local function showChoices(visible)
+    for i, pair in ipairs(choices) do
+        if visible then
+            local x = choiceCenters[i].x
+            pair[1].position=origin+Vec3.new(x,.035,9)
+            pair[2].position=origin+Vec3.new(x,1.4,7.52)
+        end
+        for _, object in ipairs(pair) do object:setVisibility(visible) end
+    end
+end
+
+local function startWave()
+    state = "running"
+    waveTime, spawnIn, spawned, waveKills, stepTime = 0, .9, 0, 0, 0
+    lastProgress=os.clock()
+    trace(name, "WAVE_START", wave.." quota="..quotas[wave])
+end
+
+local function begin(p)
+    if state ~= "ready" then trace(name, "RETRY") end
+    trace(name, "ENTRY_START", positionText(p))
+    clearEnemies()
+    showChoices(false)
+    wave, hp, xp, level, kills = 1, 6, 0, 1, 0
+    power, reach, invulnerable, attackLogged = 1, .96, 0, false
+    hideBlade()
+    setPlayerPosition(origin+Vec3.new(0,1.2,11),false)
+    startWave()
+    show("WAVE 1/3 | HP 6/6\nSWING THE RIGHT-HAND BLADE\nCUT 3 SPIRITS AND SURVIVE 60s")
+end
+
+local function finish(result, reason)
+    state, entryArmed = result, false
+    clearEnemies()
+    hideBlade()
+    showChoices(false)
+    trace(name, result=="clear" and "CLEAR" or "FAIL", "wave="..wave.." kills="..kills.." "..reason)
+    setPlayerPosition(origin+Vec3.new(0,1.2,1.25),false)
+    show((result=="clear" and "GROVE DEFENDED" or "RUN ENDED: "..reason) ..
+        "\nSPIRITS "..kills.." | LEVEL "..level.."\nFOLLOW GREEN ARROWS TO RETRY")
+end
+
+local function spawn(p, brute)
+    local chosen
+    for _, enemy in ipairs(enemies) do
+        if not enemy.active and enemy.brute == brute then chosen=enemy; break end
+    end
+    if not chosen then return false end
+    -- Prefer a gate that cannot spawn a spirit beside the player.
+    local farthest, distance = nil, -1
+    for _=1,#spawnPoints do
+        spawnCursor = spawnCursor%#spawnPoints+1
+        local gate = spawnPoints[spawnCursor]
+        local squared = (gate[1]-p.x)^2+(gate[2]-p.z)^2
+        if squared > distance then farthest,distance=gate,squared end
+        if squared >= 40 then farthest=gate; break end
+    end
+    chosen.x, chosen.z = farthest[1], farthest[2]
+    chosen.hp, chosen.cooldown, chosen.windup = brute and 3 or 1, .4, 0
+    chosen.active, chosen.lastHit, chosen.flash = true, -1, 0
+    chosen.visual.position = origin+Vec3.new(chosen.x,0,chosen.z)
+    chosen.color = brute and vermilion or violet
+    chosen.visual:setColor(chosen.color)
+    chosen.visual:setVisibility(true)
+    return true
+end
+
+local function squareDistanceToBlade(center, grip, tip)
+    local bladeVector, offset = tip-grip, center-grip
+    local lengthSquared = bladeVector:dot(bladeVector)
+    local fraction = lengthSquared>.0001 and math.max(0,math.min(1,offset:dot(bladeVector)/lengthSquared)) or 0
+    local gap = offset-bladeVector*fraction
+    return gap:dot(gap)
+end
+
+local function swordTick(p, elapsed, now)
+    local hand, rotation = LocalPlayer.rightHandPosition, LocalPlayer.rightHandRotation
+    if not hand or not rotation then
+        traceLimited(name,"INPUT_BLOCKED","right_hand_pose_missing",5)
+        hideBlade()
+        return
+    end
+    local direction = Vec3.rotate(Vec3.new(0,0,1),rotation)
+    local tip = hand+direction*reach
+    blade.position, blade.rotation = hand, rotation
+    local warning = invulnerable > .75
+    if warning ~= bladeWarn then blade:setColor(warning and red or pale); bladeWarn=warning end
+    if not bladeVisible then blade:setVisibility(true); bladeVisible=true end
+    local tipMotion = lastTip and tip-lastTip
+    if elapsed>0 and elapsed<=.1 and tipMotion and tipMotion:length()<1.35
+        and (tipMotion-(p-lastBody)):length()/elapsed>=1.55 then
+        if not attackLogged then trace(name, "FIRST_ATTACK"); attackLogged=true end
+        local struck = false
+        for enemyIndex, enemy in ipairs(enemies) do
+            if enemy.active and now-enemy.lastHit>=.26 then
+                local center = origin+Vec3.new(enemy.x,enemy.brute and .92 or .77,enemy.z)
+                local radius = enemy.brute and .68 or .53
+                -- Sweep the whole blade across three intervals, including both endpoint poses.
+                for n=0,3 do
+                    local f=n/3
+                    local grip=lastHand+(hand-lastHand)*f
+                    local sampleTip=lastTip+tipMotion*f
+                    if squareDistanceToBlade(center,grip,sampleTip)<=radius^2 then
+                        enemy.hp, enemy.lastHit, enemy.flash = enemy.hp-power, now, .12
+                        struck=true
+                        if enemy.hp<=0 then
+                            hideEnemy(enemy)
+                            kills, waveKills = kills+1, waveKills+1
+                            lastProgress=now
+                            trace(name,"SPIRIT_CUT","enemy="..enemyIndex.." total="..kills)
+                            xp=xp+(enemy.brute and 2 or 1)
+                            if kills==1 then trace(name,"FIRST_KILL","xp="..xp) end
+                        end
+                        break
+                    end
+                end
+            end
+        end
+        if struck then startVibration(false,.45,.08)
+        else traceLimited(name,"SWING_MISS","move_blade_through_body",5) end
+    elseif lastTip then
+        local reason=elapsed<=0 or elapsed>.1
+        traceLimited(name,"SWING_REJECT",reason and "frame_gap" or
+            (tipMotion:length()>=1.35 and "tracking_jump" or "swing_too_slow"),5)
+    end
+    lastHand, lastTip, lastBody = hand, tip, p
+end
+
+local function enemyTick(enemy, p, dt)
+    local dx, dz = p.x-enemy.x, p.z-enemy.z
+    local distance = math.sqrt(dx*dx+dz*dz)
+    local range = enemy.brute and 1.55 or 1.32
+    local vertical = math.abs(p.y-1.1)
+    enemy.flash = math.max(0,enemy.flash-dt)
+    if enemy.windup > 0 then
+        enemy.windup = math.max(0,enemy.windup-dt)
+        if enemy.windup == 0 then
+            enemy.cooldown = enemy.brute and 1.45 or 1.15
+            if distance<=range and vertical<1.1 and invulnerable==0 then
+                hp, invulnerable = hp-(enemy.brute and 2 or 1), 1
+                trace(name, "HURT", "hp="..math.max(0,hp).." wave="..wave)
+                startVibration(true,.64,.18)
+                startVibration(false,.64,.18)
+            end
+        end
+    else
+        enemy.cooldown = math.max(0,enemy.cooldown-dt)
+        if distance <= range*.8 and vertical < 1.1 and enemy.cooldown == 0 then
+            enemy.windup = enemy.brute and .78 or .54
+        elseif distance > range*.62 then
+            local vx, vz = dx/distance, dz/distance
+            for _, other in ipairs(enemies) do
+                if other~=enemy and other.active then
+                    local sx, sz = enemy.x-other.x, enemy.z-other.z
+                    local near = sx*sx+sz*sz
+                    if near<.85 and near>.0001 then vx=vx+sx*.8; vz=vz+sz*.8 end
+                end
+            end
+            local stride = (enemy.brute and 1.72 or 2.5)*dt*(1+(wave-1)*.12)
+            enemy.x = math.max(-11,math.min(11,enemy.x+vx*stride))
+            enemy.z = math.max(7.2,math.min(26.8,enemy.z+vz*stride))
+            enemy.visual.position=origin+Vec3.new(enemy.x,0,enemy.z)
+        end
+    end
+    if distance>.05 then enemy.visual.rotation=Quat.fromDirection(Vec3.new(dx,0,dz)) end
+    local color = enemy.flash>0 and white or enemy.windup>0 and amber or enemy.brute and vermilion or violet
+    if color ~= enemy.color then enemy.visual:setColor(color); enemy.color=color end
+end
+
+local function advance()
+    trace(name, "WAVE_END", wave.." kills="..waveKills.." xp="..xp)
+    clearEnemies()
+    if wave==#quotas then finish("clear","all waves defeated"); return end
+    if xp<goals[wave] then wave=wave+1; startWave(); return end
+    state, choiceTime, choiceArmed = "choice", choiceLength, {false,false}
+    hideBlade()
+    showChoices(true)
+    trace(name, "LEVEL_UP_READY", "xp="..xp)
+end
+
+local function choiceTick(p,dt)
+    choiceTime = math.max(0,choiceTime-dt)
+    local selected = false
+    for i,center in ipairs(choiceCenters) do
+        local within = inside(p,center,1.35,1.35,1.45)
+        if not within then choiceArmed[i]=true
+        elseif not choiceArmed[i] then traceLimited(name,"UPGRADE_REJECT","leave_circle_then_enter",5) end
+        if within and choiceArmed[i] then
+            level=level+1
+            if i==1 then power=power+1 else reach=reach+.32 end
+            blade.scale=Vec3.new(1,1,reach/.96)
+            trace(name, "UPGRADE", (i==1 and "power" or "reach").." level="..level..
+                " power="..power.." reach="..string.format("%.2f",reach))
+            startVibration(false,.38,.12)
+            choiceTime, selected=0,true
+            break
+        end
+    end
+    if choiceTime<=0 then
+        if not selected then trace(name,"UPGRADE_SKIPPED","wave="..wave) end
+        showChoices(false)
+        wave=wave+1
+        startWave()
+    else
+        show("LEVEL UP | "..math.ceil(choiceTime).."s\nENTER A COLORED CIRCLE\nGOLD: POWER   /   BLUE: REACH")
+    end
+end
+
+function tick(frameDt)
+    traceOnce(name,"FIRST_TICK")
+    if not playerReady(name) then
+        lastClock=nil
+        hideBlade()
+        return
+    end
+    if not origin and not bindScene() then missingFeedback(); return end
+    local now=os.clock()
+    local elapsed=type(frameDt)=="number" and frameDt or (lastClock and now-lastClock or 0)
+    if not lastClock then elapsed=0 end
+    lastClock=now
+    local dt=math.min(math.max(elapsed,0),.1)
+    local p=LocalPlayer.bodyPosition-origin
+    local atEntry=inside(p,entry,3,2.1,2)
+    if state=="ready" then help("ENTER THE GREEN ARROWS\nRIGHT-HAND SWORD APPEARS\nSURVIVE 3 WAVES")
+    elseif state=="failed" or state=="clear" then help("FOLLOW GREEN ARROWS AGAIN\nHP AND UPGRADES RESET\nSTART A NEW RUN")
+    elseif state=="choice" then help("ENTER GOLD FOR +1 POWER\nENTER BLUE FOR +32cm REACH\nLEAVE THEN ENTER TO CHOOSE")
+    elseif invulnerable>.75 then help("HIT! MOVE AWAY FROM SPIRITS\nGOLD ENEMY = ATTACK COMING\nDODGE BEFORE IT STRIKES")
+    elseif waveTime>=60 then help("OVERTIME: CUT MORE SPIRITS\nREACH THIS WAVE'S CUT GOAL\nBEFORE THE TIMER RUNS OUT")
+    elseif kills==0 then help("SWING YOUR RIGHT-HAND SWORD\nCUT THROUGH A SPIRIT'S BODY\nA STILL BLADE DOES NOT CUT")
+    elseif waveKills>=quotas[wave] then help("CUT GOAL REACHED\nKEEP DODGING UNTIL TIME ENDS\nTHE NEXT WAVE WILL OPEN")
+    else help("CUT SPIRITS FOR XP\nGOLD ENEMY = STEP BACK\nPOWER CUTS ONI IN FEWER HITS") end
+    if state=="ready" then
+        if atEntry then
+            blade.scale=Vec3.new(1,1,1)
+            begin(p)
+        else show("SAMURAI BAMBOO\nFOLLOW THE GREEN ARROWS") end
+        return
+    end
+    if state=="clear" or state=="failed" then
+        if not atEntry then entryArmed=true end
+        if atEntry and entryArmed then
+            blade.scale=Vec3.new(1,1,1)
+            begin(p)
+        end
+        return
+    end
+    if p.y< -2.7 or p.y>5 or math.abs(p.x)>12.8 or p.z<6 or p.z>28.8 then
+        finish("failed","OUT OF ARENA")
+        return
+    end
+    local tracked=LocalPlayer.rightHandPosition and LocalPlayer.rightHandRotation
+    if not tracked then
+        if not trackingBlocked then trace(name,"INPUT_BLOCKED","right_hand_tracking"); trackingBlocked=true end
+        lastClock=nil
+        hideBlade()
+        show("RIGHT HAND NOT TRACKED\nRESTORE CONTROLLER TRACKING\nRUN PAUSED")
+        help("BRING YOUR RIGHT HAND IN VIEW\nWAIT FOR YOUR SWORD TO RETURN\nTHE RUN IS PAUSED")
+        return
+    elseif trackingBlocked then
+        trackingBlocked=false
+        trace(name,"TRACKING_RECOVERED","right_hand")
+        lastProgress=now
+        lastHand,lastTip,lastBody=nil,nil,nil
+    end
+    if elapsed>.1 then
+        hideBlade()
+        traceLimited(name,"MOTION_RESET","frame_gap",5)
+    end
+    if state=="choice" then choiceTick(p,dt); return end
+    if now-lastProgress>12 then
+        local nearest=100
+        for _,enemy in ipairs(enemies) do
+            if enemy.active then nearest=math.min(nearest,math.sqrt((enemy.x-p.x)^2+(enemy.z-p.z)^2)) end
+        end
+        traceLimited(name,"PROGRESS_STALLED","wave="..wave.." cut="..waveKills.." nearest="..string.format("%.1f",nearest),10)
+    end
+    waveTime, invulnerable = waveTime+dt, math.max(0,invulnerable-dt)
+    swordTick(p,elapsed,now)
+    stepTime = stepTime+dt
+    while stepTime >= .05 and hp > 0 do
+        stepTime=stepTime-.05
+        spawnIn=spawnIn-.05
+        local count=0
+        for _, enemy in ipairs(enemies) do
+            if enemy.active then
+                enemyTick(enemy,p,.05)
+                count=count+1
+                if hp<=0 then break end
+            end
+        end
+        if hp>0 and count<caps[wave] and spawnIn<=0 then
+            local brute=wave>1 and spawned% (wave==2 and 4 or 3)==1
+            if spawn(p,brute) or spawn(p,not brute and wave>1) then
+                spawned, spawnIn = spawned+1, spawnIntervals[wave]
+            end
+        end
+    end
+    if hp<=0 then finish("failed","OUT OF HEALTH"); return end
+    if waveTime>=waveLength and waveKills>=quotas[wave] then advance(); return end
+    if waveTime>=waveLength+overtime then finish("failed","KILL GOAL MISSED"); return end
+    local extra = waveTime>=waveLength
+    local remaining = math.ceil((extra and waveLength+overtime or waveLength)-waveTime)
+    local goal = goals[wave] and " / "..goals[wave] or ""
+    show("WAVE "..wave.."/3 | "..(extra and "OT " or "")..remaining.."s | HP "..hp.."/6"..
+        (invulnerable>.75 and "  HIT!" or "").."\nCUT "..waveKills.."/"..quotas[wave]..
+        " | XP "..xp..goal.."\nLV "..level.." | POWER "..power.." | REACH "..string.format("%.2f",reach).."m")
+end
+
+reportBoot(name)
+installDiagnostics(name, function()
+    return "state="..state.." wave="..tostring(wave).." hp="..tostring(hp)..
+        " kills="..tostring(kills).." origin="..tostring(origin~=nil)
+end)

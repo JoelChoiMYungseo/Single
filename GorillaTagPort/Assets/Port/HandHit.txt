@@ -1,0 +1,114 @@
+-- Check the swept hand path so a fast hit can cross the panel between ticks.
+local previousLeft, previousRight
+local reported = {}
+local lastReported = {}
+local trackingState
+local build = "1.3.1-qa"
+local function trace(name, event, detail)
+    print("[SINGLE QA] " .. name .. " " .. event .. (detail and " " .. detail or ""))
+end
+
+local function traceOnce(name, event, detail)
+    local key = event .. (detail or "")
+    if reported[key] then return end
+    reported[key] = true
+    trace(name, event, detail)
+end
+
+local function traceLimited(name, event, detail, interval)
+    local key = name .. ":" .. event
+    local now = os.clock()
+    if lastReported[key] and now-lastReported[key] < (interval or 10) then return end
+    lastReported[key] = now
+    trace(name, event, detail)
+end
+
+local function positionText(p)
+    return string.format("%.2f,%.2f,%.2f", p.x, p.y, p.z)
+end
+
+local function playerReady(name)
+    if LocalPlayer == nil or LocalPlayer.bodyPosition == nil then
+        traceOnce(name, "WAIT_PLAYER")
+        return false
+    end
+    if LocalPlayer.isInVStump then
+        traceOnce(name, "WAIT_IN_LOBBY")
+        return false
+    end
+    traceOnce(name, "IN_MAP")
+    local tracked = (LocalPlayer.leftHandPosition and "L" or "-") ..
+        (LocalPlayer.rightHandPosition and "R" or "-")
+    if trackingState ~= tracked then
+        trackingState = tracked
+        trace(name, tracked=="LR" and "TRACKING_READY" or "TRACKING_LOST", "hands=" .. tracked)
+    end
+    if LocalPlayer.leftHandPosition == nil and LocalPlayer.rightHandPosition == nil then
+        traceOnce(name, "NO_HAND_TRACKING")
+    end
+    return true
+end
+local function handHitsPanel(center)
+    local left, right = LocalPlayer.leftHandPosition, LocalPlayer.rightHandPosition
+    local function crosses(previous, current)
+        if not center or not previous or not current then return false end
+        local offset, movement = center - previous, current - previous
+        local length = movement:length()
+        if length < .025 or length > .9 or offset:length() <= .36 then return false end
+        local fraction = math.max(0, math.min(1, offset:dot(movement) / (length * length)))
+        return (offset - movement * fraction):length() <= .36
+    end
+    local hit = crosses(previousLeft, left) or crosses(previousRight, right)
+    previousLeft, previousRight = left, right
+    return hit
+end
+
+local function clearHandHit()
+    previousLeft, previousRight = nil, nil
+end
+
+local function reportBoot(name)
+    trace(name, "BOOT", "build=" .. build)
+end
+
+-- One protected tick per frame. A fault stops this run to avoid replaying a
+-- partially completed attack/reset. Re-entering the room starts a clean script.
+local function installDiagnostics(mapName, readState)
+    local run = tick
+    local faulted, previousClock = false, nil
+    local nextHeartbeat = 0
+    tick = function(frameDt)
+        if faulted then return end
+        local name = type(mapName)=="function" and mapName() or mapName
+        local ok, message = pcall(function()
+            local now = os.clock()
+            local elapsed = previousClock and now-previousClock or 0
+            previousClock = now
+            if elapsed > .25 then
+                traceLimited(name, "FRAME_GAP", string.format("seconds=%.3f", elapsed))
+            end
+            if now >= nextHeartbeat then
+                nextHeartbeat = now+15
+                local body = LocalPlayer and LocalPlayer.bodyPosition
+                trace(name, "HEARTBEAT", "build=" .. build .. " " .. readState() ..
+                    " body=" .. (body and positionText(body) or "missing"))
+            end
+            run(frameDt)
+        end)
+        if not ok then
+            faulted = true
+            trace(name, "RUNTIME_ERROR", "build=" .. build .. " " .. tostring(message))
+            trace(name, "RUN_STOPPED", "save log and rejoin room")
+            -- Best-effort feedback even if the gameplay label caused the fault.
+            pcall(function()
+                for i=1,5 do
+                    local key = name=="Samurai" and "SamuraiStatus_"..i or
+                        (name=="Tower" and (i==1 and "TowerStatus" or "TowerStatus_L"..i) or name.."Status")
+                    local label = GameObject.findGameObject(key)
+                    if label then label:setText("SCRIPT ERROR\nSAVE QUEST LOG - REJOIN ROOM") end
+                    if name~="Samurai" and name~="Tower" then break end
+                end
+            end)
+        end
+    end
+end

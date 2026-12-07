@@ -1,0 +1,303 @@
+-- Check the swept hand path so a fast hit can cross the panel between ticks.
+local previousLeft, previousRight
+local reported = {}
+local lastReported = {}
+local trackingState
+local build = "1.3.2-qa"
+local function trace(name, event, detail)
+    print("[SINGLE QA] " .. name .. " " .. event .. (detail and " " .. detail or ""))
+end
+
+local function traceOnce(name, event, detail)
+    local key = event .. (detail or "")
+    if reported[key] then return end
+    reported[key] = true
+    trace(name, event, detail)
+end
+
+local function traceLimited(name, event, detail, interval)
+    local key = name .. ":" .. event
+    local now = os.clock()
+    if lastReported[key] and now-lastReported[key] < (interval or 10) then return end
+    lastReported[key] = now
+    trace(name, event, detail)
+end
+
+local function positionText(p)
+    return string.format("%.2f,%.2f,%.2f", p.x, p.y, p.z)
+end
+
+local function playerReady(name)
+    if LocalPlayer == nil or LocalPlayer.bodyPosition == nil then
+        traceOnce(name, "WAIT_PLAYER")
+        return false
+    end
+    if LocalPlayer.isInVStump then
+        traceOnce(name, "WAIT_IN_LOBBY")
+        return false
+    end
+    traceOnce(name, "IN_MAP")
+    local tracked = (LocalPlayer.leftHandPosition and "L" or "-") ..
+        (LocalPlayer.rightHandPosition and "R" or "-")
+    if trackingState ~= tracked then
+        trackingState = tracked
+        trace(name, tracked=="LR" and "TRACKING_READY" or "TRACKING_LOST", "hands=" .. tracked)
+    end
+    if LocalPlayer.leftHandPosition == nil and LocalPlayer.rightHandPosition == nil then
+        traceOnce(name, "NO_HAND_TRACKING")
+    end
+    return true
+end
+local function handHitsPanel(center)
+    local left,right=LocalPlayer.leftHandPosition,LocalPlayer.rightHandPosition
+    local function crosses(previous,current)
+        if not previous or not current then return false end
+        local move=current-previous
+        if move:length()<.01 or move:length()>.9 then return false end
+        if math.abs(previous.z-center.z)<=.10 then return false end
+        local dz=move.z
+        if math.abs(dz)<.001 then return false end
+        local fraction=(center.z-previous.z)/dz
+        if fraction<0 or fraction>1 then return false end
+        local hit=previous+move*fraction-center
+        return math.abs(hit.x)<=.34 and math.abs(hit.y)<=.20
+    end
+    local hit=crosses(previousLeft,left) or crosses(previousRight,right)
+    previousLeft,previousRight=left,right
+    return hit
+end
+
+local function clearHandHit()
+    previousLeft, previousRight = nil, nil
+end
+
+local function reportBoot(name)
+    trace(name, "BOOT", "build=" .. build)
+end
+
+-- One protected tick per frame. A fault stops this run to avoid replaying a
+-- partially completed attack/reset. Re-entering the room starts a clean script.
+local function installDiagnostics(mapName, readState)
+    local run = tick
+    local faulted, previousClock = false, nil
+    local nextHeartbeat = 0
+    tick = function(frameDt)
+        if faulted then return end
+        local name = type(mapName)=="function" and mapName() or mapName
+        local ok, message = pcall(function()
+            local now = os.clock()
+            local elapsed = previousClock and now-previousClock or 0
+            previousClock = now
+            if elapsed > .25 then
+                traceLimited(name, "FRAME_GAP", string.format("seconds=%.3f", elapsed))
+            end
+            if now >= nextHeartbeat then
+                nextHeartbeat = now+15
+                local body = LocalPlayer and LocalPlayer.bodyPosition
+                trace(name, "HEARTBEAT", "build=" .. build .. " " .. readState() ..
+                    " body=" .. (body and positionText(body) or "missing"))
+            end
+            run(frameDt)
+        end)
+        if not ok then
+            faulted = true
+            trace(name, "RUNTIME_ERROR", "build=" .. build .. " " .. tostring(message))
+            trace(name, "RUN_STOPPED", "save log and rejoin room")
+            -- Best-effort feedback even if the gameplay label caused the fault.
+            pcall(function()
+                for i=1,5 do
+                    local key = name=="Samurai" and "SamuraiStatus_"..i or
+                        (name=="Tower" and (i==1 and "TowerStatus" or "TowerStatus_L"..i) or name.."Status")
+                    local label = GameObject.findGameObject(key)
+                    if label then label:setText("SCRIPT ERROR\nSAVE LOG AND REJOIN ROOM") end
+                    if name~="Samurai" and name~="Tower" then break end
+                end
+            end)
+        end
+    end
+end
+
+-- Frozen single-player baseline from the shipped 1.3.1 package, with explicit recovery.
+local Trial={name="Survivor",state="ready",level=1,score=0,health=3,time=0}
+local objects,alive={},{}
+local origin,lastClock,lastBody,lastText=nil,nil,nil,nil
+local cooldown,invulnerable=0,0
+local lastProgress,nearestDistance=0,0
+local trackingPaused,missingPaused=false,false
+local panelPosition=nil
+local required={"PortOrigin","SurvivorStatus","HandPanel","HandPanelLabel"}
+for i=1,8 do table.insert(required,"Enemy_"..i) end
+local function object(name)
+    if not objects[name] then objects[name]=GameObject.findGameObject(name) end
+    return objects[name]
+end
+local function show(text)
+    local label=object("SurvivorStatus")
+    if label and text~=lastText then label:setText(text); lastText=text end
+end
+local function world(x,y,z) return origin+Vec3.new(x,y,z) end
+local function localBody() return LocalPlayer.bodyPosition-origin end
+local function insideEntry(p)
+    return math.abs(p.x)<=3 and math.abs(p.y-1.2)<=2.1 and math.abs(p.z-4)<=2
+end
+local function panel(visible)
+    local plate,label=object("HandPanel"),object("HandPanelLabel")
+    if plate then plate:setVisibility(visible) end
+    if label then label:setVisibility(visible) end
+    if not visible or not plate or not label then return end
+    plate.position=panelPosition
+    label.position=panelPosition+Vec3.new(0,0,.09)
+    label:setText(Trial.level<3 and "SWIPE FOR\nNEXT LEVEL" or "SWIPE TO\nREPLAY")
+end
+local function sceneReady()
+    for _,name in ipairs(required) do
+        if not object(name) then
+            traceLimited("Survivor","OBJECT_MISSING",name,5)
+            show("MAP OBJECT MISSING\n"..name.."\nREJOIN AFTER MAP UPDATE")
+            missingPaused=true
+            return false
+        end
+    end
+    if missingPaused then
+        trace("Survivor","OBJECTS_RECOVERED"); missingPaused=false
+        clearHandHit(); lastClock=nil; lastBody=nil
+    end
+    if not origin then
+        origin=object("PortOrigin").position
+        panelPosition=world(0,1.4,4)
+        trace("Survivor","ORIGIN_READY",positionText(origin))
+    end
+    return true
+end
+local function begin(reason)
+    Trial.state="running"; Trial.time=0; Trial.score=0; Trial.health=3
+    cooldown=0; invulnerable=0; lastProgress=0
+    clearHandHit(); panel(false)
+    setPlayerPosition(world(0,1.2,5),false)
+    lastBody=LocalPlayer.bodyPosition
+    for i=1,8 do
+        alive[i]=i<=2+Trial.level*2
+        local enemy=object("Enemy_"..i)
+        enemy.position=world(i%2==0 and -10 or 10,1,10+i*2)
+        enemy:setVisibility(alive[i])
+    end
+    trace("Survivor","START",reason.." level="..Trial.level.." target="..(2+Trial.level*2))
+    trace("Survivor","RESET_DONE")
+end
+local function fail(reason)
+    Trial.state="failed"; clearHandHit(); panel(false)
+    for i=1,8 do object("Enemy_"..i):setVisibility(false) end
+    trace("Survivor","FAIL",reason.." hp="..Trial.health.." score="..Trial.score)
+    setPlayerPosition(world(0,1.2,1.25),false)
+    lastBody=nil
+    show("TRY AGAIN - HP RESTORES TO 3\nRETURN TO THE GREEN ARROWS\nENTER THE START ZONE")
+end
+local function finish()
+    Trial.state="clear"; clearHandHit(); panel(true)
+    trace("Survivor","CLEAR","level="..Trial.level.." kills="..Trial.score)
+    trace("Survivor","PANEL_READY",positionText(panelPosition-origin))
+    startVibration(true,.3,.08); startVibration(false,.3,.08)
+end
+local function combat(dt)
+    cooldown=math.max(0,cooldown-dt)
+    invulnerable=math.max(0,invulnerable-dt)
+    local nearest,distance=nil,7
+    local body=LocalPlayer.bodyPosition
+    nearestDistance=math.huge
+    for i=1,8 do
+        if alive[i] then
+            local enemy=object("Enemy_"..i)
+            local delta=Vec3.new(body.x-enemy.position.x,0,body.z-enemy.position.z)
+            local d=delta:length()
+            nearestDistance=math.min(nearestDistance,d)
+            if d<distance then nearest=i; distance=d end
+            enemy.position=enemy.position+delta:getSafeNormal()*math.min(d,(.7+Trial.level*.35)*dt)
+            if d<.8 and invulnerable<=0 then
+                Trial.health=Trial.health-1; invulnerable=1
+                trace("Survivor","HIT","enemy="..i.." hp="..Trial.health)
+                startVibration(true,.3,.08)
+            end
+        end
+    end
+    if Trial.health<=0 then fail("health_depleted"); return end
+    if nearest and cooldown<=0 then
+        alive[nearest]=false; object("Enemy_"..nearest):setVisibility(false)
+        Trial.score=Trial.score+1
+        cooldown=math.max(.35,1.3-Trial.score*.1)
+        lastProgress=Trial.time
+        trace("Survivor","AUTO_ATTACK","enemy="..nearest.." kills="..Trial.score.." cooldown="..cooldown)
+        startVibration(false,.3,.08)
+    end
+    if Trial.score==2+Trial.level*2 then finish(); return end
+    if Trial.time-lastProgress>=12 then
+        traceLimited("Survivor","COMBAT_STALLED","kills="..Trial.score.." nearest="..nearestDistance,8)
+    end
+end
+function tick()
+    if not playerReady("Survivor") then
+        lastClock=nil; lastBody=nil; clearHandHit(); return
+    end
+    if not sceneReady() then lastClock=nil; lastBody=nil; return end
+    if LocalPlayer.leftHandPosition==nil or LocalPlayer.rightHandPosition==nil then
+        if not trackingPaused then trace("Survivor","INPUT_BLOCKED","hand_tracking_lost") end
+        trackingPaused=true; lastClock=nil; lastBody=nil; clearHandHit()
+        show("PAUSED - HAND TRACKING LOST\nBRING BOTH HANDS INTO VIEW\nPLAY RESUMES WHEN TRACKED")
+        return
+    end
+    if trackingPaused then trace("Survivor","INPUT_RECOVERED","hand_tracking_ready"); trackingPaused=false end
+    local now=os.clock()
+    local elapsed=lastClock and now-lastClock or 0
+    lastClock=now
+    if elapsed>.1 then
+        traceLimited("Survivor","INPUT_BLOCKED","frame_gap="..elapsed,5)
+        clearHandHit(); lastBody=LocalPlayer.bodyPosition
+        show("FRAME PAUSE - HOLD HANDS STILL\nKEEP INSIDE THE ARENA\nPLAY RESUMES NEXT FRAME")
+        return
+    end
+    local dt=math.max(0,elapsed)
+    if lastBody and (LocalPlayer.bodyPosition-lastBody):length()>3 then
+        traceLimited("Survivor","INPUT_BLOCKED","body_pose_jump",5)
+        clearHandHit(); lastBody=LocalPlayer.bodyPosition; return
+    end
+    lastBody=LocalPlayer.bodyPosition
+    if Trial.state=="ready" then
+        panel(false)
+        for i=1,8 do object("Enemy_"..i):setVisibility(false) end
+        show("WALK THROUGH THE GREEN ARROWS\nMOVE TO DODGE RED ENEMIES\nAUTO ATTACK INSIDE 7 METRES")
+        if insideEntry(localBody()) then begin("entry")
+        else traceLimited("Survivor","WAIT_ENTRY",positionText(localBody()),10) end
+        return
+    end
+    if Trial.state=="failed" then
+        show("TRY AGAIN - HP RESTORES TO 3\nRETURN TO THE GREEN ARROWS\nENTER THE START ZONE")
+        if insideEntry(localBody()) then trace("Survivor","RESTART","level="..Trial.level); begin("retry") end
+        return
+    end
+    if Trial.state=="clear" then
+        panel(true)
+        show(Trial.level<3 and "LEVEL CLEAR - RETURN TO ENTRY\nSWIPE THE VISIBLE AMBER PANEL\nEITHER HAND STARTS NEXT LEVEL"
+            or "ALL 3 LEVELS CLEAR\nRETURN TO THE AMBER PANEL\nSWIPE WITH EITHER HAND TO REPLAY")
+        if handHitsPanel(panelPosition) then
+            trace("Survivor","PANEL_HIT")
+            trace("Survivor",Trial.level<3 and "NEXT_LEVEL" or "REPLAY")
+            Trial.level=Trial.level%3+1
+            begin("panel")
+        else traceLimited("Survivor","PANEL_WAIT","swipe_visible_panel_at_entry",10) end
+        return
+    end
+    local p=localBody()
+    if p.y< -3 or math.abs(p.x)>13 or p.z<1 or p.z>29 then fail("out_of_bounds"); return end
+    Trial.time=Trial.time+dt
+    combat(dt)
+    if Trial.state=="running" then
+        local stats="L"..Trial.level.." | HP "..Trial.health.." | KILLS "..Trial.score.."/"..(2+Trial.level*2)
+        if Trial.time-lastProgress>=12 then
+            show(stats.."\nWALK TOWARD A RED ENEMY\nAUTO ATTACK NEEDS RANGE UNDER 7M")
+        elseif invulnerable>0 then show(stats.."\nHIT - MOVE AWAY FROM THE ENEMY\nONE SECOND OF DAMAGE PROTECTION")
+        else show(stats.."\nKEEP MOVING TO DODGE ENEMIES\nAUTO ATTACK INSIDE 7 METRES") end
+    end
+end
+installDiagnostics("Survivor",function()
+    return "state="..Trial.state.." level="..Trial.level.." hp="..Trial.health.." kills="..Trial.score
+end)
+reportBoot("Survivor")

@@ -1,0 +1,17 @@
+Unity=6000.1.9f1
+Body pickup cue inside root radius .35m at scale .5
+Static signs use built-in LegacyRuntime.ttf and ASCII English
+Entry camera eye=(0,1.62,.75); text forward is +Z, readable front is -Z
+No gameplay source or colliders changed
+GestureGuide front=-Z, bounds=Center: (-2.50, 2.12, 6.19), Extents: (0.82, 0.10, 0.00), font=LegacyRuntime, text=SOLO  1.3.2-solo-qa
+SoloStep1 front=-Z, bounds=Center: (-2.50, 1.84, 6.19), Extents: (0.86, 0.14, 0.00), font=LegacyRuntime, text=1  PICK UP WITH RIGHT HAND / Touch the blue body mark
+SoloStep2 front=-Z, bounds=Center: (-2.50, 1.49, 6.19), Extents: (1.09, 0.13, 0.00), font=LegacyRuntime, text=2  BRING HANDS CLOSE, THEN SPREAD / Spread over 55 cm - powered for 5s
+SoloStep3 front=-Z, bounds=Center: (-2.50, 1.16, 6.19), Extents: (0.57, 0.13, 0.00), font=LegacyRuntime, text=3  THROW FORWARD / Into the green field
+SoloStep4 front=-Z, bounds=Center: (-2.50, 0.85, 6.19), Extents: (0.55, 0.10, 0.00), font=LegacyRuntime, text=4  AFTER CLEAR / Hit the hand panel for NEXT
+Ally bounds=Center: (0.00, 1.08, 7.01), Extents: (0.29, 0.39, 0.26)
+Pickup cue vertex count=900; all inside .35m
+05-hud-held: bounds=Center: (2.60, 1.46, 6.19), Extents: (1.45, 0.28, 0.00), lines=L1 | HELD | BUFF 5s / 2 BRING LEFT HAND TO RIGHT HAND / THEN SPREAD BOTH HANDS WIDE
+06-hud-tracking: bounds=Center: (2.60, 1.46, 6.19), Extents: (1.49, 0.28, 0.00), lines=HAND TRACKING LOST / BRING BOTH HANDS BACK INTO VIEW / WAIT, THEN PICK UP THE FRIEND
+07-hud-object-missing: bounds=Center: (2.60, 1.46, 6.19), Extents: (1.36, 0.28, 0.00), lines=ALLY OBJECT MISSING / CANNOT START THIS ROUND / RELOAD THE MAP AND TRY AGAIN
+08-hud-outside: bounds=Center: (2.60, 1.46, 6.19), Extents: (1.27, 0.28, 0.00), lines=LANDED OUTSIDE GREEN FIELD / PICK UP THE FRIEND AGAIN / THROW FORWARD INTO GREEN
+09-hud-combat: bounds=Center: (2.60, 1.46, 6.19), Extents: (1.61, 0.28, 0.00), lines=COMBAT IS TAKING TOO LONG / MOVE CLOSER AND WATCH THE FRIEND / IF STUCK, RESTART THIS ROUND

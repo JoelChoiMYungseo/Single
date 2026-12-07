@@ -1,0 +1,290 @@
+-- Campaign-owned bridge state. This fragment installs no tick/onEvent or transport.
+local CoopMagnetic = {}
+
+function CoopMagnetic.new()
+    return {stage=0, holder=0, partner=0, checkpoint=0, bridge=0,
+        hold=0, release=0, retry=0, elapsed=0, revision=0, resets=0}
+end
+
+function CoopMagnetic.config(finalPassage)
+    local base=finalPassage and 70 or 8
+    return {
+        finalPassage=finalPassage,
+        near=Vec3.new(-3,1.2,base+2), far=Vec3.new(3,1.2,base+(finalPassage and 8 or 16)),
+        nearSpawn=Vec3.new(0,1.2,base+3), farSpawn=Vec3.new(3,1.2,base+(finalPassage and 8 or 16)),
+        finish=Vec3.new(0,1.2,base+(finalPassage and 9 or 18)),
+        retryPanel=Vec3.new(-4.5,1.2,base+1),
+        prefix=finalPassage and "CoopFinal" or "CoopMagnetic",
+    }
+end
+
+local function magneticWithin(point,center,half)
+    return point and math.abs(point.x-center.x)<=half.x and
+        math.abs(point.y-center.y)<=half.y and math.abs(point.z-center.z)<=half.z
+end
+
+local function magneticTouches(player,point)
+    if not player or not player.bodyPosition or player.isInVStump then return false end
+    if (player.bodyPosition-point):length()>1.8 then return false end
+    local left,right=player.leftHandPosition,player.rightHandPosition
+    return (left and (left-point):length()<=.65) or (right and (right-point):length()<=.65) or false
+end
+
+local function magneticChange(state,stage,bridge)
+    state.stage=stage
+    state.bridge=bridge
+    state.hold=0
+    state.release=0
+    state.revision=state.revision+1
+end
+
+function CoopMagnetic.retry(state)
+    state.resets=state.resets+1
+    state.retry=1.5
+    magneticChange(state,state.checkpoint==1 and 2 or 0,0)
+    if state.checkpoint==0 then state.holder=0; state.partner=0 end
+    return "retry"
+end
+
+-- players is exactly the campaign's two SDK participants. Missing partner pauses.
+-- Positions supplied here are relative to PortOrigin, including both hand poses.
+function CoopMagnetic.step(state,config,players,dt)
+    if #players~=2 or not players[1].bodyPosition or not players[2].bodyPosition then return "paused" end
+    dt=math.max(0,math.min(dt,.1))
+    state.elapsed=state.elapsed+dt
+    if state.retry>0 then state.retry=math.max(0,state.retry-dt); return end
+    if state.stage==3 then return "complete" end
+    local holder,partner
+    for _,player in ipairs(players) do
+        if player.playerID==state.holder then holder=player end
+        if player.playerID==state.partner then partner=player end
+    end
+    if state.stage>0 and (not holder or not partner) then
+        -- Replacement participants replay the nearest safe subsection.
+        state.checkpoint=0
+        return CoopMagnetic.retry(state)
+    end
+    for _,player in ipairs(players) do
+        local p=player.bodyPosition
+        if p.y<.35 or math.abs(p.x)>5.8 then return CoopMagnetic.retry(state) end
+    end
+    if state.stage==0 then
+        local candidate,other
+        for index,player in ipairs(players) do
+            if magneticTouches(player,config.near) then candidate=player; other=players[3-index]; break end
+        end
+        if candidate and other.bodyPosition.z<config.near.z+4 then
+            if state.holder~=candidate.playerID then state.hold=0 end
+            state.holder=candidate.playerID
+            state.partner=other.playerID
+            state.hold=state.hold+dt
+            if state.hold>=.6 then magneticChange(state,1,1); return "outbound_open" end
+        else state.hold=0 end
+        return
+    end
+    if state.stage==1 then
+        if magneticTouches(holder,config.near) then state.release=0 else state.release=math.min(.5,state.release+dt) end
+        if state.release>.45 then return CoopMagnetic.retry(state) end
+        -- A single participant cannot both hold the near control and unlock remotely.
+        if magneticTouches(partner,config.far) then
+            state.hold=state.hold+dt
+            if state.hold>=.4 then
+                state.checkpoint=1
+                magneticChange(state,2,0)
+                return "swap_roles"
+            end
+        else state.hold=0 end
+        return
+    end
+    if magneticTouches(partner,config.far) then
+        state.release=0
+        state.hold=state.hold+dt
+        if state.hold>=.6 and state.bridge~=2 then
+            state.bridge=2
+            state.revision=state.revision+1
+            return "return_open"
+        end
+    else
+        state.hold=0
+        state.release=math.min(.5,state.release+dt)
+        if state.bridge==2 and state.release>.45 then return CoopMagnetic.retry(state) end
+    end
+    if state.bridge==2 and magneticWithin(holder.bodyPosition,config.finish,Vec3.new(4,2,1.6)) and
+        partner.bodyPosition.z>=config.far.z-1 then
+        magneticChange(state,3,3)
+        return "complete"
+    end
+end
+
+function CoopMagnetic.checkpoint(state,config,id)
+    if state.checkpoint==1 and id==state.partner then return config.farSpawn end
+    return config.nearSpawn
+end
+
+-- Campaign adapter. Both encounters share this model and one campaign PortNet.
+local magneticFirst=CoopMagnetic.new()
+local magneticExit=CoopMagnetic.new()
+local magneticConfig=CoopMagnetic.config(false)
+local magneticExitConfig=CoopMagnetic.config(true)
+local magneticRetryTouch=false
+local magneticModule={id=1,firstKey=20,lastKey=29,finalOpen=0}
+local function magneticActive()
+    if Adventure.state.stage==5 then return magneticExit,magneticExitConfig end
+    return magneticFirst,magneticConfig
+end
+local function magneticLog(event,detail)
+    trace("CoopMagnetic",event,detail)
+end
+local function magneticPoses()
+    local result={}
+    for _,player in ipairs(Adventure.players()) do
+        result[#result+1]={playerID=player.playerID,isInVStump=player.isInVStump,
+            bodyPosition=Adventure.localPosition(player),
+            leftHandPosition=player.leftHandPosition and player.leftHandPosition-Adventure.origin,
+            rightHandPosition=player.rightHandPosition and player.rightHandPosition-Adventure.origin}
+    end
+    return result
+end
+local function magneticInteger(value,low,high)
+    return type(value)=="number" and value==value and value%1==0 and value>=low and value<=high
+end
+local function magneticVector(value)
+    local ok,x,y,z=pcall(function() return value.x,value.y,value.z end)
+    return ok and type(x)=="number" and type(y)=="number" and type(z)=="number" and
+        x==x and y==y and z==z and math.abs(x)<1e9 and math.abs(y)<1e9 and math.abs(z)<1e9
+end
+local function magneticRead(rows,key)
+    local a,b=rows[key],rows[key+1]
+    if not a or not b or not magneticVector(a[1]) or not magneticVector(a[2]) or
+        not magneticVector(a[3]) or not magneticVector(b[1]) then return nil end
+    local role,progress,timing,stats=a[1],a[2],a[3],b[1]
+    if not magneticInteger(role.x,0,3) or not magneticInteger(role.y,0,1e7) or
+        not magneticInteger(role.z,0,1e7) or (role.y>0 and role.y==role.z) or
+        not magneticInteger(progress.x,0,1) or not magneticInteger(progress.y,0,3) or
+        not magneticInteger(progress.z,0,1e8) or not magneticInteger(stats.y,0,1e7) or
+        stats.x<0 or stats.x>86400 or timing.x<0 or timing.x>86400 or
+        timing.y<0 or timing.y>1 or timing.z<0 or timing.z>1.5 then return nil end
+    if role.x>0 and (role.y==0 or role.z==0) then return nil end
+    if role.x==1 and (progress.x~=0 or progress.y~=1) then return nil end
+    if role.x==2 and (progress.x~=1 or (progress.y~=0 and progress.y~=2)) then return nil end
+    if role.x==3 and (progress.x~=1 or progress.y~=3) then return nil end
+    if role.x==0 and progress.y~=0 then return nil end
+    return {stage=role.x,holder=role.y,partner=role.z,checkpoint=progress.x,bridge=progress.y,
+        revision=progress.z,hold=timing.x,release=timing.y,retry=timing.z,elapsed=stats.x,resets=stats.y}
+end
+function magneticModule.rows()
+    local rows={}
+    for index,state in ipairs({magneticFirst,magneticExit}) do
+        local key=20+(index-1)*2
+        rows[#rows+1]={key,Vec3.new(state.stage,state.holder,state.partner),
+            Vec3.new(state.checkpoint,state.bridge,state.revision),Vec3.new(state.hold,state.release,state.retry)}
+        rows[#rows+1]={key+1,Vec3.new(state.elapsed,state.resets,0),0,0}
+    end
+    return rows
+end
+function magneticModule.validate(rows)
+    return magneticRead(rows,20)~=nil and magneticRead(rows,22)~=nil
+end
+function magneticModule.apply(rows)
+    magneticFirst=magneticRead(rows,20)
+    magneticExit=magneticRead(rows,22)
+    magneticModule.finalOpen=magneticExit.stage==3 and 1 or 0
+end
+function magneticModule.reset(checkpointRetry)
+    magneticRetryTouch=false
+    if checkpointRetry then
+        local state=magneticActive()
+        -- retry() already committed the subsection before asking the manager to teleport.
+        if state.retry==0 then CoopMagnetic.retry(state) end
+    elseif Adventure.state.stage==5 then
+        magneticExit=CoopMagnetic.new()
+    else
+        magneticFirst=CoopMagnetic.new()
+        magneticExit=CoopMagnetic.new()
+    end
+    magneticModule.finalOpen=magneticExit.stage==3 and 1 or 0
+end
+function magneticModule.checkpointPosition(player)
+    local state,config=magneticActive()
+    return CoopMagnetic.checkpoint(state,config,player.playerID)
+end
+function magneticModule.update(dt)
+    local state,config=magneticActive()
+    local event=CoopMagnetic.step(state,config,magneticPoses(),dt)
+    if event and event~="paused" and event~="complete" then
+        magneticLog(event,"holder="..state.holder.." partner="..state.partner.." seconds="..string.format("%.1f",state.elapsed))
+        Adventure.changed()
+        Adventure.emitFeedback(11,Vec3.new(state.stage,state.bridge,state.revision),state.holder,state.partner)
+    end
+    if event=="retry" then Adventure.retry("magnetic checkpoint") end
+    if event=="complete" then
+        if Adventure.state.stage==1 then
+            magneticLog("FIRST_COOP_COMPLETE","seconds="..string.format("%.1f",state.elapsed))
+            Adventure.changed()
+            Adventure.complete(1)
+        elseif magneticModule.finalOpen==0 then
+            magneticModule.finalOpen=1
+            magneticLog("FINAL_PASSAGE_OPEN","roles swapped")
+            Adventure.changed()
+        end
+    end
+end
+function magneticModule.input(player,opcode)
+    if opcode~=1 then return end
+    local _,config=magneticActive()
+    local pose={bodyPosition=Adventure.localPosition(player),
+        leftHandPosition=player.leftHandPosition and player.leftHandPosition-Adventure.origin,
+        rightHandPosition=player.rightHandPosition and player.rightHandPosition-Adventure.origin}
+    if magneticTouches(pose,config.retryPanel) then
+        magneticLog("RETRY_PANEL","player="..player.playerID)
+        Adventure.retry("visible magnetic retry panel")
+    end
+end
+function magneticModule.localUpdate()
+    local _,config=magneticActive()
+    local pose={bodyPosition=Adventure.localPosition(LocalPlayer),
+        leftHandPosition=LocalPlayer.leftHandPosition and LocalPlayer.leftHandPosition-Adventure.origin,
+        rightHandPosition=LocalPlayer.rightHandPosition and LocalPlayer.rightHandPosition-Adventure.origin}
+    local touching=magneticTouches(pose,config.retryPanel)
+    if touching and not magneticRetryTouch then Adventure.request(1,1,0,0) end
+    magneticRetryTouch=touching
+end
+local function magneticRender(state,config)
+    local bridge=Adventure.object(config.prefix.."Bridge")
+    if bridge then
+        bridge:setCollision(state.bridge>0)
+        bridge:setVisibility(state.bridge>0)
+    end
+    local near=Adventure.object(config.prefix.."NearControlSurface")
+    local far=Adventure.object(config.prefix.."FarControlSurface")
+    if near then near:setColor(state.stage==1 and Vec3.new(.18,.85,.55) or Vec3.new(.05,.65,.7)) end
+    if far then far:setColor(state.stage>=2 and Vec3.new(.18,.85,.55) or Vec3.new(1,.75,.2)) end
+    for _,side in ipairs({"NearControl","FarControl"}) do
+        local active=side=="NearControl" and state.stage==1 or side=="FarControl" and state.stage==2
+        local mode=Adventure.paused and "StatePaused" or state.stage==3 and "StateLatched" or
+            active and "StateHeld" or "StateIdle"
+        for _,candidate in ipairs({"StateIdle","StateHeld","StateLatched","StatePaused"}) do
+            local visual=Adventure.object(config.prefix..side.."_"..string.sub(candidate,6))
+            if visual then visual:setVisibility(candidate==mode) end
+        end
+    end
+    local instruction
+    if state.retry>0 then instruction="CHECKPOINT SAVED | TRY AGAIN"
+    elseif state.stage==0 then instruction="ONE HOLDS THE TEAL HANDPRINT\nPARTNER CROSSES TO THE YELLOW HANDPRINT"
+    elseif state.stage==1 then instruction="KEEP HOLDING | PARTNER CROSSES\nTOUCH THE FAR YELLOW HANDPRINT"
+    elseif state.stage==2 then instruction="SWAP ROLES | FAR PARTNER HOLDS YELLOW\nFIRST HOLDER CROSSES AND JOINS"
+    else instruction="TOGETHER! FOLLOW THE GREEN PATH" end
+    local status=Adventure.object(config.prefix.."Status")
+    if status then status:setText(instruction) end
+    return instruction
+end
+function magneticModule.render()
+    local firstText=magneticRender(magneticFirst,magneticConfig)
+    local finalText=magneticRender(magneticExit,magneticExitConfig)
+    if Adventure.state.stage==1 then Adventure.status(firstText)
+    elseif Adventure.state.stage==5 then
+        Adventure.status(magneticModule.exitOpen() and "PASSAGE OPEN | CHARGE FRIEND TOGETHER\nTHROW AT THE EXIT TARGET, THEN BOTH ENTER" or finalText)
+    end
+end
+function magneticModule.exitOpen() return magneticExit.stage==3 end
+Adventure.register(magneticModule)

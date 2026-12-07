@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-19",
+  "version": "1.4.0-mp-qa",
+  "unity": "6000.1.9f1",
+  "sdkValidationMessages": 0,
+  "maxPlayers": 4,
+  "art": "existing Blender art preserved",
+  "colliders": "preserved",
+  "mock": "2/4 independent VMs PASS",
+  "luauCompile": "PASS",
+  "quest": "pending, no connected ADB devices",
+  "commonSHA256": "3BCDC95DB0F7C23DDFA91883338623C096E62756B9B9DDA6D9D03BDC087ABE9A",
+  "ruleSHA256": "DA095EAEE8A06DF1FB82F72D5C43176727CAB4E418702DD11CBBB4F4317351EF",
+  "assetSHA256": "889668192E5FEABAB2248D115875D01A10CDD6C85FD3718627030464B1EC3F09"
+}

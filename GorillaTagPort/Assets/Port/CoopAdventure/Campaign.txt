@@ -1,0 +1,347 @@
+-- All campaign fragments share this local table in one concatenated CUSTOM chunk.
+local Adventure = {
+    modules={}, objects={}, duo={0,0}, rescued=0, paused=true,
+    state={phase=0,stage=1,checkpoint=1,elapsed=0,revision=0,checkpointRevision=0},
+    friend={mode=0,ownerID=0,bufferID=0,buff=0,position=Vec3.new(0,.8,43),
+        velocity=Vec3.new(0,0,0),serial=0,target=0},
+    exitHit=0, exitSerial=0, readyMask=0,
+}
+local A=Adventure
+local publishTimer,lastClock,oldCheckpoint,oldRound=0,nil,-1,-1
+local previousPresence,previousHP=nil,0
+local lastStage,lastText,entryLatch,resetLatch=0,nil,false,false
+local checkpoints={Vec3.new(0,1.2,9),Vec3.new(0,1.2,29),Vec3.new(0,1.2,43),
+    Vec3.new(0,1.2,50),Vec3.new(0,1.2,72)}
+local readyPads={Vec3.new(-1.8,1.2,4),Vec3.new(1.8,1.2,4)}
+local net
+local function log(event,detail) trace("CoopAdventure",event,detail) end
+local function number(value,low,high)
+    return type(value)=="number" and value==value and value>=low and value<=high
+end
+local function vector(value,limit)
+    local ok,x,y,z=pcall(function() return value.x,value.y,value.z end)
+    return ok and number(x,-limit,limit) and number(y,-limit,limit) and number(z,-limit,limit)
+end
+function A.inside(p,c,half)
+    return p and math.abs(p.x-c.x)<=half.x and math.abs(p.y-c.y)<=half.y and math.abs(p.z-c.z)<=half.z
+end
+function A.object(key)
+    if not A.objects[key] then A.objects[key]=GameObject.findGameObject(key) end
+    return A.objects[key]
+end
+function A.world(x,y,z) return A.origin+Vec3.new(x,y,z) end
+function A.player(id)
+    for _,p in ipairs(net:players()) do if p.playerID==id then return p end end
+end
+function A.players()
+    local result={}
+    for slot=1,2 do
+        local p=A.player(A.duo[slot])
+        if p then table.insert(result,p) end
+    end
+    return result
+end
+function A.slot(player)
+    if not player then return nil end
+    for slot=1,2 do if A.duo[slot]==player.playerID then return slot end end
+end
+function A.partner(player)
+    local slot=A.slot(player)
+    return slot and A.player(A.duo[3-slot]) or nil
+end
+function A.localPosition(player)
+    return player and player.bodyPosition and player.bodyPosition-A.origin or nil
+end
+function A.authority() return net and net:isAuthority() end
+function A.status(text) A.instruction=text end
+function A.changed()
+    if not A.authority() then return end
+    A.state.revision=A.state.revision+1
+    publishTimer=0
+end
+function A.register(module)
+    assert(type(module.id)=="number" and module.id>=1 and module.id<=4,"module ID")
+    assert(not A.modules[module.id],"duplicate campaign module")
+    assert(module.firstKey==module.id*10+10 and module.lastKey==module.firstKey+9,"module keys")
+    A.modules[module.id]=module
+end
+function A.request(moduleID,opcode,a,b)
+    if not net.ready or not A.slot(LocalPlayer) or A.paused or A.state.phase~=1 then return false end
+    if not number(opcode,1,31) or opcode%1~=0 then return false end
+    return net:input(moduleID*32+opcode,a,b,0)
+end
+function A.emitFeedback(code,a,b,c)
+    if A.authority() and number(code,10,255) then return net:signal(code,a,b,c) end
+    return false
+end
+local function resetModule(id,retry)
+    local module=A.modules[id]
+    if module and module.reset then module.reset(retry) end
+end
+function A.complete(stage)
+    if not A.authority() or A.paused or A.state.phase~=1 or A.state.stage~=stage or stage>=5 then return false end
+    A.state.stage=stage+1
+    A.state.checkpoint=stage+1
+    A.instruction=nil
+    resetModule(stage+1,false)
+    A.changed()
+    log("STAGE_COMPLETE","stage="..stage.." checkpoint="..A.state.checkpoint)
+    net:signal(1,Vec3.new(A.state.stage,A.state.checkpoint,A.state.revision),0,0)
+    return true
+end
+function A.retry(reason)
+    if not A.authority() or A.state.phase~=1 or A.paused then return false end
+    A.state.checkpointRevision=A.state.checkpointRevision+1
+    A.state.stage=A.state.checkpoint
+    resetModule(A.state.stage,true)
+    if A.state.stage~=3 then resetModule(3,true) end
+    if A.state.stage==5 then A.exitHit=0 end
+    A.changed()
+    log("CHECKPOINT_RETRY","stage="..A.state.stage.." "..tostring(reason))
+    net:signal(2,Vec3.new(A.state.checkpointRevision,A.state.checkpoint,A.state.revision),0,0)
+    return true
+end
+function A.friendHit(targetID,throwerID,bufferID,serial)
+    if not A.authority() or A.paused or A.state.phase~=1 or not number(serial,1,1e8) then return false end
+    local thrower,buffer=A.player(throwerID),A.player(bufferID)
+    if not thrower or not buffer or not A.slot(thrower) or not A.slot(buffer) or throwerID==bufferID then return false end
+    if A.state.stage==5 and targetID==2 then
+        local magnetic=A.modules[1]
+        if not magnetic or not magnetic.exitOpen or not magnetic.exitOpen() or serial<=A.exitSerial then return false end
+        A.exitHit,A.exitSerial=1,serial
+        A.changed()
+        log("EXIT_TARGET","thrower="..throwerID.." partner="..bufferID)
+        return true
+    end
+    local module=A.modules[A.state.stage]
+    if module and module.friendHit then return module.friendHit(targetID,throwerID,bufferID,serial) end
+    return false
+end
+local function campaignRows()
+    local s,f=A.state,A.friend
+    local rows={
+        {1,Vec3.new(s.phase,s.stage,s.checkpoint),Vec3.new(s.elapsed,s.revision,s.checkpointRevision),
+            Vec3.new(A.duo[1],A.duo[2],A.paused and 1 or 0)},
+        {2,Vec3.new(A.rescued,A.exitHit,A.exitSerial),Vec3.new(A.readyMask,0,0),0},
+        {3,Vec3.new(f.mode,f.ownerID,f.bufferID),f.position,Vec3.new(f.buff,f.serial,f.target)},
+        {4,f.velocity,0,0},
+    }
+    for id=1,4 do
+        local module=A.modules[id]
+        if module and module.rows then
+            for _,row in ipairs(module.rows()) do
+                assert(row[1]>=module.firstKey and row[1]<=module.lastKey,"module snapshot key range")
+                table.insert(rows,row)
+            end
+        end
+    end
+    return rows
+end
+local function applySnapshot(rows,round)
+    local s,p,f,v=rows[1],rows[2],rows[3],rows[4]
+    if not s or not p or not f or not v then return false end
+    for _,row in ipairs({s,p,f}) do
+        if not vector(row[1],1e8) or not vector(row[2],1e8) then return false end
+    end
+    if not vector(s[3],1e8) or not vector(f[3],1e8) or not vector(v[1],200) then return false end
+    if not number(s[1].x,0,2) or s[1].x%1~=0 or not number(s[1].y,1,5) or s[1].y%1~=0 or
+        s[1].z~=s[1].y or not number(s[2].x,0,86400) or not number(s[2].y,0,1e8) or
+        not number(s[3].x,0,1e7) or not number(s[3].y,0,1e7) or
+        (s[3].x>0 and s[3].x==s[3].y) or not number(s[3].z,0,1) then return false end
+    if not number(p[1].x,0,1) or not number(p[1].y,0,1) or
+        not number(f[1].x,0,2) or not number(f[3].x,0,60) or not vector(f[2],200) then return false end
+    for _,module in pairs(A.modules) do
+        if module.validate and not module.validate(rows) then return false end
+    end
+    -- Signals are presentation only, so no signal can roll back these snapshots.
+    A.state={phase=s[1].x,stage=s[1].y,checkpoint=s[1].z,elapsed=s[2].x,
+        revision=s[2].y,checkpointRevision=s[2].z}
+    A.duo={s[3].x,s[3].y}
+    A.paused=s[3].z==1
+    A.rescued,A.exitHit,A.exitSerial=p[1].x,p[1].y,p[1].z
+    A.readyMask=p[2].x
+    A.friend={mode=f[1].x,ownerID=f[1].y,bufferID=f[1].z,position=f[2],
+        buff=f[3].x,serial=f[3].y,target=f[3].z,velocity=v[1]}
+    for _,module in pairs(A.modules) do if module.apply then module.apply(rows) end end
+    return true
+end
+local function begin()
+    net:newRound()
+    A.state={phase=1,stage=1,checkpoint=1,elapsed=0,revision=1,checkpointRevision=1}
+    A.rescued,A.exitHit,A.exitSerial=0,0,0
+    for id=1,4 do resetModule(id,false) end
+    A.changed()
+    log("START","players="..A.duo[1]..","..A.duo[2].." round="..net.round)
+end
+local function route(player,code,a,b)
+    if not A.slot(player) or A.paused then return end
+    local p=A.localPosition(player)
+    if code==1 and (A.state.phase==0 or A.state.phase==2) then
+        local slot=A.slot(player)
+        local center=readyPads[slot]
+        local hand=player.rightHandPosition
+        if not A.inside(p,center,Vec3.new(1.35,2,1.5)) and
+            not (hand and (hand-A.world(center.x,1.25,center.z)):length()<=.65) then return end
+        local bit=slot==1 and 1 or 2
+        if A.readyMask% (bit*2)<bit then A.readyMask=A.readyMask+bit; A.changed() end
+        if A.readyMask==3 then A.readyMask=0; begin() end
+        return
+    end
+    if code==2 then
+        if A.inside(p,Vec3.new(0,1.2,7),Vec3.new(1.3,2,1)) then A.retry("marked retry zone") end
+        return
+    end
+    if A.state.phase~=1 then return end
+    local id,opcode=math.floor(code/32),code%32
+    local module=A.modules[id]
+    if module and opcode>0 and module.input and
+        (A.state.stage==id or (module.always and A.state.stage>=3) or (id==1 and A.state.stage==5)) then
+        module.input(player,opcode,a,b)
+    end
+end
+local function refreshParticipants()
+    if not A.authority() then return end
+    local list=net:players()
+    for slot=1,2 do
+        if not A.player(A.duo[slot]) then
+            local replacement
+            for _,peer in ipairs(list) do if peer.playerID~=A.duo[3-slot] then replacement=peer; break end end
+            if replacement then
+                local old=A.duo[slot]
+                A.duo[slot]=replacement.playerID
+                A.changed()
+                log("PARTICIPANT","slot="..slot.." "..old.." -> "..replacement.playerID)
+            end
+        end
+    end
+    local present=#A.players()==2
+    if previousPresence~=present then
+        A.paused=not present
+        A.changed()
+        log(present and "PARTNER_READY" or "PARTNER_MISSING","stage="..A.state.stage)
+        if present and previousPresence==false and A.state.phase==1 then A.retry("partner returned") end
+        previousPresence=present
+    end
+end
+net=PortNet.new({
+    tag="SingleCoopAdventure",
+    log=log,
+    onAuthority=function(localAuthority)
+        if localAuthority then previousPresence=nil; publishTimer=0 end
+        log("CAMPAIGN_AUTHORITY",tostring(localAuthority))
+    end,
+    onSnapshot=function(rows,round)
+        local accepted=applySnapshot(rows,round)
+        if not accepted then log("SNAPSHOT_REJECT","campaign or module"); net:requestSync() end
+        return accepted
+    end,
+    onInput=route,
+    onSignal=function(code,a,b,c,round)
+        if round~=net.round then return end
+        if code<=9 then
+            log("FEEDBACK","code="..code)
+            if code==2 and A.slot(LocalPlayer) then startVibration(false,.25,.08) end
+        else
+            for _,module in pairs(A.modules) do
+                if module.feedback then module.feedback(code,a,b,c,round) end
+            end
+        end
+    end,
+})
+A.net=net
+A.snapshotRows=campaignRows
+A.applySnapshot=applySnapshot
+
+function A.update(frameDt)
+    if not A.origin then
+        local marker=A.object("PortOrigin")
+        if not marker then return end
+        A.origin=marker.position
+    end
+    local now=os.clock()
+    local raw=type(frameDt)=="number" and frameDt or (lastClock and now-lastClock or 0)
+    lastClock=now
+    local dt=math.max(0,math.min(raw,.05))
+    A.motionValid=raw>0 and raw<=.1
+    net:tick(dt)
+    if not LocalPlayer or LocalPlayer.isInVStump or not LocalPlayer.bodyPosition then
+        entryLatch,resetLatch=false,false
+        oldCheckpoint,oldRound=-1,-1
+        return
+    end
+    if A.authority() then
+        refreshParticipants()
+        if A.state.phase==1 and not A.paused then
+            A.state.elapsed=A.state.elapsed+dt
+            for id=1,4 do
+                local module=A.modules[id]
+                if module and module.update and (id==A.state.stage or (module.always and A.state.stage>=3) or (id==1 and A.state.stage==5)) then
+                    module.update(dt)
+                end
+            end
+            for _,player in ipairs(A.players()) do
+                local p=A.localPosition(player)
+                if p.y< -2.5 or math.abs(p.x)>17 or p.z< -4 or p.z>94 then
+                    A.retry("fall or out of map")
+                    break
+                end
+            end
+            if A.state.stage==5 and A.exitHit==1 then
+                local arrived=true
+                for _,player in ipairs(A.players()) do
+                    if not A.inside(A.localPosition(player),Vec3.new(0,1.2,85),Vec3.new(4,2.5,2)) then arrived=false end
+                end
+                if arrived then A.state.phase=2; A.changed(); log("CLEAR","seconds="..math.floor(A.state.elapsed)) end
+            end
+        end
+        publishTimer=publishTimer-dt
+        if publishTimer<=0 then net:publish(campaignRows()); publishTimer=.35 end
+    end
+    if net.ready then
+        local slot=A.slot(LocalPlayer)
+        if slot and A.state.phase==1 and (oldRound~=net.round or oldCheckpoint~=A.state.checkpointRevision) then
+            local module=A.modules[A.state.stage==5 and 1 or A.state.stage]
+            local custom=module and module.checkpointPosition and module.checkpointPosition(LocalPlayer)
+            local p=custom or (checkpoints[A.state.checkpoint]+Vec3.new(slot==1 and -.8 or .8,0,0))
+            setPlayerPosition(A.origin+p,false)
+            log("CHECKPOINT_APPLIED","stage="..A.state.checkpoint)
+        end
+        oldRound,oldCheckpoint=net.round,A.state.checkpointRevision
+        if slot and not A.paused then
+            local pos=A.localPosition(LocalPlayer)
+            local atPad=A.inside(pos,readyPads[slot],Vec3.new(1.35,2,1.5))
+            local hand=LocalPlayer.rightHandPosition
+            local touch=hand and (hand-A.world(readyPads[slot].x,1.25,readyPads[slot].z)):length()<=.65
+            if (A.state.phase==0 or A.state.phase==2) and (atPad or touch) then
+                net:input(1,0,0,0)
+            end
+            local reset=A.inside(pos,Vec3.new(0,1.2,7),Vec3.new(1.3,2,1))
+            if reset and not resetLatch and A.state.phase==1 then net:input(2,0,0,0) end
+            resetLatch=reset
+            if A.state.phase==1 then
+                for id=1,4 do
+                    local module=A.modules[id]
+                    if module and module.localUpdate and (id==A.state.stage or (module.always and A.state.stage>=3) or (id==1 and A.state.stage==5)) then
+                        module.localUpdate(dt)
+                    end
+                end
+            end
+        end
+    end
+    for _,module in pairs(A.modules) do if module.render then module.render(dt) end end
+    local exitGate=A.object("CoopExitGate")
+    if exitGate then exitGate:setVisibility(A.exitHit~=1); exitGate:setCollision(A.exitHit~=1) end
+    local text
+    if not net.ready then text="CONNECTING THE FACTORY\nWAIT FOR YOUR PARTNER"
+    elseif A.paused then text="PARTNER NEEDED\nPROGRESS SAVED AT CHECKPOINT"
+    elseif A.state.phase==0 then text="RESCUE YOUR SQUISHY FRIEND\nBOTH ENTER A COLORED READY CIRCLE"
+    elseif A.state.phase==2 then text="FRIEND RESCUED!\nBOTH REACHED THE EXIT\nRETURN TO READY CIRCLES TO REPLAY"
+    else text="FACTORY "..A.state.stage.."/5\n"..(A.instruction or "FOLLOW THE GREEN PATH") end
+    if lastText~=text then
+        for _,key in ipairs({"CoopStatus","CoopExitStatus"}) do
+            local board=A.object(key)
+            if board then board:setText(text) end
+        end
+        lastText=text
+    end
+end

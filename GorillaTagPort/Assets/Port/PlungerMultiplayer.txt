@@ -1,0 +1,354 @@
+-- HandHit -> MultiplayerCommon -> PlungerMultiplayer. No TrialCommon lifecycle.
+local race={round=0,players={}}
+local net,origin,anchor,previousHand,previousClock
+local cooldown,publishClock,nonce=0,0,0
+local pending,seenRound,seenStage,seenStatus={},-1,-1,-1
+local objects,lastText,panelPosition={},nil,nil
+local committed={round=0,players={}}
+local recovering=false
+local handHistory={}
+local function log(event,detail) trace("Plunger",event,detail) end
+local function object(name)
+    if not objects[name] then objects[name]=GameObject.findGameObject(name) end
+    return objects[name]
+end
+local function integer(value,low,high)
+    return type(value)=="number" and value==value and value>=low and value<=high and value%1==0
+end
+local function finite(value)
+    return type(value)=="number" and value==value and math.abs(value)<1000000
+end
+local function vector(value)
+    if type(value)~="table" and type(value)~="userdata" then return false end
+    local ok,x,y,z=pcall(function() return value.x,value.y,value.z end)
+    return ok and finite(x) and finite(y) and finite(z)
+end
+local function inside(point,center,half)
+    return point and math.abs(point.x-center.x)<=half.x and
+        math.abs(point.y-center.y)<=half.y and math.abs(point.z-center.z)<=half.z
+end
+local function position(player) return player.bodyPosition-origin end
+local function inEntry(player)
+    return inside(position(player),Vec3.new(0,1.2,4),Vec3.new(3,2.1,2))
+end
+local function count(mask)
+    local total=0
+    for i=0,4 do total=total+math.floor(mask/2^i)%2 end
+    return total
+end
+local function findPlayer(id)
+    for _,player in ipairs(net:players()) do if player.playerID==id then return player end end
+end
+local function clearInput(reason)
+    if anchor then log("LATCH_CANCEL",reason) end
+    anchor=nil; previousHand=nil; cooldown=0
+    local marker=object("AimMarker")
+    if marker then marker:setVisibility(false) end
+end
+local function encode(row)
+    return Vec3.new(row.id,row.stage,row.status),Vec3.new(row.mask,row.place,row.ack),
+        Vec3.new(row.cooldown,row.revision,0)
+end
+local function decode(a,b,c)
+    if not vector(a) or not vector(b) or not vector(c) or not integer(a.x,1,1000000000) or
+        not integer(a.y,1,3) or not integer(a.z,1,4) or not integer(b.x,0,31) or
+        not integer(b.y,0,4) or not integer(b.z,0,1000000000) or
+        c.x<0 or c.x>1 or not integer(c.y,1,1000000000) or c.z~=0 then return end
+    if a.z==3 and (a.y~=3 or b.y==0 or count(b.x)<4) then return end
+    if a.z==2 and (a.y==3 or count(b.x)<a.y+1) then return end
+    return {id=a.x,stage=a.y,status=a.z,mask=b.x,place=b.y,ack=b.z,cooldown=c.x,revision=c.y}
+end
+local function publish()
+    local rows={{1,race.round,0,0}}
+    local ids={}
+    for id in pairs(race.players) do ids[#ids+1]=id end
+    table.sort(ids)
+    for slot,id in ipairs(ids) do
+        local a,b,c=encode(race.players[id])
+        rows[#rows+1]={100+slot,a,b,c}
+    end
+    net:publish(rows)
+end
+local function changed(row,event)
+    row.revision=row.revision+1
+    log(event,"player="..row.id.." stage="..row.stage.." revision="..row.revision)
+    local a,b,c=encode(row)
+    if not net:signal(1,a,b,c) then log("SIGNAL_QUEUE_FULL","snapshot_recovers") end
+    publish()
+end
+local function snapshot(rows,round)
+    local header,decoded,used=nil,{},{}
+    for key,row in pairs(rows) do
+        if key==1 then
+            if header or row[1]~=round or row[2]~=0 or row[3]~=0 then return false end
+            header=true
+        elseif integer(key,101,104) then
+            local value=decode(row[1],row[2],row[3])
+            if not value or used[value.id] then log("SNAPSHOT_INVALID"); return false end
+            used[value.id]=true; decoded[value.id]=value
+        else log("SNAPSHOT_INVALID"); return false end
+    end
+    if not header then return false end
+    committed={round=round,players={}}
+    for id,row in pairs(decoded) do
+        local copy={}
+        for key,value in pairs(row) do copy[key]=value end
+        committed.players[id]=copy
+    end
+    if race.round~=round or recovering then race={round=round,players={}}; recovering=false end
+    for id,row in pairs(decoded) do
+        local current=race.players[id]
+        if not current or row.revision>=current.revision then race.players[id]=row end
+    end
+    return true
+end
+local function signal(code,a,b,c,round)
+    if code~=1 or round~=race.round then return end
+    local row=decode(a,b,c)
+    if not row then log("SIGNAL_INVALID"); return end
+    local current=race.players[row.id]
+    if not current or row.revision>current.revision then race.players[row.id]=row end
+end
+local function allFinished()
+    local total=0
+    for _,row in pairs(race.players) do
+        total=total+1
+        if row.status~=3 and row.status~=4 then return false end
+    end
+    return total>0
+end
+local function rememberHand(player)
+    local id=player.playerID
+    local hand,rotation=player.rightHandPosition,player.rightHandRotation
+    if not hand or not rotation then handHistory[id]={}; return end
+    local samples=handHistory[id] or {}
+    handHistory[id]=samples
+    local now=os.clock()
+    local previous=samples[#samples]
+    local flick=false
+    if previous then
+        local elapsed=now-previous.time
+        if elapsed>0 and elapsed<=.15 then
+            local velocity=(hand-previous.hand)/elapsed
+            flick=velocity:length()<=20 and velocity:dot(Vec3.rotate(Vec3.new(0,0,1),rotation))>1.4
+        end
+    end
+    samples[#samples+1]={time=now,hand=Vec3.new(hand.x,hand.y,hand.z),flick=flick}
+    while samples[1] and now-samples[1].time>3.5 do table.remove(samples,1) end
+end
+local function releaseEvidence(player,point,initial,stretch)
+    local samples=handHistory[player.playerID] or {}
+    local now=os.clock()
+    for i=#samples,1,-1 do
+        local release=samples[i]
+        local distance=(point-release.hand):length()
+        if now-release.time<=.8 and distance-initial>.17 and math.abs(distance-(initial+stretch))<=.8 then
+            for j=i-1,1,-1 do
+                local latch=samples[j]
+                if latch.flick and math.abs((point-latch.hand):length()-initial)<=.35 and
+                    distance-(point-latch.hand):length()>.17 then return release.hand end
+            end
+        end
+    end
+end
+local function input(player,code,a,b,c)
+    if not origin or not net:isAuthority() then return end
+    local row=race.players[player.playerID]
+    if code==2 then
+        if not row or row.status~=2 or a~=row.stage then return end
+        row.stage=row.stage+1; row.mask=0; row.status=1; row.cooldown=0
+        changed(row,"NEXT_STAGE"); return
+    end
+    if code==3 then
+        if player.playerID~=LocalPlayer.playerID or not allFinished() then return end
+        race={players={},round=net:newRound()}
+        log("RESTART","round="..race.round); publish(); return
+    end
+    if code~=1 or not row or row.status~=1 or not integer(a,10,34) or
+        not vector(b) or not vector(c) or not integer(c.z,1,1000000000) then return end
+    if c.z<=row.ack then traceLimited("Plunger","DUPLICATE_INPUT",tostring(player.playerID)); return end
+    if c.z~=row.ack+1 then traceLimited("Plunger","DELAYED_INPUT",tostring(player.playerID)); return end
+    row.ack=c.z
+    local stage,id=math.floor(a/10),math.floor(a%10)
+    local target=object("Anchor_"..id)
+    local hand=releaseEvidence(player,b,c.x,c.y)
+    local valid=stage==row.stage and id<=4 and target and hand and row.cooldown<=0 and
+        c.x>=.05 and c.x<=12 and c.y>.27 and c.y<=3 and
+        inside(b,target.position,Vec3.new(.77,1.52,.77)) and
+        (b-player.bodyPosition):length()<=14 and
+        math.abs((b-hand):length()-(c.x+c.y))<=1.25
+    if valid then
+        local hit=rayCast(hand,(b-hand):getSafeNormal())
+        valid=hit and not hit.player and hit.object and hit.distance<=13.5 and
+            inside(hit.point,target.position,Vec3.new(.85,1.6,.85))
+        if not valid then log("LAUNCH_OCCLUDED",hit and positionText(hit.point) or "no_hit") end
+    end
+    if not valid then
+        log("LAUNCH_REJECT_DETAIL","target="..a.." initial="..c.x.." stretch="..c.y..
+            " observed="..tostring(hand and (b-hand):length()).." cooldown="..row.cooldown)
+        changed(row,"LAUNCH_REJECTED"); return
+    end
+    local bit=2^id
+    if math.floor(row.mask/bit)%2==0 then row.mask=row.mask+bit end
+    row.cooldown=.45
+    changed(row,"LAUNCH_ACCEPTED")
+end
+net=PortNet.new({tag="SinglePlungerNet",onSnapshot=snapshot,onSignal=signal,onInput=input,
+    onAuthority=function(isLocal,previousID)
+        clearInput("authority_changed"); pending={}; recovering=true; handHistory={}
+        race={round=committed.round,players={}}
+        for id,row in pairs(committed.players) do
+            local copy={}
+            for key,value in pairs(row) do copy[key]=value end
+            race.players[id]=copy
+        end
+        local row=LocalPlayer and race.players[LocalPlayer.playerID]
+        nonce=row and row.ack or 0
+        log("AUTHORITY_CHANGED","local="..tostring(isLocal).." previous="..tostring(previousID))
+    end,onRoster=function(players) log("ROSTER_CHANGED","players="..#players) end,log=log})
+
+local function authorityTick(dt)
+    if race.round==0 then race.round=net:newRound(); publish() end
+    local active={}
+    for _,player in ipairs(net:players()) do
+        active[player.playerID]=true
+        rememberHand(player)
+        if not race.players[player.playerID] and inEntry(player) then
+            local total=0
+            for _ in pairs(race.players) do total=total+1 end
+            if total<4 then
+                local row={id=player.playerID,stage=1,mask=0,status=1,place=0,ack=0,cooldown=0,revision=0}
+                race.players[player.playerID]=row; changed(row,"JOIN")
+            end
+        end
+    end
+    for id,row in pairs(race.players) do
+        row.cooldown=math.max(0,row.cooldown-dt)
+        if not active[id] and row.status~=4 then row.status=4; changed(row,"LEAVE")
+        elseif active[id] and row.status==1 then
+            local player=findPlayer(id)
+            if count(row.mask)>=row.stage+1 and inside(position(player),Vec3.new(0,1,51),Vec3.new(3,2,2)) then
+                if row.stage==3 then
+                    local place=1
+                    for _,other in pairs(race.players) do place=math.max(place,other.place+1) end
+                    row.place=place; row.status=3; changed(row,"FINISH")
+                else row.status=2; changed(row,"STAGE_CLEAR") end
+            end
+        end
+    end
+    publishClock=publishClock+dt
+    if publishClock>=.5 then publishClock=0; publish() end
+end
+local function panel(row)
+    local plate,label=object("HandPanel"),object("HandPanelLabel")
+    local nextStage=row and row.status==2
+    local enabled=nextStage or net:isAuthority() and allFinished()
+    if plate then plate:setVisibility(enabled==true) end
+    if label then
+        label:setVisibility(enabled==true)
+        if enabled then label:setText(nextStage and "HIT FOR NEXT STAGE" or "HIT TO RESTART RACE") end
+    end
+    if enabled and plate then
+        if not panelPosition then panelPosition=LocalPlayer.bodyPosition+Vec3.new(0,.2,.8); clearHandHit() end
+        plate.position=panelPosition
+        if label then label.position=panelPosition+Vec3.new(0,0,-.09) end
+        if handHitsPanel(panelPosition) then net:input(nextStage and 2 or 3,row and row.stage or 0,0,0) end
+    else panelPosition=nil; clearHandHit() end
+end
+local function localMotion(row,dt,elapsed)
+    local hand,rotation=LocalPlayer.rightHandPosition,LocalPlayer.rightHandRotation
+    if not hand or not rotation or elapsed>.1 then
+        traceLimited("Plunger","TRACKING_INTERRUPTED"); clearInput("tracking_interrupted"); return
+    end
+    local velocity=previousHand and elapsed>0 and (hand-previousHand)/elapsed or Vec3.new(0,0,0)
+    previousHand=hand; cooldown=math.max(0,cooldown-dt)
+    local direction=Vec3.rotate(Vec3.new(0,0,1),rotation)
+    if not anchor and cooldown==0 and velocity:dot(direction)>1.4 and #pending<8 then
+        local hit=rayCast(hand,direction)
+        if hit and hit.object and not hit.player and hit.distance<=12 then
+            for id=0,4 do
+                local target=object("Anchor_"..id)
+                if target and inside(hit.point,target.position,Vec3.new(.77,1.52,.77)) then
+                    anchor={point=hit.point,id=id,initial=(hit.point-hand):length(),time=0}
+                    log("LATCH","socket="..id); startVibration(false,.3,.08); break
+                end
+            end
+        end
+    end
+    if anchor then
+        anchor.time=anchor.time+dt
+        local stretch=(anchor.point-hand):length()-anchor.initial
+        if stretch>.27 then
+            local launch=(anchor.point-LocalPlayer.bodyPosition):getSafeNormal()*(5+stretch*4)
+            if launch:length()>12 then launch=launch*(12/launch:length()) end
+            setPlayerVelocity(launch)
+            nonce=nonce+1
+            pending[#pending+1]={target=row.stage*10+anchor.id,point=anchor.point,
+                data=Vec3.new(anchor.initial,stretch,nonce),retry=0}
+            log("LAUNCH_LOCAL","socket="..anchor.id.." op="..nonce)
+            startVibration(false,.3,.08); anchor=nil; cooldown=.5
+        elseif anchor.time>3 then anchor=nil; log("LATCH_TIMEOUT") end
+    end
+    local marker=object("AimMarker")
+    if marker then marker:setVisibility(anchor~=nil); if anchor then marker.position=anchor.point end end
+end
+function tick()
+    local now=os.clock()
+    local elapsed=previousClock and now-previousClock or 0
+    previousClock=now
+    local dt=math.min(math.max(elapsed,0),.1)
+    net:tick(dt)
+    if not playerReady("Plunger") then clearInput("not_in_map"); pending={}; return end
+    if not origin then local marker=object("PortOrigin"); if marker then origin=marker.position end end
+    local text="SYNCING PLUNGER RACE"
+    if origin and net.ready then
+        if net:isAuthority() then authorityTick(dt) end
+        local row=race.players[LocalPlayer.playerID]
+        if seenRound~=race.round then
+            seenRound=race.round; seenStage=-1; seenStatus=-1; nonce=0; pending={}
+            clearInput("round_changed"); log("ROUND",tostring(race.round))
+        end
+        if row then
+            if seenStage~=row.stage then
+                seenStage=row.stage; clearInput("stage_changed"); pending={}; nonce=row.ack
+                setPlayerPosition(origin+Vec3.new(0,1.2,5),false)
+            end
+            if seenStatus~=row.status then
+                seenStatus=row.status; panelPosition=nil; clearHandHit()
+                if row.status~=1 then clearInput("stage_result") end
+            end
+            nonce=math.max(nonce,row.ack)
+            while pending[1] and pending[1].data.z<=row.ack do table.remove(pending,1) end
+            if row.status==1 then
+                local p=position(LocalPlayer)
+                if p.y< -3 or math.abs(p.x)>4 or p.z<1 or p.z>55 then
+                    clearInput("out_of_bounds"); setPlayerPosition(origin+Vec3.new(0,1.2,5),false)
+                else localMotion(row,dt,elapsed) end
+                local request=pending[1]
+                if request then
+                    request.retry=request.retry-dt
+                    if request.retry<=0 then net:input(1,request.target,request.point,request.data); request.retry=.35 end
+                end
+            end
+            text="STAGE "..row.stage.." | SOCKETS "..count(row.mask).."/"..(row.stage+1)
+            if row.status==2 then text=text.." | STAGE CLEAR"
+            elseif row.status==3 then text="FINISHED | PLACE "..row.place
+            elseif row.status==4 then text="LEFT RACE | WAIT FOR NEXT ROUND" end
+        else clearInput("waiting_for_entry"); text="PLUNGER RACE | ENTER GREEN ARROWS TO JOIN\nFLICK RIGHT HAND AT SOCKET, THEN PULL BACK" end
+        panel(row)
+        local ranks={}
+        for _,other in pairs(race.players) do if other.place>0 then ranks[#ranks+1]=other end end
+        table.sort(ranks,function(a,b) return a.place<b.place end)
+        for _,other in ipairs(ranks) do
+            local player=findPlayer(other.id)
+            text=text.."\n"..other.place..". "..(player and player.playerName or "Player "..other.id)
+        end
+    else clearInput("syncing") end
+    local label=object("PlungerStatus")
+    if label and text~=lastText then label:setText(text); lastText=text end
+end
+function onEvent(tag,data) return net:onEvent(tag,data) end
+installDiagnostics("Plunger",function()
+    return "round="..race.round.." ready="..tostring(net.ready).." pending="..#pending
+end)
+reportBoot("Plunger")

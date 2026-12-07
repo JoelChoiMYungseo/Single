@@ -1,0 +1,7 @@
+function tick(dt) Adventure.update(dt) end
+function onEvent(tag,data) return Adventure.net:onEvent(tag,data) end
+reportBoot("CoopAdventure")
+installDiagnostics("CoopAdventure",function()
+    return "stage="..Adventure.state.stage.." phase="..Adventure.state.phase..
+        " round="..Adventure.net.round.." paused="..tostring(Adventure.paused)
+end)

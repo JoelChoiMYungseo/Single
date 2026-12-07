@@ -1,0 +1,156 @@
+-- Shared LOCAL trial lifecycle. This deliberately does not synchronize private challenges.
+-- Compose this before a game rule file; never attach this fragment alone.
+local Trial = {level=1, state="ready", time=0, score=0, health=3, objects={}}
+local lastClock, lastText = nil, nil
+local prevLeft, prevRight = nil, nil
+local origin = nil
+local zero = Vec3.new(0,0,0)
+local entryCenter = Vec3.new(0, 1.2, 4)
+local entryHalfSize = Vec3.new(3, 2.1, 2)
+local function object(name)
+    if Trial.objects[name] == nil then
+        Trial.objects[name] = GameObject.findGameObject(name)
+        if Trial.objects[name] == nil then traceOnce(Trial.name, "OBJECT_MISSING", name) end
+    end
+    return Trial.objects[name]
+end
+local function show(text)
+    local label = object(Trial.name .. "Status")
+    if label ~= nil and text ~= lastText then label:setText(text); lastText=text end
+end
+local function cap(v, maximum)
+    local length = v:length()
+    if length > maximum then return v * (maximum / length) end
+    return v
+end
+local function inside(p, centre, half)
+    return math.abs(p.x-centre.x)<=half.x and math.abs(p.y-centre.y)<=half.y and math.abs(p.z-centre.z)<=half.z
+end
+local function world(x,y,z) return origin+Vec3.new(x,y,z) end
+local function localBody() return LocalPlayer.bodyPosition-origin end
+local function forward(left)
+    local rotation=left and LocalPlayer.leftHandRotation or LocalPlayer.rightHandRotation
+    if rotation==nil then return nil end
+    return Vec3.rotate(Vec3.new(0,0,1), rotation)
+end
+local function aim(left, range)
+    local hand = left and LocalPlayer.leftHandPosition or LocalPlayer.rightHandPosition
+    local direction=forward(left)
+    if hand == nil or direction==nil then traceOnce(Trial.name, "AIM_POSE_MISSING"); return nil end
+    local hit = rayCast(hand, direction)
+    if hit == nil or hit.object == nil or hit.player ~= nil or hit.distance > range then
+        traceOnce(Trial.name, "AIM_NO_TARGET", left and "left" or "right")
+        return nil
+    end
+    return hit
+end
+local function vibrate(left) startVibration(left,.3,.08) end
+function Trial.finish()
+    if Trial.state ~= "running" then return end
+    Trial.state="clear"
+    trace(Trial.name, "CLEAR", "L" .. Trial.level .. " score=" .. Trial.score)
+    Trial.panelPosition = LocalPlayer.bodyPosition + Vec3.new(0, .2, .8)
+    clearHandHit()
+    vibrate(true); vibrate(false)
+end
+function Trial.fail(reason)
+    trace(Trial.name, "FAIL", "L" .. Trial.level .. " " .. (reason or "health_depleted") .. " pos=" .. positionText(localBody()))
+    Trial.state="failed"
+    setPlayerPosition(world(0, 1.2, 1.25), false)
+    clearHandHit()
+end
+local function begin()
+    trace(Trial.name, "START", "L" .. Trial.level)
+    Trial.state="running"; Trial.time=0; Trial.score=0; Trial.health=3
+    prevLeft=nil; prevRight=nil
+    clearHandHit()
+    setPlayerPosition(origin+(Trial.start or Vec3.new(0,1.2,5)),false)
+    Trial.reset()
+    trace(Trial.name, "RESET_DONE", "L" .. Trial.level)
+end
+local function panel(action)
+    local plate, label = object("HandPanel"), object("HandPanelLabel")
+    if not plate or not label then return false end
+    local position = Trial.panelPosition or world(0, 1.2, 4)
+    if action ~= Trial.panelAction then
+        Trial.panelAction = action
+        plate:setVisibility(action ~= nil)
+        label:setVisibility(action ~= nil)
+        if action then
+            trace(Trial.name, "PANEL_READY", action .. " pos=" .. positionText(position - origin))
+            plate.position = position
+            label.position = position + Vec3.new(0, 0, -.09)
+            label:setText(action)
+        end
+    end
+    if action and handHitsPanel(position) then
+        trace(Trial.name, "PANEL_HIT", action)
+        return true
+    end
+    if action then
+        traceLimited(Trial.name, "PANEL_WAIT", "action=" .. action .. " body=" .. positionText(localBody()))
+    end
+    return false
+end
+function tick()
+    traceOnce(Trial.name, "FIRST_TICK")
+    if not playerReady(Trial.name) then
+        lastClock=nil; prevLeft=nil; prevRight=nil; clearHandHit(); return
+    end
+    if origin==nil then
+        local marker=object("PortOrigin")
+        if marker==nil then show("MAP ORIGIN MISSING - REBUILD MAP"); return end
+        origin=marker.position
+        trace(Trial.name, "ORIGIN_READY", positionText(origin))
+    end
+    local now=os.clock()
+    local elapsed=lastClock and now-lastClock or 0
+    lastClock=now
+    -- Never interpret tracking resume or a long stall as a sword/punch/throw.
+    local validMotion=elapsed>0 and elapsed<=.1
+    if elapsed>.1 then traceLimited(Trial.name, "MOTION_SKIPPED", "elapsed=" .. elapsed) end
+    local dt=math.min(math.max(elapsed,0),.05)
+    Trial.dt=dt
+    Trial.leftVelocity=validMotion and prevLeft and LocalPlayer.leftHandPosition and
+        cap((LocalPlayer.leftHandPosition-prevLeft)/elapsed,12) or zero
+    Trial.rightVelocity=validMotion and prevRight and LocalPlayer.rightHandPosition and
+        cap((LocalPlayer.rightHandPosition-prevRight)/elapsed,12) or zero
+    prevLeft=LocalPlayer.leftHandPosition; prevRight=LocalPlayer.rightHandPosition
+    if Trial.state=="ready" then
+        if inside(localBody(), entryCenter, entryHalfSize) then
+            trace(Trial.name, "ENTRY_START", positionText(localBody()))
+            begin()
+        else
+            traceOnce(Trial.name, "WAIT_ENTRY")
+        end
+        show(Trial.help)
+        return
+    end
+    if Trial.state=="clear" then
+        show(Trial.level<3 and "LEVEL CLEAR" or "ALL 3 LEVELS CLEAR")
+        if panel(Trial.level<3 and "HIT FOR NEXT LEVEL" or "HIT TO REPLAY") then
+            Trial.level=Trial.level%3+1; begin(); panel(nil)
+        end
+        return
+    end
+    if Trial.state=="failed" then
+        if inside(localBody(), entryCenter, entryHalfSize) then begin()
+        else show("TRY AGAIN - FOLLOW GREEN ARROWS") end
+        return
+    end
+    local p=localBody()
+    if p.y < -3 or math.abs(p.x)>Trial.width or p.z<1 or p.z>Trial.depth then Trial.fail("out_of_bounds"); return end
+    Trial.time=Trial.time+dt
+    local score, health = Trial.score, Trial.health
+    Trial.update(dt)
+    if score ~= Trial.score or health ~= Trial.health then
+        trace(Trial.name, "PROGRESS", "L" .. Trial.level .. " score=" .. Trial.score .. " hp=" .. Trial.health)
+    end
+    if Trial.state=="running" then show("L"..Trial.level.." | "..Trial.hud()) end
+end
+
+-- Name and rules are assigned by the following game fragment before tick runs.
+installDiagnostics(function() return Trial.name end, function()
+    return "map="..tostring(Trial.name).." state="..Trial.state.." level="..Trial.level..
+        " score="..Trial.score.." hp="..Trial.health.." origin="..tostring(origin~=nil)
+end)
