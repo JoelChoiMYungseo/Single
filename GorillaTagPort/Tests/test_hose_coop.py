@@ -166,4 +166,17 @@ class CoopTests(unittest.TestCase):
         r.clean_plate();r.settle()
         self.assertEqual(fresh.state.index,3)
 
+    def test_replacement_without_empty_roster_tick_recovers_checkpoint(self):
+        r=Room();r.start();r.clean_plate()
+        _,cleaner,hand=r.stations();r.step(100);r.spraying[cleaner]=hand;r.step(35)
+        self.assertLess(r.owner().state.dirt[2],1)
+        checkpoint=r.owner().state.checkpoint
+        # Replace the non-owner in one observed roster update, with no intermediate vacancy tick.
+        other=next(c for c in r.clients if c is not r.owner())
+        r.clients.remove(other);r.clients.append(Client(3));r.roster();r.spraying.clear()
+        r.wait(lambda:all(c.state.checkpoint>checkpoint and not c.state.paused for c in r.clients))
+        self.assertEqual(r.owner().state.index,2)
+        self.assertEqual(r.owner().state.dirt[1],0)
+        self.assertEqual(r.owner().state.dirt[2],1)
+
 if __name__=='__main__':unittest.main()

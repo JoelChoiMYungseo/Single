@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-10",
+  "game": "Plunger Launch",
+  "version": "2.0.0-coop-qa",
+  "release_ready": true,
+  "readiness_scope": "local validated package",
+  "package_path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Plunger-2.0.0-coop-qa\\PlungerPort.zip",
+  "bytes": 220155,
+  "sha256": "5a192f7f75b4d4545edff66258ffb503e34ae1e443702b964de0d6324b8e83a9",
+  "maxPlayers": 2,
+  "defaultGameMode": 7,
+  "custom_source_sha256": "b66ed2609f10dd3c2c67d78a4c7dc25f494fb86e254e663f31447c50f8df3753",
+  "validation": {
+    "sdk": "Unity6000.1.9f1, 0 messages, export exit0",
+    "zip_crc": "PASS",
+    "windows_build_target": 19,
+    "android_build_target": 13,
+    "native_build_reports": "both buildResult1/errors0/warnings0",
+    "public_build_reports": "both Succeeded",
+    "official_luau": "PASS ZIP extracted source",
+    "two_vm_pose_input_tests": 7,
+    "two_vm_tests_on_packaged_source": "PASS",
+    "final_art_sync": "PASS original vs verification project hashes",
+    "fonts_depth_shader_panels_required_nodes": "PASS"
+  },
+  "art_hashes": {
+    "Assets/Editor/PlungerLaunch/PlungerLaunchArt.cs": "1a9bd4dfff51916d29734f0f0f10a09e46909c76581d7e0790a9f32f1422e16c",
+    "Assets/Editor/PlungerLaunch/PlungerCoopArt.cs": "fb0546040d0f68254292c8420d25a3831effc2be5c4044822b1fe060f0749db2",
+    "Assets/Port/ArtModels/PlungerLaunch/MaintenanceTunnel.fbx": "adbcf2e356637a8c247e2e6851a8abbe6e8c2e31c0a92baf819ab0cae6391726",
+    "Assets/Port/ArtModels/PlungerLaunch/FixedSocket.fbx": "0497d21e2600ee566063b0c2ba4547f9e59c89aa53793b6d51c0f92159c58bfc",
+    "Assets/Port/ArtMeshes/PlungerCoopHoldHand.asset": "a3bfe5b113261ba7908c4fe74423bfb73fba023abf70e13251f37e04e20c0432",
+    "Assets/Port/Materials/PlungerDepthText.mat": "dbb80ccc8eca3771e1b1763eec9fbcaf0914634fb6b08e6af56d929091a53c61",
+    "Assets/Port/Materials/PlungerCoopInk.mat": "2ec6f9544bc2362320c9b219301faff069f8536c2d9263939621c15f5dcf559f",
+    "Assets/Port/Materials/PlungerCoopHoldBlue.mat": "0b5bd0058ab06594d455515981bcd57a68a88160fafe4f99b566ffe23906b462",
+    "Assets/Port/Materials/PlungerCoopDockGreen.mat": "48be10524a3aeb5df33448beb5556f018056bf11023181c14ed33ee031875ffd",
+    "Assets/Port/Materials/PlungerCoopLaunchOrange.mat": "ae6c15ac652e363627e62360d9513584dce777d2d25ab8351c25019e0cd6d535",
+    "Assets/Port/Materials/PlungerCoopDormantSocket.mat": "b931428e411d2793615a4d5e709d993672ea593210be7f5cbe4c1ce0db18a439",
+    "Assets/Port/Materials/PlungerSignInk.mat": "6d505d6d7f37a95ec493770c4926ad6f82b993c2c8217d0c9e26e56ad47b7243",
+    "Assets/Port/Materials/PlungerSignGreen.mat": "9d0c40028c587cb57375d618350a43fb36af0de2545a865b07156d3f33b98a17"
+  },
+  "source_hashes": {
+    "Assets/Port/MultiplayerCommon.txt": "3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a",
+    "Assets/Port/PlungerCoop/PlungerCoop.txt": "df323297c4d829d78e5d31df68ffbf57465258e7aa4f1ae771ce6c77024be80f",
+    "Assets/Editor/PlungerCoop/PlungerCoopRelease.cs": "8fe2c600f6dd637887788cbb1fe939341b47cebfb4ba7a22e9ba805985ae2c29",
+    "Assets/Editor/PlungerLaunch/PlungerLaunchArt.cs": "1a9bd4dfff51916d29734f0f0f10a09e46909c76581d7e0790a9f32f1422e16c",
+    "Assets/Editor/PlungerLaunch/PlungerCoopArt.cs": "fb0546040d0f68254292c8420d25a3831effc2be5c4044822b1fe060f0749db2",
+    "Assets/Port/ArtModels/PlungerLaunch/MaintenanceTunnel.fbx": "adbcf2e356637a8c247e2e6851a8abbe6e8c2e31c0a92baf819ab0cae6391726",
+    "Assets/Port/ArtModels/PlungerLaunch/FixedSocket.fbx": "0497d21e2600ee566063b0c2ba4547f9e59c89aa53793b6d51c0f92159c58bfc"
+  },
+  "platforms": {
+    "PlungerPort_win64": {
+      "bytes": 95433,
+      "sha256": "346379d9d63303c814021a618f46c7702109d1ddce4c725bb9f33cd95759aada",
+      "serialized_build_target": 19
+    },
+    "PlungerPort_android": {
+      "bytes": 113164,
+      "sha256": "a71070686a629bdb3a91342370e8c576644aaf1ca02e04c0a66da72576ee1a7b",
+      "serialized_build_target": 13
+    }
+  },
+  "evidence": [
+    "README.md",
+    "package-audit.json",
+    "source-art-sync.json",
+    "input-art-sync.json",
+    "art-handoff.json",
+    "packaged-two-vm-tests.txt",
+    "luau-compile.txt",
+    "native-StandaloneWindows64.buildreport",
+    "native-Android.buildreport",
+    "generated-art-hashes.json"
+  ],
+  "quest_two_headsets": "unverified",
+  "external_upload": "pending coordinator"
+}

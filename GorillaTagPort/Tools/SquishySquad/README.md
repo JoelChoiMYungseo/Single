@@ -1,5 +1,7 @@
 # Squishy Squad 아트
 
+2026-12-10 현재 릴리스 기준은 독립2인 역할분담 협동2.0.0-coop-qa다. 최종 아트는 동결됐고 [파일·해시·적용 순서·14장 캡처](../../Reports/Squishy/ArtCoop/STATUS.md)를 따른다. 실제 SquishyCoopMarkers.Build(content) 뒤 SquishySquadArt.Apply(content)를 호출한다. 과거 솔로1.3.2 소스/산출물은 보존 기록이다.
+
 | 소스 | 역할 |
 | --- | --- |
 | [SquishySquad.blend](SquishySquad.blend) | 컬렉션별로 편집 가능한 Blender 씬. 아군, 목표물, 기둥은 입구 앞에 따로 놓아 비교할 수 있다. |

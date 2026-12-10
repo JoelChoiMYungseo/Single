@@ -13,7 +13,6 @@ Material:
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
   - _REFLECTIONS_MATCAP_PERSP_AWARE
-  - _USE_VERTEX_COLOR
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -171,7 +170,7 @@ Material:
     - _UseSpecHighlight: 0
     - _UseSpecular: 0
     - _UseSpecularAlphaChannel: 0
-    - _UseVertexColor: 1
+    - _UseVertexColor: 0
     - _UseWaveWarp: 0
     - _UseWeatherMap: 0
     - _UvShiftToggle: 0

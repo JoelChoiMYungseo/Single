@@ -1,13 +1,14 @@
 param(
     [string]$Project='C:/Users/USER/Single/SamuraiCoopVerify',
-    [switch]$BuildReportOnly
+    [switch]$BuildReportOnly,
+    [switch]$NativeAuditOnly
 )
 $ErrorActionPreference='Stop'
 $repository=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $verification=[IO.Path]::GetFullPath($Project)
 if((Split-Path $verification -Leaf) -ne 'SamuraiCoopVerify'){throw 'Use the dedicated SamuraiCoopVerify project.'}
 New-Item -ItemType Directory -Force $verification | Out-Null
-if(-not $BuildReportOnly){
+if(-not $BuildReportOnly -and -not $NativeAuditOnly){
     # Copy SDK/art data, and an explicit editor dependency list to isolate concurrent game work.
     foreach($folder in 'Assets','Packages','ProjectSettings'){
         $copyArgs=@((Join-Path $repository $folder),(Join-Path $verification $folder),'/E','/NFL','/NDL','/NJH','/NJS','/NP')
@@ -25,10 +26,11 @@ if(-not $BuildReportOnly){
         Copy-Item -LiteralPath (Join-Path $repository $file) -Destination $editor -Force
     }
 }
-$temporary=Join-Path $verification 'TempSamuraiCoopSDK'
+Copy-Item -LiteralPath (Join-Path $repository 'Assets/Editor/SamuraiCoop/SamuraiCoopRelease.cs') -Destination (Join-Path $verification 'Assets/Editor/SamuraiCoopRelease.cs') -Force
+$temporary=Join-Path $verification 'TempSamuraiCoopSDK' 
 New-Item -ItemType Directory -Force $temporary | Out-Null
 $start=[Diagnostics.ProcessStartInfo]::new('C:/Program Files/Unity/Hub/Editor/6000.1.9f1/Editor/Unity.exe')
-$method=if($BuildReportOnly){'InspectBuildReport'}else{'BuildAndExport'}
+$method=if($NativeAuditOnly){'AuditNativePlatforms'}elseif($BuildReportOnly){'InspectBuildReport'}else{'BuildAndExport'}
 $log=Join-Path $repository ("Reports/Samurai/coop-"+$method+"-1.4.0.log")
 $start.Arguments="-batchmode -quit -force-d3d11 -projectPath `"$verification`" -executeMethod SamuraiCoopRelease.$method -logFile `"$log`""
 $start.UseShellExecute=$false

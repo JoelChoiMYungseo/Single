@@ -114,9 +114,14 @@ public static class SurvivorDuoArt
             Object.DestroyImmediate(segment.GetComponent<Collider>());
         }
         var filters=parts.GetComponentsInChildren<MeshFilter>();
-        var combine=new CombineInstance[filters.Length];
+        // Perpendicular faces keep the rescue cue readable from either player's approach.
+        var combine=new CombineInstance[filters.Length*2];
         for(int i=0;i<filters.Length;i++)
+        {
             combine[i]=new CombineInstance{mesh=filters[i].sharedMesh,transform=filters[i].transform.localToWorldMatrix};
+            combine[i+filters.Length]=new CombineInstance{mesh=filters[i].sharedMesh,
+                transform=Matrix4x4.Rotate(Quaternion.Euler(0,90,0))*filters[i].transform.localToWorldMatrix};
+        }
         var mesh=new Mesh{name="SurvivorDuoRescueCross"};
         mesh.CombineMeshes(combine);
         var filter=marker.GetComponent<MeshFilter>();

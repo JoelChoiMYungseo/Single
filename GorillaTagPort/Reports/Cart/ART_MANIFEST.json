@@ -1,0 +1,183 @@
+{
+  "version": "2.0.0-coop-qa",
+  "frozenDate": "2026-12-10",
+  "applyApi": "CartCoopArt.Apply(content)",
+  "verificationProject": "C:\\Users\\USER\\Single\\.codex\\CartArtVerify",
+  "unity": "6000.1.9f1",
+  "unityExitCode": 0,
+  "geometrySourceMatchesTestedBuilder": true,
+  "geometryScope": "BuildScene through VerifyScene, before AttachCoop, newline-normalized",
+  "geometryScopeSha256": "3c12cae961ed76da08125de9885dadf98185df768251b53c58336858991720a6",
+  "testedBuilderSha256": "2871c91fd7ed9b5a6c3948bc091376ffc14c604e1eb7ff5b1291d91233db0211",
+  "currentBuilderSha256": "c8548f01b3776c01c90794f39cf3ac707d46d1ee8f0b80e9416cbe56b16b5a23",
+  "builderDifference": "Export native BuildReport capture only",
+  "checks": [
+    "interaction transforms/colliders preserved",
+    "apply idempotent",
+    "positive scales",
+    "builtin LegacyRuntime ASCII",
+    "three lines of 36 W characters fit",
+    "dedicated depth text material: ZTest 4, ZWrite 0",
+    "8 eye-height editor captures visually inspected"
+  ],
+  "files": [
+    {
+      "path": "Assets/Port/CartDownhill/Editor/CartCoopArt.cs",
+      "sha256": "26c73ec12ee46c8be1c49a059d6a54576a3d0fa40c111b83a5fea878030b6a72"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Editor/CartCoopArt.cs.meta",
+      "sha256": "b6be81b47bc3628e285fbd59d5087539d731c2d992442ab25423581a18e2f087"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Shaders.meta",
+      "sha256": "f134a548b2029b3f562d9f2fd6768e9bf583e0ee6b64b627bcbbb6b3cd811c9c"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes.meta",
+      "sha256": "88b5819a24bb0c067fcf48146f37c2de126c76df2b92065436fd1c031c8f095a"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Models/CartDownhill.fbx",
+      "sha256": "8c5dddf5987c272ba20a5de08b039e289c473357c16fd41e7d46fcf48f11f67f"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Models/CartDownhill.fbx.meta",
+      "sha256": "f0867dc075f5da332a77ff95ae1502bc7146eeb820141c9b2ae862d9cfae8c4f"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Shaders/CartCoopDepthText.shader",
+      "sha256": "d924fe0390f3508b1c1501af8b40c1cb32fe9e792dff7ab4cba37e01f1dbf047"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Shaders/CartCoopDepthText.shader.meta",
+      "sha256": "14f1c686cc21ce6084c7bb4f2e9ae15e9bd2196f1ce6aee3e36ada77801a8e7a"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopBarrier.asset",
+      "sha256": "b812cbc784d0b3d5bee1ac922e1bb55e718eed1e963157b4e494253b410ccce7"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopBarrier.asset.meta",
+      "sha256": "9c3d731016a136965f80dd1a68f7915afba667a97ab265af8e804d99e95913c2"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopReadyPanel.asset",
+      "sha256": "76ee081e583af82512bd3dc65aa1a590e7db6476694a68394d8c9aa6d520f7a2"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopReadyPanel.asset.meta",
+      "sha256": "b679b1adc2fe2f7b6a0767386b35810f17d649857bddcc200dea22d0c4425880"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopReplayPanel.asset",
+      "sha256": "44534c9d87f16001f7d2411e2bb5b272b7cd3b65ddc0ea5230c1262ee15e6bb3"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopReplayPanel.asset.meta",
+      "sha256": "6aa5c8ab6f38a9265b07a729101c40c5cb9e7bfb56883399e268d84f41f6204b"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopRouteSwitch.asset",
+      "sha256": "a5c168176d7a1539c55eb2285977cf559759768dab50224e4995692b6ed5bd48"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopRouteSwitch.asset.meta",
+      "sha256": "48d331dc0c1431870d8bc8441f73c175370fa03724a69eeda277e77dcb583e72"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopSharedCargo.asset",
+      "sha256": "14adaae8ad3429803fecac891a7f37b0df2e4eb62214989121cec50c44f8473b"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopSharedCargo.asset.meta",
+      "sha256": "8c0c7c03fc6a3daf532f1a9e8126c8c33565957b7f53bcd00cf4041a6046be96"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopDepthText.mat",
+      "sha256": "fd6b7191835a9da5e257d635e3dbb55e8f6a2c67988e156bc685d556a5033244"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopDepthText.mat.meta",
+      "sha256": "648805c141d147f8ca72ce7d06cf354b9ab2d4da34872e94db437463ee628ebf"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopFaceColors.mat",
+      "sha256": "6fc9ad9216cbc4ee2e0fb7b51c8f2370e67352c7519e4959dd2a83b16d68a3bf"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopFaceColors.mat.meta",
+      "sha256": "c969a47bb46748980bde7d4d2ae03427346f375aa43077214423bdd88280f0fb"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopOpenerCyan.mat",
+      "sha256": "7076eba7b992c146148db2c653b5c33fe482e30537545ff8703c79b755f886a5"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopOpenerCyan.mat.meta",
+      "sha256": "e51bb3f9fe702841ade4a1c5f3db9aea3b654d8476a493b0644d58bb5ff8ad13"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopRunnerGold.mat",
+      "sha256": "3318d85ffca22010d689cebd9f99d18d82f094ad0ba28ba1a8e67ca5c98a1f36"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopRunnerGold.mat.meta",
+      "sha256": "592dda663826fbecf07d88edee010193414df04fbabd3382409ad597b9f213cc"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopSignDark.mat",
+      "sha256": "136861effd019e1620da05a7493f06de75a92e4503306f1d51aba3a384e545ce"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopSignDark.mat.meta",
+      "sha256": "20f43cdfbc0f70be8c9bd25d87791369e45c51bf05f4f0658ba882847aa45564"
+    },
+    {
+      "path": "Tools/CartDownhill/CartCoopArtVerify.cs",
+      "sha256": "db07d6585a565794928c8dd67671d1e89cdf632f08edceae1186344b0adc4744"
+    },
+    {
+      "path": "Tools/CartDownhill/verify_coop_art.ps1",
+      "sha256": "f21a4a43851edf3843c452023c3125d942616f66e7b3a434976bfd13b766f500"
+    }
+  ],
+  "captures": [
+    {
+      "path": "Reports/Cart/ArtMedia/Coop/integration-01-entry.png",
+      "sha256": "2a2d0e5452fadf03474b6fbbc218b2f16cf811a3f8abf32ed4243bcf0daf43bb"
+    },
+    {
+      "path": "Reports/Cart/ArtMedia/Coop/integration-02-start-runner.png",
+      "sha256": "49e47d4ef994ff5343c1481fefcc9bb72d20f90e0b48a890fec397394fd47136"
+    },
+    {
+      "path": "Reports/Cart/ArtMedia/Coop/integration-03-route-opener.png",
+      "sha256": "a6baa672fc0bbf92790904ec20d1ec4ea7f7e566d4c7ccbe89338f3d92f2b267"
+    },
+    {
+      "path": "Reports/Cart/ArtMedia/Coop/integration-04-locked-route.png",
+      "sha256": "6c4fd5e9890398935850235910dcf4c9556fe3db9bbd9f194799a664e173fde8"
+    },
+    {
+      "path": "Reports/Cart/ArtMedia/Coop/integration-05-role-swap.png",
+      "sha256": "db6569175c51b66c8805bb07932acaefe65ce8dd58dcf0494b1a7add53bd5991"
+    },
+    {
+      "path": "Reports/Cart/ArtMedia/Coop/integration-06-partner-missing.png",
+      "sha256": "d5e4ad305adba2867d9ceb5e0802bb647b71eb0f673eff86aae0b14df708aade"
+    },
+    {
+      "path": "Reports/Cart/ArtMedia/Coop/integration-07-role-swap-opener.png",
+      "sha256": "e58a6029a6fa4e5878c75928075e2b9486b4b912d63e63814e376ee50ad7a600"
+    },
+    {
+      "path": "Reports/Cart/ArtMedia/Coop/integration-08-shared-replay.png",
+      "sha256": "e76b537802f19fed1acff6e4b73a1236cb58f63ae90fb3683ae82865357bfea2"
+    }
+  ],
+  "pending": [
+    "code owner final SDK/export with frozen art",
+    "two Quest devices real play, performance and stereo"
+  ]
+}

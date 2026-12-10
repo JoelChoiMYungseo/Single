@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-10",
+  "game": "Echo Escape",
+  "version": "2.0.0-duo-qa",
+  "readiness": "local-package-ready",
+  "release_ready": true,
+  "scope": "local SDK package handoff",
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Echo-2.0.0-duo-qa\\EchoPort.zip",
+  "bytes": 450852,
+  "sha256": "1ca72ae8a97e8cf2ab75186343dca9effd814b8c655fbc75a4f7011c4ebcc72d",
+  "custom_source_sha256": "c2a9a4c5aa9c0df6abcb5893176940372a0018aa9ce1e9435eb2dd5872925fa7",
+  "maxPlayers": 2,
+  "game_mode": "CUSTOM",
+  "verification": {
+    "sdk_unity": "6000.1.9f1",
+    "sdk_validation_messages": 0,
+    "sdk_export_exit_code": 0,
+    "package_audit": "package-audit.json",
+    "zip_crc": "pass",
+    "exact_packaged_source": "pass",
+    "both_unityfs_bundles": "pass",
+    "font_and_depth_materials": "pass",
+    "input_art_hashes": "pass",
+    "art_checks": 88,
+    "packaged_two_vm_tests": 8,
+    "packaged_two_vm_tests_result": "pass",
+    "packaged_luau_compile_exit_code": 0,
+    "platform_build_reports": [
+      {
+        "file": "windows-build-report.json",
+        "platform": "StandaloneWindows64",
+        "result": "Succeeded",
+        "errors": 0,
+        "warnings": 0,
+        "bytes": 213259
+      },
+      {
+        "file": "android-build-report.json",
+        "platform": "Android",
+        "result": "Succeeded",
+        "errors": 0,
+        "warnings": 0,
+        "bytes": 231404
+      }
+    ]
+  },
+  "art_sha256": {
+    "Assets/Editor/EchoDuoArt.cs": "ea823ee39585bc8bb22f14d9f499594d1491476dabf6a2c883b960964a8e7420",
+    "Assets/Editor/EchoEscapeArt.cs": "075dbec6da1d22e425c5b11f0b0f97b528ac60b488cca11fac96bfd1af63d8e3",
+    "Assets/Port/EchoEscape/InstructionBacking.mat": "c7509053e4d38e9f0c01e756f6088f739d011beb54cc4260aa95f2e9cb0ed17b",
+    "Assets/Port/EchoEscape/InstructionBacking.mat.meta": "769fffefe98575bb8adba8f7d46de045c7bc9aa9e67481a02be268daada3174d",
+    "Assets/Port/EchoEscape/DuoBoard.mat": "08a39d3a4c9cbb3d5fdb2a2d3325601590e4a06b743265436801324825e5b9f0",
+    "Assets/Port/EchoEscape/DuoBoard.mat.meta": "7b0e112143188349cabda18d27dde4679049a998b496c8df291312ccf9118799",
+    "Assets/Port/EchoEscape/DuoCallerCyan.mat": "b4ced2ac4a6b63274ce073120190f5c704dd774c62938f7b341092b6860ebcbe",
+    "Assets/Port/EchoEscape/DuoCallerCyan.mat.meta": "ded3393d338d33354f3583725eab9b20a0f0eb6e6ae17780a83ceb7b2ffc5949",
+    "Assets/Port/EchoEscape/DuoRunnerAmber.mat": "e3dc54a28ec175463ab89566731dbbc2e20cca9cf304a5a96ad3f1f60659b1f8",
+    "Assets/Port/EchoEscape/DuoRunnerAmber.mat.meta": "40199b9300b390748190d048d26ba67b936ea9bb0c1a57be1c22bc3dc6b079ae",
+    "Assets/Port/EchoEscape/DuoCallerRing.asset": "70f45fb3098954474224acad6ed1b5b9e9d86db3cb1e105522ba73dbebdc62d3",
+    "Assets/Port/EchoEscape/DuoCallerRing.asset.meta": "a2ba0b1bdc1025ae4065233d60c9d479a787f253c6ddce6fe9cdd70d4e1fa7e7",
+    "Assets/Port/EchoEscape/EchoDuoDepthText.mat": "f3769745a804ad31b59bad90e9e0ad5c6d1387e20366aa6e7398b00342718117",
+    "Assets/Port/EchoEscape/EchoDuoDepthText.mat.meta": "2d1e13d19937a5067c03b8ab9e443c4be51f1a1056b33c871e086ba2cabd5eeb"
+  },
+  "input_sha256": {
+    "Assets/Port/HandHit.txt": "7d1409cbd257660f00154eb3a2142ebf3d8e26c4e50d7a6b57fe8d622658aa6c",
+    "Assets/Port/MultiplayerCommon.txt": "3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a",
+    "Assets/Port/EchoDuo/EchoDuo.txt": "6758b8b92bdb069c6f0824e39b7ecc87703dfd3d277aff3216be8c4fe971aab2",
+    "Assets/Editor/EchoDuo/EchoDuoRelease.cs": "661f73e90648e5985e0baeba38199f2229e778f6c6638e879f69fa344af266d2",
+    "Assets/Editor/EchoEscapeArt.cs": "075dbec6da1d22e425c5b11f0b0f97b528ac60b488cca11fac96bfd1af63d8e3",
+    "Assets/Editor/EchoDuoArt.cs": "ea823ee39585bc8bb22f14d9f499594d1491476dabf6a2c883b960964a8e7420"
+  },
+  "quest_two_headsets_verified": false,
+  "external_upload_performed": false,
+  "limits": [
+    "Quest two-headset CUSTOM gameplay, stereo readability and performance remain unverified.",
+    "Authority changes can resume the last committed checkpoint snapshot.",
+    "SDK onEvent provides no authenticated sender identity."
+  ],
+  "build_log_discrepancy": {
+    "log": "Reports/Echo/duo-sdk-export-2.0.0.log",
+    "windows_text_line": 912,
+    "android_text_line": 1287,
+    "text": "Build Finished, Result: Failure.",
+    "native_report_capture": "GetLatestReport immediately after each SDK BuildAssetBundles return",
+    "windows_boundary": "Building Android Asset bundle...",
+    "android_boundary": "Creating package.json file...",
+    "both_actual_summary_results": "Succeeded",
+    "both_errors": 0,
+    "both_warnings": 0,
+    "separate_inspection_log": "Reports/Echo/duo-build-report-2.0.0.log"
+  },
+  "evidence": {
+    "two_vm": "Reports/Echo/duo-packaged-tests.log",
+    "luau": "Reports/Echo/duo-packaged-compile.log",
+    "sdk": "Reports/Echo/duo-sdk-export-2.0.0.log",
+    "build_reports": "Reports/Echo/duo-build-report-2.0.0.log",
+    "art": "Reports/Echo/ArtDuo/manifest.json"
+  }
+}

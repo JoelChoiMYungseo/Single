@@ -94,7 +94,7 @@ class Room:
             self.pose(c.actor,p.x,1.2,p.z-.35)
             self.hand(c.actor,p.x,p.y,p.z)
         self.step(180,duplicates=True)
-    def complete_stage(self):
+    def complete_stage(self,settle_frames=170):
         owner=next(c for c in self.clients if c.net.isAuthority(c.net))
         stage=int(owner.state.stage);call=2 if stage==2 else 1;run=3-call
         caller_id=int(owner.state.ids[call]);runner_id=int(owner.state.ids[run]);z=6+(stage-1)*15
@@ -111,15 +111,21 @@ class Room:
             assert owner.state.phase==1,owner.logs[-10:]
             if owner.state.stage>stage:break
         assert owner.state.stage==stage+1,owner.logs[-12:]
-        self.velocity(runner_id,0);self.step(170)
-        assert all(c.state.stage==stage+1 for c in self.clients)
+        self.velocity(runner_id,0);self.step(settle_frames)
+        if settle_frames:assert all(c.state.stage==stage+1 for c in self.clients)
 
 class EchoDuoTests(unittest.TestCase):
     def test_real_two_player_success_role_swaps_and_replay(self):
         r=Room();r.start()
+        self.assertIn('SLOT 1 CALLER',r.clients[0].g.objects.EchoStatus.text)
+        self.assertIn('SLOT 2 RUNNER',r.clients[1].g.objects.EchoStatus.text)
         for _ in range(3):r.complete_stage()
-        r.pose(1,0,1.2,51);r.step(40);self.assertTrue(all(c.state.phase==1 for c in r.clients))
-        r.pose(2,.7,1.2,51);r.step(80);self.assertTrue(all(c.state.phase==3 for c in r.clients))
+        for actor in (1,2):
+            for frame in range(540):
+                r.pose(actor,-1.4 if actor==1 else 1.4,1.2,min(51,36+frame*.028))
+                r.step()
+            if actor==1:self.assertTrue(all(c.state.phase==1 for c in r.clients))
+        r.step(80);self.assertTrue(all(c.state.phase==3 for c in r.clients))
         self.assertEqual(len(r.clients[0].event('SAFETY_ACTIVATED')),3)
         self.assertEqual(len(r.clients[0].event('ROLE_SWAP')),2)
         r.consent();self.assertTrue(all(c.state.stage==1 and c.state.phase==1 for c in r.clients))
@@ -148,6 +154,14 @@ class EchoDuoTests(unittest.TestCase):
         r=Room();r.start();r.hand(2,None,0,0);r.step(80)
         self.assertTrue(all(c.state.phase==4 and c.state.reason==4 for c in r.clients))
         r.hand(2,.3,1.2,6);r.consent();self.assertTrue(all(c.state.phase==1 for c in r.clients))
+
+    def test_hunter_contact_fails_the_team(self):
+        r=Room();r.start()
+        for frame in range(620):
+            r.pose(2,0,1.2,6+frame*.028);r.step()
+            if r.clients[0].state.phase==2:break
+        r.step(80)
+        self.assertTrue(all(c.state.phase==2 and c.state.reason==1 for c in r.clients))
     def test_partner_leave_authority_transfer_rejoin_and_delays(self):
         r=Room();r.start();r.complete_stage();old=r.history[-30:]
         # Keep disconnected VM for re-entry, while live client transfers authority.
@@ -162,5 +176,17 @@ class EchoDuoTests(unittest.TestCase):
         r.consent();self.assertTrue(all(c.state.phase==1 and c.state.stage==2 for c in r.clients))
         r.step(80,drop=True);r.step(140)
         self.assertTrue(all(c.net.ready for c in r.clients))
+
+    def test_authority_leaves_before_checkpoint_snapshot_commit(self):
+        r=Room();r.start();r.complete_stage(settle_frames=0)
+        gone=r.clients.pop(0);r.roster((2,));r.step(180)
+        survivor=r.clients[0]
+        # The transport may resume the previous committed checkpoint after abrupt departure.
+        checkpoint=survivor.state.stage
+        self.assertEqual(survivor.state.phase,4)
+        gone.g.LocalPlayer.isInVStump=True;gone.g.clock+=1;gone.g.tick()
+        gone.g.LocalPlayer.isInVStump=False
+        r.clients.insert(0,gone);r.roster((1,2));r.step(220)
+        self.assertTrue(all(c.net.ready and c.state.phase==4 and c.state.stage==checkpoint for c in r.clients))
 
 if __name__=='__main__':unittest.main(verbosity=2)

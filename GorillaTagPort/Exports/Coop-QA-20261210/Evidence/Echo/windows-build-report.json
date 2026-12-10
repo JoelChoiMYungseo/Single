@@ -1,0 +1,8 @@
+{
+    "file": "windows-build-report.json",
+    "platform": "StandaloneWindows64",
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 0,
+    "bytes": 213259
+}

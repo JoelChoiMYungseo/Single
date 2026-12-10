@@ -1,8 +1,32 @@
 # Plunger 2인 협동 작업
 
+## 최종 인계 — 2026-12-10
+
+**로컬 패키지 준비 완료 · release-ready**. 버전 2.0.0-coop-qa, maxPlayers=2의 독립 역할분담 협동이다. 실 Quest 두 대 플레이는 미검증이며 외부 업로드는 총괄 담당이다.
+
+- ZIP 절대경로 — C:/Users/USER/Single/GorillaTagPort/Exports/Plunger-2.0.0-coop-qa/PlungerPort.zip
+- 크기 — 220,155바이트.
+- SHA-256 — 5a192f7f75b4d4545edff66258ffb503e34ae1e443702b964de0d6324b8e83a9.
+- 정확한 CUSTOM 원문 SHA-256 — b66ed2609f10dd3c2c67d78a4c7dc25f494fb86e254e663f31447c50f8df3753.
+- 실제 2VM — 최종 ZIP 추출 원문으로 7종 PASS. 양측 필수 기여, 세 구간·역할교대·양측 재시작, 잘못된 역할/단독 완료 차단, 유지 해제 실패·공동 복구, 중복/역순/신호 유실/이전 세대 지연 이벤트, 로비·호스트 이탈·재접속·체크포인트 보존, 낙하·추적 소실·지연 해제 만료·이벤트 예산을 확인했다. 정상 경로는 실제 SDK 모양 손·몸 입력으로 실행했고 상태 주입을 사용하지 않았다.
+- SDK·번들 — Unity 6000.1.9f1 SDK Validation 메시지 0건, 전용 PlungerCoopVerify/TempPlungerCoopSDK/ADB5074 내보내기 exit0. Windows/Android 두 UnityFS 번들을 재파싱하고 BuildTarget19/13, ZIP CRC, maxPlayers2/CUSTOM7, 필수 노드, 명시적 기본 폰트·GUI/Depth Text Shader·.019 패널, 최신 아트/검증 복사본 코드 해시 일치를 확인했다.
+- BuildReport — 두 플랫폼 각각 보존한 native report의 buildResult1/totalErrors0/totalWarnings0 및 공개 API Succeeded를 확인했다. Windows raw 이름 Win64/Standalone은 공개 API StandaloneWindows64·번들 BuildTarget19와 대조했다. SDK 로그에는 Build Finished/Failure가 두 번 남으며, 이 표기 차이를 감사 JSON과 README에 그대로 보존했다.
+- 아트 — 실제 BuildScene과 동결 PlungerLaunchArt.Apply → PlungerCoopArt.Apply, HUD offset(0,1.05,2.5), .019 라벨과 깊이 재질을 합류했다. 원본/검증 복사본과 모델·생성 에셋 동기화 근거를 source-art-sync.json/input-art-sync.json/generated-art-hashes.json에 저장했다. 그래픽의 11캡처와 계약 검사는 ArtCoop에 있다.
+- 최종 근거 — Exports/Plunger-2.0.0-coop-qa/README.md, package-audit.json, release-manifest.json, packaged-two-vm-tests.txt, luau-compile.txt, native-StandaloneWindows64.buildreport/native-Android.buildreport. 재생성은 Tools/PlungerLaunch/build_coop.ps1, 감사는 Tools/PlungerLaunch/check_coop_release.py다.
+- 중단 복구 — 초기 cold import는 무관한 공식 맵 UV unwrap에 정체했다. 소유 PID와 직접 자식만 확인해 중지하고 cold Library를 전용 폴더에 백업한 뒤 같은 게임의 종료된 검증 프로젝트 Library 캐시를 재사용했다. 총괄이 이어 실행한 최종 export exit0과 산출물로 감사를 마쳤다. 코드 담당은 플랫폼 명칭 검사만 정확히 보완했고 게임 소스·아트를 재작성하지 않았다.
+- 남은 범위 — 실제 Quest 두 대의 조작감·네트워크 자세 허용치·양안 HUD/프레임 성능 확인과 총괄의 외부 배포.
+
+## 아트 인계 — 2026-12-09
+
+실제 협동 빌더 PlungerCoopRelease.BuildScene과 최신 아트 API 두 개를 Unity 6000.1.9f1에서 검증해 exit 0을 확인했다. 안전패드·정박점·역할교대·대기/복구 안내, 기본 폰트와 깊이 재질, 36자×3줄 상태판, 패널 문구 폭, 눈높이 소켓 조준선, 기존 Transform·Collider 보존을 통과했다. 아트 소스와 생성 에셋을 동결해 코드 담당에게 인계했고 아트 Unity는 종료했다. [ART_REVIEW](ART_REVIEW.md)와 [해시·검증 기록](ArtCoop/source-hashes.json)에 최종 API·11개 캡처·검증 범위를 기록했다. 최종 SDK/ZIP과 Quest 두 대 확인은 코드 통합 결과에 따라 갱신한다.
+
 ## 현재 방향 — 2026-12-03
 
-- 현재 코드 단계 — 새 2인 전용 소스와 실제 2VM 입력 테스트 작성 중이다. 1.3.2 솔로 수정은 미완성 검증 기록으로 보존하고 이번 릴리스에서 제외한다.
+2026-12-09 재개. 실제 2VM 입력 회귀 7종 PASS. 세 구간의 양측 필수 기여·역할교대·양쪽 패널 재시작, 한 명 대기/잘못된 역할 차단, 유지 해제 실패·양측 복구, 중복/역순/우선 신호 유실/이전 라운드 지연 이벤트, 로비·호스트 이탈과 재접속·체크포인트 보존, 낙하·이벤트 예산, 실제 해제 샘플 만료와 손 추적 소실을 확인했다. 정상 성공 경로는 SDK 손/몸 입력만 움직였고 게임 상태를 주입하지 않았다.
+
+회귀에서 찾은 문제를 수정했다. 숫자 소켓 ID의 객체명 변환을 정수로 고정했고, 실행 중단 후 복귀는 네트워크 권한 상태를 재동기화한다. 발사 검증은 정지한 손을 새 해제로 해석하지 않도록 실제 당기는 거리 증가 샘플을 요구한다. HUD y offset은 아트 권고 1.05m다. 최신 아트의 .019 패널 라벨을 합류하며, 현재 최종 SDK/ZIP 감사 전이므로 release-ready는 아니다.
+
+- 현재 코드 단계 — 위 최종 인계의 협동 소스·2VM·SDK·양 플랫폼 패키지 감사를 완료했다. 1.3.2 솔로 수정은 미완성 검증 기록으로 보존하고 이번 릴리스에서 제외한다.
 - 소유 경로 — Assets/Port/PlungerCoop, Assets/Editor/PlungerCoop, Tests/test_plunger_coop.py, Tools/PlungerLaunch/build_coop.ps1·check_coop_release.py. 전용 PlungerCoopVerify/TempPlungerCoopSDK와 Exports/Plunger-2.0.0-coop-qa를 사용한다. maxPlayers=2다.
 - 실제 공동 루프 — 유지자는 보이는 안전 패드에 오른손을 0.35초 유지한다. 파트너는 지정 소켓에 튕겨 흡착한 뒤 27cm 당겨 다음 정박점으로 발사한다. 발사자가 정박점에 도착할 때까지 유지해야 하며, 두 사람이 정박점에 합류하면 공동 체크포인트와 역할교대가 열린다. 단독 완료는 불가능하다.
 - 복구 — 이탈·실패·권한 이양은 마지막 공동 체크포인트로 돌아가 대기한다. 두 사람이 각자의 보이는 판을 손으로 쓸어 복구한다. 최종 재시작도 양측 확인이 필요하다.

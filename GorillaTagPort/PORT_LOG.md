@@ -126,6 +126,13 @@
 - 다음: 손 입력·속도 API로 핵심 자력 조작 재설계 가능성을 확인하고,
   실제 Quest에서 중력 구역과 플레이 감각을 점검한다.
 
+## Magnetic — 2026-12-10 독립 2인 협동 아트 동결
+
+- public MagneticCoopArt.Apply(content)와 Assets/Port/MagneticRun/DuoArt/를 최신 실제 MagneticCoopBuilder.Build에 합류했다. 손 고정/역할 교대 장치와 양면 안내, 대기·복구 HUD, 몸 진입 준비/재시작 원을 구현했다.
+- Unity6000.1.9f1의 .codex/MagneticArtVerify에서 반복 적용·콜라이더/마커 보존·3개 다리 낙차·ASCII 기본폰트·정면/양수 스케일·글자폭·글자 깊이 가림 PASS. 가림판 전후 글자 픽셀은6161→0, 종료코드0이다.
+- 최종 모델7종/원본26메시3940삼각형, 캡처10장과 해시49파일을 [아트 보고](Reports/Magnetic/ART_REVIEW.md)에 기록했다. 원본 소스/생성 에셋/meta를 반영하고 코드 담당에게 SHA256 및 Unity 종료를 인계했다.
+- 다음 단계는 코드 담당의 동결 아트 기반 SDK·Windows/Quest 최종 패키징과 두 Quest 실기기 확인이다.
+
 ## Magnetic — 2026-11-17 로컬 아트 시험판
 
 - 대표 이미지의 적·청색 대비와 트러스를 기존 직선 코스에 옮겼다. 코일, 케이블, 금속 타깃, 출구 링과 진행 방향을 가리키는 초록 화살표를 Blender 4.3.2의 저폴리곤 메시로 만들었다. 전체 모델은 메시 74개, 17,560삼각형이다.
@@ -407,3 +414,83 @@ Survivor의 참가자 상태는 숫자 playerID만 저장해 탈퇴한 live Play
 ### 2026-12-03 TowerCoop 구현
 
 별도 TowerCoop 소스/빌더/Release/실제2VM입력테스트를작성했다. 홀더유지→클라이머잠금→둘정상합류→공동확인/역할교대/재시작을검증했다. 동적발판1..20/24/28과실제패널노드를그래픽에인계했다. SDK/최종아트/번들감사는진행중이며 아직릴리스완료가아니다.
+
+### Tower 2인 협동 아트 합류 — 2026-12-09
+
+TowerCoopArt.ApplyCoop는 실제 TowerCoopBuilder.Build의 별도협동씬에 적용한다. 정적발판없는 Blender 탑과 단일Renderer 동적초록발판, 파랑유지·금색잠금·민트정상·A/B공동확인 안내를 구현했다. Unity6000.1.9f1 Android의 최종아트검증exit0으로 상태문구66개폭/높이·72발판Renderer·기본폰트/정면/양수scale·콜라이더/접촉marker보존을 확인했다. Reports/Tower/ART_REVIEW.md에 캡처8장·소스hash·코드인계를기록했다. 최종SDK/번들은 코드담당, Quest 두대접촉/가독성/성능은 별도확인이다.
+
+
+### 2인 협동 릴리스 총괄 확인표 — 2026-12-09
+
+현재 대상은 10개 독립 2인 역할분담 협동 맵이다. Reports/README.md의 현재 목표와 Reports/COOP-RELEASE-STATUS.md에 입력검사·아트인계·최종SDK/번들·실기기·업로드를 분리해 기록했다. 이전 솔로·개인경주·PvP와 보류 캠페인은 현재 릴리스 대상을 대체하지 않는다. 생성된 ZIP도 최종 아트 해시·정확 원문·2인 설정·두 플랫폼 감사가 맞기 전에는 완료본으로 표시하지 않는다. 이 문서 변경은 게임 코드 변경이나 배포가 아니며, 실제 Quest 두 대 플레이와 새 협동판 업로드는 아직 확인되지 않았다. 다음 행동은 각 담당의 확정 아트 합류와 로컬 최종 패키지 감사를 마치는 것이다.
+
+## 2026-12-10 Survivor 2인 역할 협동 로컬 패키지 마감
+
+2.0.0-coop-qa/maxPlayers2의 독립 Survivor 맵을 동결 아트로 SDK 내보냈다. 방어자 노출+파트너 오른손 타격, 구조·역할교대·공동4/6/8웨이브와 체크포인트/양쪽 재시작을 최종 ZIP 원문으로 실제2VM6테스트 통과했다. 공식 Luau 종료0, Unity6000.1.9f1 SDK 메시지0/종료0, Windows·Android BuildReport 각각Succeeded/오류0·경고0, 양번들의정확원문·기본폰트·깊이재질·필수객체·양면표식과동결아트일치를감사했다. ZIP 1,556,159bytes/SHA256 13807ae0c756668c8c3e4433769880c3e7a27ce5054399f16f0c7e73b9cca844. Exports/Survivor-2.0.0-coop-qa/{README.md,release-manifest.json,package-audit.json}에 근거를 저장했다. SDK의 Build Finished Failure 표기는 플랫폼별 실제 BuildReport와 구분해 보존한다. 로컬 패키지 준비 완료이며 두 Quest/외부 업로드는 미실행이다.
+
+## 2026-12-10 — Squishy 2인 협동 아트 동결
+
+- 실제 코드 소유 SquishyCoopMarkers.Build(content)→SquishySquadArt.Apply를 전용 .codex/SquishyArtCoopVerify/TempSquishyArtCoop/Unity6000.1.9f1에서 검사했다. 반복Apply·마커변환·콜라이더 속성·볼앵커·중앙손통로를 통과했다.
+- 2인 역할·파트너12초강화·교대·대기/복구·공동진행의 눈높이12장과 역할판 깊이2장을 확보했다. 공식 Depth Text Shader의 queue3000/ZTestLEqual을 적용하고 뒤ON/OFF동일·앞차이 렌더비교를 통과했다. 손패널이튜토리얼을덮는결함은 transform/판정유지+열린테두리Mesh로 수정했다.
+- Check/Capture 종료0, 원본아트·모델·재질·meta복사, 파일/hash 동결과 Unity종료를 짝코드 및 총괄에 보고했다. Reports/Squishy/ArtCoop/STATUS.md와 frozen-art-hashes.json이 인계기준이다. 코드 최종SDK/Export와 실제Quest2대검증은 후속이며 외부업로드·커밋은수행하지않았다.
+
+## 2026-12-10 Fighting 1.5.0-coop-qa 인계
+
+두 명 필수 방어/패링→파트너 카운터·패턴별 교대·3구간 공동 체크포인트·양측 손판 재시작을 구현했다. 기존 solo/PvP/캠페인은 현재 릴리스에서 제외했다. 최종depth 아트와 실제 빌더 저장씬 합류검사 PASS, ZIP추출 원문으로2VM4테스트 및 공식Luau컴파일 PASS, SDK 메시지0, Windows/Android 실제 번들·2인CUSTOM·폰트/LEqual깊이재질·정확원문 감사 PASS. 각 플랫폼 native보고서를 별도 재로드해 Succeeded(1)/errors0/warnings0를 확인했고 SDK로그의 Build Finished Failure 차이를 원본보고서/JSON과 함께 보존했다.
+
+최종 Exports/Fighting-1.5.0-coop-qa/FightingPort.zip은599043 bytes, SHA256 7890dc1589a3a27101d9b52b18c43a83b248dc7d8f7f066f8fcdfe0581c84acf다. release-manifest.json의 releaseReady=true. Reports/Fighting/STATUS.md·README 및 출력 README/package-audit.json에 재생성법/플레이순서/근거를 기록했다. 로컬 패키지 준비 완료이며 Quest 두 대 플레이/성능과 외부업로드는 미실행이다.
+
+## 2026-12-10 — Squishy 필수2인 협동 로컬 패키지 완료
+
+- 새2.0.0-coop-qa 소스와 실제 SquishyCoopMarkers.Build/최신아트를 합류했다. 운반자와 별도파트너강화가 있어야 전투가 진행되며3라운드역할1/2/1교대와양측준비/다음/재플레이를 구현했다. 한명일때대기,이탈정지/교체·복구,실패체크포인트를 포함한다.
+- 최종ZIP추출소스의실제2VM5시험·공식Luau,SDK검증,Windows/Android각nativeBuildReport Succeeded/오류·경고0 및그번들바이트SHA의ZIP일치,CRC/정확원문/정원2/필수오브젝트/깊이폰트/노랑볼/열린패널감사를통과했다. 동결아트64파일과실제빌드복사본도동일하다.
+- 정점수증가하한으로인한검사기오판은동결메시의모든위치·색·인덱스와실제볼앵커노랑표면검사로교정했다. 코드변경없이확정아트를엄격히대조했다.
+- Exports/Squishy-2.0.0-coop-qa/SquishyPort.zip,1044201바이트,SHA256 564da73a73b1e92269e4c1d73d2affb0f1f79c9d8fe1bdd7330e5b9bb1e0b538. README/package-audit/release-manifest/native-build-reports 및 Reports/Squishy/STATUS.md에근거를저장했다. release-ready이며실제Quest2대는미검증이다. 업로드/커밋은총괄이담당한다.
+
+### 2026-12-10 Plunger 2인 협동 로컬 패키지 인계
+
+- PlungerCoop 전용 소스·빌더·2VM 입력 회귀·감사기를 추가하고 동결 협동 아트를 합류했다. 세 구간 안전 유지→파트너 발사→양측 정박점 합류→역할교대와 공동 복구/재시작을 제공한다.
+- 최종 ZIP 추출 원문의 실제 2VM 7종 및 공식 Luau 컴파일 PASS. Unity6000.1.9f1 SDK Validation 메시지0·Export exit0, Windows/Android BuildTarget19/13·정확원문·2인설정·필수노드·폰트/깊이/아트감사 PASS.
+- 두 native 플랫폼 BuildReport result1/errors0/warnings0과 공개 API Succeeded 확인. SDK 콘솔의 Failure 표기 차이 및 native Win64/Standalone과 공개 StandaloneWindows64 이름 대조 근거를 보존했다.
+- Exports/Plunger-2.0.0-coop-qa/PlungerPort.zip 220155B, SHA256 5a192f7f75b4d4545edff66258ffb503e34ae1e443702b964de0d6324b8e83a9. README/package-audit/release-manifest 및 Reports/Plunger/STATUS.md에 인계했다. 로컬 release-ready이며 실제 Quest2대와 총괄 업로드는 대기다.
+
+## 2026-12-10 Hose Cleaner 2인 역할 협동판 최종 인계
+
+HoseCleanerCoop/HoseCleanerCoop.txt와 전용 builder/release를 사용해 펌프 유지·파트너 분사 동시 기여, 판별 역할교대·체크포인트, 공동출구·두 패널 다음/재플레이를 구현했다. 기존 Solo/MP/캠페인 소스는 보존했다. 최종 아트 Apply578212dc...의 작은 펌프표찰/구간별HUD/공식Depth Text Shader와 LegacyRuntime 폰트를 보존해 maxPlayers2 CUSTOM ZIP으로 내보냈다.
+
+최종 ZIP은 Exports/HoseCleaner-1.5.0-coop-qa/HoseCleanerPort.zip,252798B,SHA256 e3403640854731651b281782fc6228206ed3db5595743cf76dcef28f4c2a7afc다. ZIP 추출 원문으로 실제2VM입력5테스트와 공식Luau 컴파일을 통과했고 SDK Validation 메시지0, Windows/Android 실제UnityFS 파싱·원문/폰트/깊이재질·아트hash 감사를 통과했다. SDK의 Failure 요약 문자열은 보존했으며 실제 Android native보고서와 Windows 독립 native incremental 검증의 정확ZIP payloadSHA로 두 플랫폼 Succeeded(1)/오류경고0을 대조했다. manifest만 나열하는 Windows 캐시 보고서는 native 파일114450B의 전체SHA와 ZIP 동등성을 추가 검사했다.
+
+전체 준비완료 판정과 한계는 Exports/HoseCleaner-1.5.0-coop-qa/README.md, package-audit.json, release-manifest.json 및 Reports/HoseCleaner/STATUS.md에 있다. Quest 두 대 실기기는 미검증이며 외부업로드/추가Git커밋은 총괄이 맡는다.
+
+## 2026-12-10 Cart 2인 협동 QA 패키지
+
+CartCoop 전용 소스/빌더로 주행자와 전방 개방자가 상호 기여하고 세 구간마다 역할을 교대한다. 마지막 공동 도크 도착·양측 손 패널 재시작, 낙하/이탈 시 공동 체크포인트 복구를 구현했다. 기존 솔로/4인 경주와 캠페인은 보존했다. Exports/Cart-2.0.0-coop-qa/CartPort.zip은 maxPlayers2이며 최종 추출 원문 2VM5테스트·Luau·Unity6000.1.9f1 SDK0메시지·Windows/Android 번들 및 개별 Succeeded/0error BuildReport·동결 아트/폰트/depth/CRC 감사를 통과했다. 로컬 패키지 준비 완료, 실제 Quest 두 대와 외부 업로드는 미실시다. bytes/hash/원시 BuildFinished Failure 표기와 정확한 개별 보고서 판독은 Reports/Cart/STATUS.md 및 해당 Exports의 release-manifest.json을 따른다.
+
+
+## Magnetic — 2026-12-10 독립2인 협동 패키지 마감
+
+- 두 사람의 유지/통과·반대편 해제/고정·합류를 세 구간에서 교대하는 MagneticCoop 전용 소스/빌더/아트를 최종 통합했다. maxPlayers2, 공동 체크포인트·이탈복구·출구·재시작이다.
+- 최종ZIP 추출원문으로 실제2VM5테스트와 공식Luau컴파일 PASS. Unity6000.1.9f1 SDK 메시지0·Windows/Android Export0, 원문/폰트/depth/필수객체/다리/CRC/두native보고서의 ZIP 번들 SHA256 감사를 통과했다.
+- SDK 로그의 양플랫폼 Build Finished Failure 표기는 별도로 보존했다. 각 Native BuildReport를 호출반환직후 캡처·새에디터재로드해 Succeeded/errors0/warnings0을 확인했다.
+- Exports/Magnetic-2.0.0-coop-qa/MagneticPort.zip 161971 bytes, SHA256 2757c089de2e87315d475abc7e6ceed335cf822913e91f42c297f6fdea82b21a. README/package-audit.json/release-manifest.json을 저장했다. Quest2대 실기기와 mod.io 업로드는 남아 있다.
+
+### 2026-12-10 TowerCoop 최종 인계
+
+최신동결아트22파일을적용한독립2인협동ZIP385684B/5b55a48d348c1ef995ccdf44d16de86f547b4ef7392e5d30294af7d52521b09a를로컬준비완료로기록했다. 최종ZIP원문6VM테스트·Luau·SDK·양플랫폼실제BuildReport·번들/폰트/깊이재질/72발판/원문CRLF까지의일치감사PASS. 초기CaptureReport누락을본인Release의SDK완료경계처리로수정해Windows/Android 원본보고서도보존했다. SDK로그Failure와NativeSucceeded차이를README에명시했다. 상세자료는Exports/Tower-2.0.0-coop-qa 및 Reports/Tower/STATUS.md. 실Quest2대미검증,외부업로드미수행.
+
+## 2026-12-10 — Samurai 협동 아트 최종 인계
+
+- 두 준비 원·협동 역할/대기/복구 안내와 3×36 ASCII 상태판, 금색 방어막/청록 핵 모델을 SamuraiCoopArt.Apply에 연결했다.
+- 실제 SamuraiCoopRelease.BuildMap 기반 Unity6000.1.9f1 검사 exit0. 본문폭/높이, 내장글꼴/깊이재질, 기존marker/collider/양수scale와 준비/강화 동선이 PASS했다. 작은글자와 빈배경의 Help 가림을 수정했다.
+- 노출 핵이 기존 정령 몸체에 가리던 결함을 캡처로 발견했고 코드 담당이 본체 표시 조건을 수정했다. 노출 핵 클로즈업을 포함한 캡처10장을 Reports/Samurai/art-captures에 저장했다.
+- 아트해시 B21E4B924CCA9EBBA5E0FEAB33392A89DB79D5CF0D7B18617A3669DE5983BB2E를 동결하고 ART_HANDOFF.json으로 코드/총괄에 인계한다. 최종 SDK/양플랫폼 패키지는 코드 담당 소유이며 Quest 두 대 조작/성능 확인은 미실행이다.
+
+
+## Samurai — 2026-12-10 독립 2인 협동 로컬 패키지 마감
+
+방어막/핵의 필수 역할분담·웨이브 교대·공동 체크포인트/재시작을 구현했다. 동결 B21E4B 아트와 핵 노출 표시를 통합한 최종 ZIP 추출원문 실제2VM 7검사·공식Luau·SDK 메시지0·Windows/Android 실제 번들 원문/2인/폰트/depth/아트/CRC 감사를 통과했다. SDK 마지막 Android 및 별도 양플랫폼 native BuildReport의 Succeeded/오류0/경고0과 로그 Failure 문자열의 구분은 Reports/Samurai/STATUS.md에 기록했다. 로컬 준비 완료, Quest2대·공개배포·업로드는 미실시다. 최종 bytes/hash/재생성은 Exports/Samurai-1.4.0-coop-qa/release-manifest.json 및 README를 따른다.
+
+
+### 10개 독립 2인 협동 로컬 QA 최종 마감 — 2026-12-10
+
+최종 ZIP 10개에서 추출한 실제 CUSTOM 원문으로 독립 2VM 입력 검사 총58건, 공식Luau컴파일10개, 게임별 패키지 감사10개가 모두 통과했다. 각 게임의 확정아트·정원2/CUSTOM·Windows/Android 번들·폰트/depth·필수객체·CRC/해시 및 플랫폼 보고서의 구체 근거를 game별 release-manifest/README에 보존했다. 최종 ZIP과 플레이 방법/정규화한 manifest는 Exports/Coop-QA-20261210에 모았으며, 총괄 검증 결과는 Reports/FinalCoopQA-20261210/results.json이다. 연결된 원본 My project Unity6000.2.6f2에서는 MCP로 시작/10게임 총11씬의 누락스크립트·깨진프리팹/객체참조0과 시작화면33초 Play·콘솔오류경고0을 확인했고, EditMode 실제테스트0개는 통과건수에 포함하지 않았다. 유즈맵 SDK는 별도Unity6000.1.9f1이며 두 검증범위를 구분한다. 실제Quest두대 입력·양안·성능/네트워크 런타임과 mod.io 업로드는 미실행이다. 로컬 QA 준비 완료이며 공개배포·실기기완료를 의미하지 않는다.

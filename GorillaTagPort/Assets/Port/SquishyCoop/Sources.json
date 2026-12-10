@@ -1,0 +1,10 @@
+{
+  "version": "2.0.0-coop-qa",
+  "maxPlayers": 2,
+  "scripts": [
+    "HandHit.txt",
+    "MultiplayerCommon.txt",
+    "SquishyCoop/FriendModel.txt",
+    "SquishyCoop/Game.txt"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1796904184723447100,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\": true, \"message\": \"Code executed successfully.\", \"data\": {\"result\": {\"validator\": \"GameSceneValidator, Assembly-CSharp-Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\", \"playing\": false, \"changing\": false, \"frame\": 1, \"scene\": \"Assets/Scenes/START GameHub.unity\"}, \"compiler\": \"codedom\"}}"
+      }
+    ],
+    "structuredContent": {
+      "success": true,
+      "message": "Code executed successfully.",
+      "data": {
+        "result": {
+          "validator": "GameSceneValidator, Assembly-CSharp-Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "playing": false,
+          "changing": false,
+          "frame": 1,
+          "scene": "Assets/Scenes/START GameHub.unity"
+        },
+        "compiler": "codedom"
+      }
+    },
+    "isError": false
+  }
+}

@@ -21,7 +21,9 @@ def source():
 class Client:
     def __init__(self,room,actor):
         self.actor,self.room=actor,room
-        self.lua=LuaRuntime(unpack_returned_tuples=True);self.lua.execute(MOCKS['MOCK'])
+        self.lua=LuaRuntime(unpack_returned_tuples=True)
+        self.lua.execute(MOCKS['MOCK'].replace('function object:setText(value) label=value end',
+                                               'function object:setText(value) self.text=value; label=value end'))
         self.g=self.lua.globals();self.logs=[]
         self.g.print=lambda line:self.logs.append(str(line))
         self.players={}
@@ -85,9 +87,14 @@ class Room:
                 for actor,pose in poses.items():
                     for field,value in pose.items():
                         client.players[actor][field]=(client.g.Vec3.new(*value) if value is not None else None) if field!='isInVStump' else value
+                client.g.clock+=.02
                 if client.actor in self.active:
-                    client.g.clock+=.02;client.g.tick()
+                    client.g.tick()
                     assert not client.api.fault(),client.logs[-5:]
+                    text=client.g.objects.PlungerStatus.text
+                    if text:
+                        lines=text.split('\n')
+                        assert len(lines)<=3 and all(len(line)<=36 and line.isascii() for line in lines),lines
             messages,self.queue=self.queue,[]
             if self.reverse:messages.reverse()
             for client,tag,data in messages:
@@ -197,5 +204,20 @@ class CoopTests(unittest.TestCase):
         for actor,time,_,_ in room.sent:
             count=sum(a==actor and time<=t<time+1-1e-8 for a,t,_,_ in room.sent)
             self.assertLessEqual(count,14)
+
+    def test_late_launch_and_tracking_interruption(self):
+        room=Room();room.start();hold,launch,z=room.arm()
+        room.hold_input=True
+        launch.hand(-2.5,1.5,z-3.88);room.step()
+        launch.hand(-2.5,1.5,z-4.32);room.step(100)
+        room.hold_input=False;room.queue.extend(room.delayed);room.delayed=[]
+        room.step(100);room.equal()
+        self.assertEqual(launch.api.read().shot,0,'expired release proof cannot open a dock')
+        self.assertEqual(launch.api.read().phase,2)
+        room.launch()
+        hold.g.LocalPlayer.rightHandPosition=None;room.step(80)
+        self.assertEqual(hold.api.read().phase,5)
+        self.assertEqual(hold.api.read().reason,5)
+        self.assertTrue(hold.events('TRACKING_LOST'))
 
 if __name__=='__main__':unittest.main(verbosity=2)

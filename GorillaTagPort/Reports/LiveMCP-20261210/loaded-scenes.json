@@ -1,0 +1,30 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1796903982079030300,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\": true, \"message\": \"1 scene(s) loaded.\", \"data\": {\"scenes\": [{\"name\": \"START GameHub\", \"path\": \"Assets/Scenes/START GameHub.unity\", \"buildIndex\": 0, \"isLoaded\": true, \"isDirty\": false, \"isActive\": true, \"rootCount\": 4}]}}"
+      }
+    ],
+    "structuredContent": {
+      "success": true,
+      "message": "1 scene(s) loaded.",
+      "data": {
+        "scenes": [
+          {
+            "name": "START GameHub",
+            "path": "Assets/Scenes/START GameHub.unity",
+            "buildIndex": 0,
+            "isLoaded": true,
+            "isDirty": false,
+            "isActive": true,
+            "rootCount": 4
+          }
+        ]
+      }
+    },
+    "isError": false
+  }
+}

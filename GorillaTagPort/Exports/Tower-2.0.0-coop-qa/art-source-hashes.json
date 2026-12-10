@@ -1,0 +1,96 @@
+{
+  "version": "2.0.0-coop-qa",
+  "verifiedDate": "2026-12-09",
+  "applyAPI": "TowerCoopArt.ApplyCoop(content)",
+  "verification": "TowerCoopArtVerify.BuildAndReview",
+  "files": [
+    {
+      "path": "Assets/Editor/TowerClimb/TowerCoopArt.cs",
+      "sha256": "286bc72c40948318dd7d188316b95e2fa59408a0a119382c96bdaefa112486ae"
+    },
+    {
+      "path": "Assets/Editor/TowerClimb/TowerCoopArt.cs.meta",
+      "sha256": "df6c42fc3d907467069ab45891a5586a0b294a5b2b8cb0aaba92432f1d1fd83c"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt.meta",
+      "sha256": "aab235e4b21753275a9a540532a7e7345eba437f4bfebb58821908b9aac6af46"
+    },
+    {
+      "path": "Tools/TowerClimb/build_tower_coop.py",
+      "sha256": "448751c82b762a573ecc586b8c26bd9c3fb77e9a025f57fc08ce28610b614839"
+    },
+    {
+      "path": "Tools/TowerClimb/TowerCoop.blend",
+      "sha256": "ef70d48299683121407d42fb37ec6a5191481cc2003b873651001c222f55316e"
+    },
+    {
+      "path": "Tools/TowerClimb/TowerCoopArtVerify.cs",
+      "sha256": "90c012d36af2824ee8a36afa429c8b5b2b05f78eadf81b7178848dfa5ea6eec6"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/CooperativeGrip.asset",
+      "sha256": "745b68b92df833c33ddebcced65d71dacdec6ffb33aa1bda69833914bf39b054"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/CooperativeGrip.asset.meta",
+      "sha256": "76658d621f07d99ac0e4e6fd3518bd9dcaeec4169a389803d51505c7c10a517c"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/CoopGrip.obj",
+      "sha256": "97f290f3573bf40dbe6aa05bb87b11f6e7536c0289cc9f940ecee3d72098fce9"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/CoopGrip.obj.meta",
+      "sha256": "664b299d9a5ecdd4b4516899494d444b4b5ee817eff678358cd2138f78dc9bdc"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/CoopText.mat",
+      "sha256": "b3e6b482a1b9789b5177808dd3bab36b72b82cb08010c16657fb3d493f5fe87d"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/CoopText.mat.meta",
+      "sha256": "a4aded96a91d25f6f6b2a3b6f914af1c4b28f9b189cdb83bf03a1765fe301c19"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/CoopTower01.obj",
+      "sha256": "82ec21590f247f0fb8740f2d173d5343edbfbd52eea15e0df7df0d1140261715"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/CoopTower01.obj.meta",
+      "sha256": "1187fb830910c8474a2ab36400d1fb4e8c66234afb459802c0bd92395e806092"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/CoopTower02.obj",
+      "sha256": "124402b13abb21939a07170fd83a262fb0fdb3e36b6e459002aefefbc9ee4f39"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/CoopTower02.obj.meta",
+      "sha256": "7480683dddcdcb89a71b8c76f401f9fb4f3179fe15ceca8b33ff19c87d09d169"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/CoopTower03.obj",
+      "sha256": "4c26ab24cf9a22478be45fe5251ebcab7901bf6e947c2a630b285c8bcc5796b8"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/CoopTower03.obj.meta",
+      "sha256": "699a53222909b612fb290988c57b09f0c4778acc1dac001cb54e792da51c3c81"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/HoldBlue.mat",
+      "sha256": "468b903664f07ed76f019a70a4375dd3936e4748983cdb1bad628ff48d527025"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/HoldBlue.mat.meta",
+      "sha256": "6fce2a0905a9beb77c4d0f7549fdced701b282c1f06a3896e922e3da48e3dd1a"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/LockGold.mat",
+      "sha256": "1f1e2bd14b66b3ea5b123dbc2bfabed3696001b07b28170b0e08b9fb6ca52cb8"
+    },
+    {
+      "path": "Assets/Port/TowerCoopArt/LockGold.mat.meta",
+      "sha256": "419fa6aa26d29661369311050a3d8c091b4fd8c90381531c5aae4db74ce5457c"
+    }
+  ]
+}

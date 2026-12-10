@@ -1,0 +1,10 @@
+{
+    "result": "Succeeded",
+    "platform": "Android",
+    "started": "2026-12-10T02:56:47.0712926Z",
+    "ended": "2026-12-10T02:56:50.0772248Z",
+    "resultValue": 1,
+    "errors": 0,
+    "warnings": 0,
+    "bytes": 214111
+}

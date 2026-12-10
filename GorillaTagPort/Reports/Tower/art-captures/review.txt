@@ -1,0 +1,5 @@
+Actual TowerCoopBuilder.Build scene; runtime texts sampled for presentation review
+Unity 6000.1.9f1
+66 ASCII sample width/height checks passed.
+72 conditional steps use exactly one normalized mesh renderer.
+Idempotent ApplyCoop; collider and interaction marker signatures preserved.

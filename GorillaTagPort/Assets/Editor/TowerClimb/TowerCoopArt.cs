@@ -54,7 +54,7 @@ internal static class TowerCoopArt
             }
 
             TextMesh status = RequiredText(content, "CoopStatus_L" + stage);
-            StatusBoard(root, status, new Vector3(x + 1.95f, 1.55f, 3.92f), text, backing, mint);
+            StatusBoard(root, status, new Vector3(x + 3.8f, 1.70f, 4.6f), text, backing, mint);
             TextMesh summit = RequiredText(content, "CoopSummitStatus_L" + stage);
             StatusBoard(root, summit, new Vector3(x, top + 2.3f, 7.9f), text, backing, mint);
             Board(root, "CoopTutorial_L" + stage, new Vector3(x - 2.1f, 2.42f, 3.9f),

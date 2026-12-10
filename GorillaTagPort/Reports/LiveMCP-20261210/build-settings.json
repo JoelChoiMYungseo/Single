@@ -1,0 +1,85 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1796904003241482000,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\": true, \"message\": \"Retrieved scenes from Build Settings.\", \"data\": [{\"path\": \"Assets/Scenes/START GameHub.unity\", \"guid\": \"2c98b840b9a9b1348b0255b10630cdce\", \"enabled\": true, \"buildIndex\": 0}, {\"path\": \"Assets/Scenes/Game1 tang.unity\", \"guid\": \"99c9720ab356a0642a771bea13969a05\", \"enabled\": true, \"buildIndex\": 1}, {\"path\": \"Assets/Scenes/Game2 samu.unity\", \"guid\": \"130003b59742968428fde9820ae1ebfa\", \"enabled\": true, \"buildIndex\": 2}, {\"path\": \"Assets/Scenes/GAME3 tower.unity\", \"guid\": \"1ed45477610af9140a0fdd89d7053e08\", \"enabled\": true, \"buildIndex\": 3}, {\"path\": \"Assets/Scenes/GAME4 Mag.unity\", \"guid\": \"e6449e9f3686c69418702b4400fd4c84\", \"enabled\": true, \"buildIndex\": 4}, {\"path\": \"Assets/Scenes/GAME5 eho.unity\", \"guid\": \"26b39fef553603045bd1241d6d7093b1\", \"enabled\": true, \"buildIndex\": 5}, {\"path\": \"Assets/Scenes/GAME6 hose.unity\", \"guid\": \"517b4090b5f9b3c4c8a06cd90e3bd4b9\", \"enabled\": true, \"buildIndex\": 6}, {\"path\": \"Assets/Scenes/GAME7 plunger.unity\", \"guid\": \"bc7825e25f850ce45a6fb73e37a5a800\", \"enabled\": true, \"buildIndex\": 7}, {\"path\": \"Assets/Scenes/GAME8 cart.unity\", \"guid\": \"2d9ab340993f14541b9a7dfe862a4740\", \"enabled\": true, \"buildIndex\": 8}, {\"path\": \"Assets/Scenes/GAME9 squishy.unity\", \"guid\": \"fab6ee5d432a4e040bc7551f277ee744\", \"enabled\": true, \"buildIndex\": 9}, {\"path\": \"Assets/Scenes/GAME10 fighter.unity\", \"guid\": \"80d68b65e181ea4428b4eb28e1ede283\", \"enabled\": true, \"buildIndex\": 10}]}"
+      }
+    ],
+    "structuredContent": {
+      "success": true,
+      "message": "Retrieved scenes from Build Settings.",
+      "data": [
+        {
+          "path": "Assets/Scenes/START GameHub.unity",
+          "guid": "2c98b840b9a9b1348b0255b10630cdce",
+          "enabled": true,
+          "buildIndex": 0
+        },
+        {
+          "path": "Assets/Scenes/Game1 tang.unity",
+          "guid": "99c9720ab356a0642a771bea13969a05",
+          "enabled": true,
+          "buildIndex": 1
+        },
+        {
+          "path": "Assets/Scenes/Game2 samu.unity",
+          "guid": "130003b59742968428fde9820ae1ebfa",
+          "enabled": true,
+          "buildIndex": 2
+        },
+        {
+          "path": "Assets/Scenes/GAME3 tower.unity",
+          "guid": "1ed45477610af9140a0fdd89d7053e08",
+          "enabled": true,
+          "buildIndex": 3
+        },
+        {
+          "path": "Assets/Scenes/GAME4 Mag.unity",
+          "guid": "e6449e9f3686c69418702b4400fd4c84",
+          "enabled": true,
+          "buildIndex": 4
+        },
+        {
+          "path": "Assets/Scenes/GAME5 eho.unity",
+          "guid": "26b39fef553603045bd1241d6d7093b1",
+          "enabled": true,
+          "buildIndex": 5
+        },
+        {
+          "path": "Assets/Scenes/GAME6 hose.unity",
+          "guid": "517b4090b5f9b3c4c8a06cd90e3bd4b9",
+          "enabled": true,
+          "buildIndex": 6
+        },
+        {
+          "path": "Assets/Scenes/GAME7 plunger.unity",
+          "guid": "bc7825e25f850ce45a6fb73e37a5a800",
+          "enabled": true,
+          "buildIndex": 7
+        },
+        {
+          "path": "Assets/Scenes/GAME8 cart.unity",
+          "guid": "2d9ab340993f14541b9a7dfe862a4740",
+          "enabled": true,
+          "buildIndex": 8
+        },
+        {
+          "path": "Assets/Scenes/GAME9 squishy.unity",
+          "guid": "fab6ee5d432a4e040bc7551f277ee744",
+          "enabled": true,
+          "buildIndex": 9
+        },
+        {
+          "path": "Assets/Scenes/GAME10 fighter.unity",
+          "guid": "80d68b65e181ea4428b4eb28e1ede283",
+          "enabled": true,
+          "buildIndex": 10
+        }
+      ]
+    },
+    "isError": false
+  }
+}

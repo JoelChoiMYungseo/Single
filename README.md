@@ -1,5 +1,9 @@
 # Single — Unity VR 프로토타입 모음
 
+**2026-12-10 최신 결과:** Gorilla Tag용 독립 **2인 역할분담 협동 맵 10개**의 로컬 QA 패키지를 완성했다. [테스트 ZIP·두 사람의 플레이 방법](GorillaTagPort/Exports/Coop-QA-20261210/README.md), [최종 검증표](GorillaTagPort/Reports/COOP-RELEASE-STATUS.md)를 참고한다. 최종 ZIP 추출 코드 검사 58건·Luau 컴파일 10개·패키지 감사 10개가 통과했다. 실제 Quest 두 대 검증과 mod.io 업로드는 별도다.
+
+유즈맵 제작 프로젝트는 `GorillaTagPort/`이며 SDK 검증 버전은 Unity **6000.1.9f1**이다. 아래 `My project/` 설명은 Unity 6000.2.6f2의 원본 프로토타입을 다룬다. 연결된 MCP가 원본 프로젝트를 가리키는 경우 유즈맵 프로젝트와 구분한다.
+
 `My project/`에 여러 VR 게임 실험을 씬별로 모은 Unity 프로젝트다. 현재 에디터 버전은 `6000.2.6f2`이며 URP, OpenXR, Input System, XR Hands를 사용한다. Auto Hand와 Gorilla Locomotion 등 외부 에셋도 `Assets/`에 포함되어 있다.
 
 **Unity Hub에서 열 폴더는 `C:\Users\USER\Single\My project`다.** 바깥쪽 `Single` 폴더를 열면 아래 게임 씬이 보이지 않는다.

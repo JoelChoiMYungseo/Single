@@ -29,3 +29,19 @@ Unity 6000.1.9f1의 .codex/FightingArtVerify, 전용 ArtTemp에서 실제 컴파
 Art/media에 입구, 방어/타격 설명, 실제 두 시작 슬롯, 파트너대기, 체크포인트, 준비/재시도 손판과 최대폭 확인 등11장의 1440x900 에디터 캡처가 있다. 눈높이는1.55m, FOV66도다. 상태 문구는 현재 FightingCoop.txt show()의 문구를 적용한 시각 확인이며 실제 두 클라이언트 전투/동기화 실행을 대신하지 않는다.
 
 전달 파일은 Assets/Editor/FightingTraining/FightingTrainingCoopArt.cs와 meta, Assets/Port/FightingTraining/CoopBoard.mat·CoopGuard.mat·CoopCounter.mat·CoopSlot.mat·CoopStartRing.asset 및 각 meta다. 새 원본 FightingPort 씬을 이 그래픽 작업에서 덮어쓰지 않고 코드 담당의 최종 협동 빌더가 재생성한다. 최종SDK/Android·Windows번들/공동플레이·권한이양은 코드 담당의1.5.0-coop-qa 결과로 합친다. Quest 두 대의 손가림·높이·실제글자가독성과 성능 확인은 남아 있다.
+
+## 2026-12-09 최종 합류와 필수 결함 수정
+
+새 아트 장식 없이 기존 1.5.0-coop-qa를 최신 실제 FightingCoopRelease 저장씬과 대조했다. 원본/코드 검증복사본의 이전 아트 해시는 일치했다. 통합 감사 첫 실행은 숨은 HandPanelLabel의 옛 HIT FOR NEXT LEVEL 문구가 12자 계약을 넘겨 실패했다. 코드 담당이 Release 초기값을 SWIPE TO / READY로 수정했다.
+
+텍스트 투과를 막기 위해 프로젝트에 이미 있는 Assets/Shaders/3DText_WithCulling.shader의 GUI/Depth Text Shader(ZTest LEqual)를 Fighting 전용 CoopDepthFont.mat로 재사용했다. 공유 셰이더는 수정하지 않았다. 전체 ASCII를 LegacyRuntime.ttf 64 크기 atlas에 요청해 재질에 연결한다. 최종 아트 SHA256은 d6dce3c6c5981f4255aaab250538272e462ef1d5fa30dac28a726b46a19ff050다. 12월3일의 59a8e9... 이후 이 필수 깊이 수정이 최종본이다.
+
+실제 코드 빌더 저장씬의 사본에서 CoopArt를 적용해 Unity6000.1.9f1 아트검사 PASS/exit0을 확인했다. DepthVerify.log와 최신 눈높이 캡처는 Art/Final-20261209에 저장한다. 기존 접촉transform/collider, 반복적용, ASCII기본폰트, depth shader, 정면/양수스케일, 3줄36자 및 손판폭을 검사한다. 최종 아트는 이 시점에 확정해 코드 담당에게 새 소스와 CoopDepthFont.mat/meta를 전달했다. 남은 통합 단계는 코드의 새 해시 적용 최종 저장씬을 읽기복사해 InspectRelease로 확인하는 것이다.
+
+## 2026-12-10 최종 합류 완료
+
+최종 확정 아트는 FightingTrainingCoopArt.Apply(content), SHA256 d6dce3c6c5981f4255aaab250538272e462ef1d5fa30dac28a726b46a19ff050다. 코드 담당의 최종 FightingCoopRelease가 이 소스와 CoopDepthFont.mat를 적용해 저장한 실제 씬을 읽기복사하여 InspectRelease로 검사했다. 코드검증본과 아트검증본의 씬 SHA256은 a71075dff579beb3f855643b600bc6f4bec3809439c068952c2fc684fdea0f03으로 일치한다.
+
+Unity6000.1.9f1의 ReleaseArtFinal.log가 RELEASE PASS 및 종료코드0을 기록했다. 실제 협동 초기문구, LegacyRuntime ASCII폰트, GUI/Depth Text Shader, 정면/양수스케일/3줄문구폭, collider 없는 가이드, 더미중심(0,1,10), 결과판초기숨김을 검사했다. 입구와 A/B눈높이1.62m, 시작링시점4캡처를 시각검토했다. 별도 DepthDelivery.log는 기존transform/collider보존·반복Apply·동적대기/체크포인트/준비재시도판·최대폭 검사를 PASS했다. 아트Unity는 종료됐다.
+
+최종 파일목록/해시와 실제빌더 씬 일치 근거는 Art/Final-20261210/manifest.json, 로그는 같은 폴더 logs/, 실제릴리스시점4캡처는 media/다. 깊이재질 적용 동적문구와 손판11캡처는 Art/Final-20261209/media/에 보관했다. 원본 씬과 공용/다른게임 소스는 이 아트 작업에서 덮어쓰지 않았다. 최종 패키지/Android·Windows native 보고서 감사는 코드 담당의 1.5.0-coop-qa 산출물로 연결한다. Quest 두 대의 손가림·체형별 가독성·실제성능 확인은 남아 있다.

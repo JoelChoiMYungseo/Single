@@ -111,6 +111,10 @@ for z in (1,19):
         bay.box("Cream",(x,4.10,z),(.8,.06,.20))
     for x in (-4,-2,0,2,4):
         bay.box("Orange",(x,4.58,z),(1.83,.10,.10),.02,.27 if x%4==0 else -.27)
+for x in (-3.95,3.95):
+    bay.box("Green",(x,.012,18),(.07,.012,3.10))
+for z in (16.45,19.55):
+    bay.box("Green",(0,.012,z),(7.90,.012,.07))
 export(bay)
 
 lobby=Assembly("DuoLobbyFrame")

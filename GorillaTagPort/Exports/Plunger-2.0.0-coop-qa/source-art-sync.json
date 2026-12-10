@@ -1,0 +1,37 @@
+{
+  "Assets/Port/MultiplayerCommon.txt": {
+    "source_sha256": "3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a",
+    "verification_copy_sha256": "3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a",
+    "matches": true
+  },
+  "Assets/Port/PlungerCoop/PlungerCoop.txt": {
+    "source_sha256": "df323297c4d829d78e5d31df68ffbf57465258e7aa4f1ae771ce6c77024be80f",
+    "verification_copy_sha256": "df323297c4d829d78e5d31df68ffbf57465258e7aa4f1ae771ce6c77024be80f",
+    "matches": true
+  },
+  "Assets/Editor/PlungerCoop/PlungerCoopRelease.cs": {
+    "source_sha256": "8fe2c600f6dd637887788cbb1fe939341b47cebfb4ba7a22e9ba805985ae2c29",
+    "verification_copy_sha256": "8fe2c600f6dd637887788cbb1fe939341b47cebfb4ba7a22e9ba805985ae2c29",
+    "matches": true
+  },
+  "Assets/Editor/PlungerLaunch/PlungerLaunchArt.cs": {
+    "source_sha256": "1a9bd4dfff51916d29734f0f0f10a09e46909c76581d7e0790a9f32f1422e16c",
+    "verification_copy_sha256": "1a9bd4dfff51916d29734f0f0f10a09e46909c76581d7e0790a9f32f1422e16c",
+    "matches": true
+  },
+  "Assets/Editor/PlungerLaunch/PlungerCoopArt.cs": {
+    "source_sha256": "fb0546040d0f68254292c8420d25a3831effc2be5c4044822b1fe060f0749db2",
+    "verification_copy_sha256": "fb0546040d0f68254292c8420d25a3831effc2be5c4044822b1fe060f0749db2",
+    "matches": true
+  },
+  "Assets/Port/ArtModels/PlungerLaunch/MaintenanceTunnel.fbx": {
+    "source_sha256": "adbcf2e356637a8c247e2e6851a8abbe6e8c2e31c0a92baf819ab0cae6391726",
+    "verification_copy_sha256": "adbcf2e356637a8c247e2e6851a8abbe6e8c2e31c0a92baf819ab0cae6391726",
+    "matches": true
+  },
+  "Assets/Port/ArtModels/PlungerLaunch/FixedSocket.fbx": {
+    "source_sha256": "0497d21e2600ee566063b0c2ba4547f9e59c89aa53793b6d51c0f92159c58bfc",
+    "verification_copy_sha256": "0497d21e2600ee566063b0c2ba4547f9e59c89aa53793b6d51c0f92159c58bfc",
+    "matches": true
+  }
+}

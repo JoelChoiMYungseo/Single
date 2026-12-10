@@ -1,0 +1,21 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1796903981823837900,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\": true, \"message\": \"Active instance set to My project@ff47053676852b9a\", \"data\": {\"instance\": \"My project@ff47053676852b9a\", \"session_id\": \"[redacted session handle]\"}}"
+      }
+    ],
+    "structuredContent": {
+      "success": true,
+      "message": "Active instance set to My project@ff47053676852b9a",
+      "data": {
+        "instance": "My project@ff47053676852b9a",
+        "session_id": "[redacted session handle]"
+      }
+    },
+    "isError": false
+  }
+}

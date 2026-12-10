@@ -1,0 +1,27 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1796903982844486900,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\": true, \"message\": \"Scene 'START GameHub' is clean — no issues found.\", \"data\": {\"sceneName\": \"START GameHub\", \"totalIssues\": 0, \"missingScripts\": 0, \"brokenPrefabs\": 0, \"repaired\": 0, \"issues\": [], \"truncated\": false, \"note\": null}}"
+      }
+    ],
+    "structuredContent": {
+      "success": true,
+      "message": "Scene 'START GameHub' is clean — no issues found.",
+      "data": {
+        "sceneName": "START GameHub",
+        "totalIssues": 0,
+        "missingScripts": 0,
+        "brokenPrefabs": 0,
+        "repaired": 0,
+        "issues": [],
+        "truncated": false,
+        "note": null
+      }
+    },
+    "isError": false
+  }
+}

@@ -19,6 +19,7 @@ Copy-Item -LiteralPath (Join-Path $repository 'Assets/Port/HandHit.txt'),(Join-P
 $art=Join-Path $target 'Assets/Port/HoseCleaner'
 New-Item -ItemType Directory -Path $art -Force | Out-Null
 Get-ChildItem -LiteralPath (Join-Path $repository 'Assets/Port/HoseCleaner') | Copy-Item -Destination $art -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $repository 'Assets/Shaders/3DText_WithCulling.shader'),(Join-Path $repository 'Assets/Shaders/3DText_WithCulling.shader.meta') -Destination (Join-Path $target 'Assets/Shaders') -Force
 $temporary=Join-Path $target 'TempHoseCleanerCoopSDK'
 New-Item -ItemType Directory -Path $temporary -Force | Out-Null
 $method=if ($InspectReport) {'InspectBuildReport'} else {'BuildAndExport'}
@@ -31,6 +32,24 @@ $start.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
 $start.EnvironmentVariables['TEMP']=$temporary
 $start.EnvironmentVariables['TMP']=$temporary
 $process=[Diagnostics.Process]::Start($start)
-$process.WaitForExit()
+$nativeReports=Join-Path $repository 'Exports/HoseCleaner-1.5.0-coop-qa/NativeBuildReports'
+New-Item -ItemType Directory -Path $nativeReports -Force | Out-Null
+$lastReport=Join-Path $target 'Library/LastBuild.buildreport'
+$lastReportWrite=if (Test-Path -LiteralPath $lastReport) { (Get-Item -LiteralPath $lastReport).LastWriteTimeUtc.Ticks } else { 0 }
+while (-not $process.WaitForExit(250)) {
+    if (-not $InspectReport -and (Test-Path -LiteralPath $lastReport)) {
+        $reportWrite=(Get-Item -LiteralPath $lastReport).LastWriteTimeUtc.Ticks
+        if ($reportWrite -ne $lastReportWrite) {
+            try {
+                Copy-Item -LiteralPath $lastReport -Destination (Join-Path $nativeReports "$reportWrite.buildreport") -Force -ErrorAction Stop
+                $lastReportWrite=$reportWrite
+            } catch { Write-Verbose 'Native report is still being written. Retrying.' }
+        }
+    }
+}
+if (-not $InspectReport -and (Test-Path -LiteralPath $lastReport)) {
+    $reportWrite=(Get-Item -LiteralPath $lastReport).LastWriteTimeUtc.Ticks
+    Copy-Item -LiteralPath $lastReport -Destination (Join-Path $nativeReports "$reportWrite.buildreport") -Force
+}
 if ($process.ExitCode -ne 0) { throw "Unity exited $($process.ExitCode). See $log" }
 Write-Output "PASS $method. See $log"

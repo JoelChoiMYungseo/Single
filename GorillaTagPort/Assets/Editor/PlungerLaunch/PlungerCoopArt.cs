@@ -39,7 +39,7 @@ public static class PlungerCoopArt
             new Vector3(0, 2.98f, 3.915f), .026f, Color.white);
 
         PlungerLaunchArt.ConfigureLabel(status, .0175f, Color.white);
-        status.transform.localPosition = new Vector3(0, 2.4f, 7.5f);
+        status.transform.localPosition = new Vector3(0, 2.25f, 7.5f);
         status.text = "WAITING FOR PARTNER\nTWO PLAYERS TO CONTINUE\nONE TEAM | SHARED PROGRESS";
         PlungerLaunchArt.Box(art, StatusBackingName, status.transform.localPosition + new Vector3(0, 0, .06f),
             StatusBackingSize, ink);
@@ -60,7 +60,7 @@ public static class PlungerCoopArt
             Required(content, "CoopPanel" + slot).GetComponent<Renderer>().sharedMaterial =
                 slot == 1 ? holdBlue : launchOrange;
             var label = Required(content, "CoopPanelLabel" + slot).GetComponent<TextMesh>();
-            PlungerLaunchArt.ConfigureLabel(label, .021f, new Color(.025f, .045f, .06f));
+            PlungerLaunchArt.ConfigureLabel(label, .019f, new Color(.025f, .045f, .06f));
             label.text = "P" + slot + " SWIPE\nTO RESUME";
         }
         var dormant = PortBuildCommon.Material("PlungerCoopDormantSocket", new Color(.28f, .32f, .37f));

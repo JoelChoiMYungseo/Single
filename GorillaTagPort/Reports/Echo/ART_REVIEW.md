@@ -16,4 +16,18 @@
 
 Tools/EchoEscape/EchoDuoArtVerify.cs는 실제 생성 씬에서 8개 상호작용 앵커의 transform·collider 보존, LegacyRuntime, ASCII, 양수스케일과 36개의 W 3줄이 배경 안에 들어가는지 검사한다. 컴파일 차단을 일으킨 CoopAdventure 파일은 소유 담당의 실제 수정본을 복사본에 갱신했다.
 
-협동 완료, SDK 검증 또는 Quest 플레이 완료를 아직 주장하지 않는다.
+## 2026-12-10 최종 확정
+
+실제 EchoDuoRelease.BuildInteractions를 재사용한 .codex/EchoArtVerify에서 Unity 6000.1.9f1 + Android 타깃으로 88개 검사 PASS, 종료 코드 0을 확인했다. 해당 Unity 프로세스는 종료됐다. [최종 파일 해시](ArtDuo/manifest.json)와 [검증 로그](ArtDuo/verification.log)를 보관한다.
+
+상호작용 앵커 8개의 위치·회전·스케일·collider를 보존했다. 모든 글자는 LegacyRuntime과 기존 SDK GUI/Depth Text Shader를 사용한다. ASCII·정면·양수스케일을 검사했다. 36개의 W 3줄에서 상태판 글자 폭은 3.63m, 배경은 3.8m이며 역할판은 3.23m, 배경은 3.4m다. 두 슬롯의 RESUME/REPLAY 문구가 기존 .9m×.6m 패널 안에 들어간다.
+
+기본 GUI/Text의 원거리 글자 투과와 중복 튜토리얼 겹침을 수정했다. 불투명판으로 글자 앞을 가린 캡처의 중앙 200×80 영역에서 뒤 글자 흰 픽셀이 0임을 확인했다. 신규 배경판·구간 표식에는 collider가 없다. Caller 원은 동일 transform에서 메시만 교체해 판정 반경2m와 맞췄다.
+
+[입장](ArtDuo/media/entry.png), [2구간 역할교대](ArtDuo/media/handover.png), [슬롯1 역할](ArtDuo/media/role-1.png), [슬롯2 역할](ArtDuo/media/role-2.png), [안전장치](ArtDuo/media/switch-1.png), [공동 복구판](ArtDuo/media/consent.png), [파트너 복구](ArtDuo/media/recovery.png), [글자 가림](ArtDuo/media/depth-occluded.png)을 눈높이1.62m에서 촬영했다.
+
+최종 API는 EchoDuoArt.Apply(content)다. EchoEscapeArt.Apply와 코드 담당의 BuildInteractions 뒤에 호출한다. 코드 담당은 후처리 뒤 consent 글자 fit/깊이재질을 덮어쓰던 할당도 제거했다.
+
+소스는 Assets/Editor/EchoEscapeArt.cs와 EchoDuoArt.cs다. 생성 에셋은 Assets/Port/EchoEscape의 InstructionBacking.mat, DuoBoard.mat, DuoCallerCyan.mat, DuoRunnerAmber.mat, DuoCallerRing.asset, EchoDuoDepthText.mat 및 각각의 meta다. Apply에서 재생성한다.
+
+캡처의 상태·패널 이동은 실제 코드 계약을 에디터에서 재현했다. 최종 SDK ZIP과 네트워크 판정은 코드 담당의 실행 결과를 따른다. Quest 두 대의 실제 시야·손접촉·프레임 성능은 미검증이다.

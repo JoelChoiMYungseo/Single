@@ -1,6 +1,6 @@
 # Echo Escape 2.0.0-duo-qa 작업
 
-2026-12-03. 사용자가 모든 게임을 It Takes Two처럼 2인 필수 역할분담 협동으로 정정했다. 이전 1.3.2 솔로와 2~4인 멀티는 소스로 보존하고 이번 릴리스에서 제외한다.
+2026-12-10. **로컬 패키지 준비 완료**. 사용자가 모든 게임을 It Takes Two처럼 2인 필수 역할분담 협동으로 정정했다. 이전 1.3.2 솔로와 2~4인 멀티는 소스로 보존하고 이번 릴리스에서 제외한다.
 
 - 기준 — 최신 MultiplayerCommon의 전송/복구 기술과 기존 Echo 동굴/엄폐/추적자 오브젝트를 재사용한다. 게임 규칙은 새 Assets/Port/EchoDuo/EchoDuo.txt에서 독립 구현한다.
 - 공동 루프 — 세 구간에서 Caller가 호출 원 안에서 오른손 펄스로 엄폐와 안전장치 작동 시간을 열고, Runner가 해당 안전장치를 손으로 누른다. 1/3구간 slot1 Caller, 2구간 slot2 Caller로 교대한다. 마지막 구간 후 두 사람이 청록 출구에 함께 있어야 성공한다. 한 사람이 자기 펄스로 자기 스위치를 완료할 수 없다.
@@ -9,7 +9,12 @@
 - 아트 계약 — EchoSwitch_1..3와 EchoCaller_1..3 transform·접촉은 코드 빌더 소유. EchoEscapeArt와 협동 후처리는 그래픽 담당 소유. EchoStatus/EchoRole1/EchoRole2, 3줄·36자 ASCII로 역할·다음 행동·대기/복구를 표시한다. 실제 두 VM 입력 성공/실패/이탈/재합류/교대/중복지연, 공식 Luau, SDK6000.1.9f1, 두 번들·폰트·BuildReport를 검증하고 maxPlayers=2 ZIP만 인계한다. Quest 두 대 실기기 미검증은 별도 기록한다.
 - 12/03 구현 저장 — EchoDuo.txt, EchoDuoRelease.cs, build_duo.ps1, test_duo.py. 실제 HandHit+MultiplayerCommon+EchoDuo를 조합하며 maxPlayers=2를 별도 설정한다. BuildInteractions(content)는 그래픽 담당이 같은 필수객체를 재생성할 공개 API다. 기본 동굴 Apply→BuildInteractions→EchoDuoArt.Apply 순서로 합친다. 색상 계약 CALLER CYAN / RUNNER AMBER.
 - 12/03 검증 — python Tests/Echo/test_duo.py, 6테스트 PASS. 상태 직접 주입 없이 실제 두 VM 손/몸 입력으로 세 구간·역할교대·동반탈출·양측 재플레이, 단독 불가, Runner 무펄스 스위치 거절, Caller의 스위치 대행 불가, 실패 체크포인트와 한명 동의로 재시작 불가, 추적소실/복구, 권한자퇴장→파트너대기→재접속/권한이양/구간복구, 중복·과거입력·유실과 14events/s 예산을 확인했다. 공식 Luau 초도 합성 컴파일 exit0. 최종 수정본/패키지 소스는 다시 검사한다.
-- 현재 실행 — EchoDuoVerify 최초 Library import 및 SDK export를 시작했다. 최종 아트 fit override를 제거한 수정과 최종 아트 검증 후 재동기화 export가 필요하다. 이 단계는 아직 release-ready가 아니다.
+- 최종 ZIP — C:\Users\USER\Single\GorillaTagPort\Exports\Echo-2.0.0-duo-qa\EchoPort.zip, 450,852바이트, SHA256 1ca72ae8a97e8cf2ab75186343dca9effd814b8c655fbc75a4f7011c4ebcc72d. Luau SHA256 c2a9a4c5aa9c0df6abcb5893176940372a0018aa9ce1e9435eb2dd5872925fa7. maxPlayers=2, CUSTOM=7.
+- 최종 검증 — ZIP 추출 원문으로 독립2VM 8테스트 PASS, 공식 Luau compile exit0. SDK6000.1.9f1 메시지0/Export exit0. 두 UnityFS 실제 파싱, exact 원문·필수객체·폰트/깊이재질·최종아트hash 대조 PASS. final 아트88검사/exit0·15캡처는 ArtDuo/manifest.json에 있다.
+- BuildReport — Windows/Android 각 SDK 빌드 반환 직후 실제 summary를 별도 JSON에 저장했다. 둘 다 Succeeded·errors0·warnings0이며 별도 InspectBuildReport도 exit0이다. 로그의 Build Finished Failure 문자열과 판독 방식/정확 행은 Exports/Echo-2.0.0-duo-qa/README.md 및 release-manifest.json에 명시했다.
+- 인계 근거 — Exports/Echo-2.0.0-duo-qa/README.md, package-audit.json, release-manifest.json, platform-build-reports.json. 실행 로그 Reports/Echo/duo-packaged-tests.log, duo-packaged-compile.log, duo-sdk-export-2.0.0.log, duo-build-report-2.0.0.log.
+- 남은 확인 — Quest 두 대 실기기 플레이·양안 가독성·성능은 미검증. 외부 업로드·Git 커밋/푸시는 실행하지 않았다. 총괄이 인계 ZIP으로 다음 단계를 진행한다.
+- 총괄 문서 합류 — PORTING_STRATEGY.md의 Echo는 독립 2인 Caller/Runner 교대 협동, PORT_LOG.md에는 위 최종 버전/경로/해시/로컬검증과 Quest 미검증을 합류하면 된다. 공용 문서 동시편집을 피하고 Echo 소유 보고서에 근거를 고정했다.
 
 ## 보존된 솔로 수정 작업
 

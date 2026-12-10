@@ -8,7 +8,6 @@ local pending,committed=nil,nil
 local objects,history,logs={}, {}, {}
 local faulted,objectsReady=false,false
 local nextObjects,nextPublish,nextHeartbeat,stallClock=0,0,0,0
-local panelArmed=false
 local stateRound=-1
 local function log(event,detail,interval)
     local now=os.clock()
@@ -33,7 +32,7 @@ local function slot(id) return id==game.id1 and 1 or (id==game.id2 and 2 or 0) e
 local function keeperSlot() return game.stage%2==1 and 1 or 2 end
 local function launcherSlot() return 3-keeperSlot() end
 local function playerAt(index) return findPlayer(index==1 and game.id1 or game.id2) end
-local function socketID() return (game.stage-1)*2 end
+local function socketID() return math.floor((game.stage-1)*2) end
 local function socketZ() return 12+(game.stage-1)*16 end
 local function checkpointZ() return ({5,18,34})[game.stage] end
 local function dockZ() return ({18,34,51})[game.stage] end
@@ -136,7 +135,8 @@ local function releaseEvidence(player,point,initial,stretch)
     for i=#list,1,-1 do
         local release=list[i]
         local distance=(point-release.right):length()
-        if os.clock()-release.time<=.8 and math.abs(distance-initial-stretch)<=.8 and distance-initial>.17 and
+        if i>1 and distance-(point-list[i-1].right):length()>.001 and
+            os.clock()-release.time<=.8 and math.abs(distance-initial-stretch)<=.8 and distance-initial>.17 and
             inside(release.body,world(0,1.3,socketZ()-3.5),Vec3.new(3,2,2.5)) then
             for j=i-1,1,-1 do
                 local latch=list[j]
@@ -264,13 +264,14 @@ local function authorityTick(dt)
         local keeper=playerAt(keeperSlot())
         local held=keeper.rightHandPosition and (keeper.rightHandPosition-padPosition()):length()<=.25 and
             (keeper.bodyPosition-padPosition()):length()<=2.5
+        if not keeper.rightHandPosition then log("TRACKING_LOST","keeper="..keeper.playerID,5) end
         if game.phase==2 then
             game.hold=held and math.min(1,game.hold+dt) or 0
             local armed=game.hold>=.35 and 1 or 0
             if armed~=game.armed then game.armed=armed; change(armed==1 and "SAFETY_HELD" or "SAFETY_RELEASED") end
         elseif game.phase==3 then
             game.flight=game.flight+dt
-            if not held then resetAttempt(5,2); change("TEAM_FAIL","safety_released_during_flight"); return end
+            if not held then resetAttempt(5,keeper.rightHandPosition and 2 or 5); change("TEAM_FAIL","safety_released_during_flight"); return end
             if dock(playerAt(launcherSlot())) then game.phase=4; game.armed=0; change("DOCK_OPEN","keeper may follow")
             elseif game.flight>20 then resetAttempt(5,3); change("TEAM_FAIL","flight_timeout"); return end
         else
@@ -346,6 +347,8 @@ local function render(index,elapsed)
     if game.phase==1 or game.phase==5 then
         a=game.phase==5 and "CHECKPOINT RETRY" or "PARTNER BACK | CHECKPOINT READY"
         b="BOTH SWIPE YOUR NUMBERED PANEL"; c=game.reason==2 and "KEEP SAFETY HELD UNTIL DOCK OPENS" or "RESUME FROM LAST TEAM CHECKPOINT"
+        if game.reason==5 then c="RESTORE RIGHT HAND TRACKING" end
+        if index>0 and math.floor(game.votes/2^(index-1))%2==1 then b="YOU ARE READY | WAIT FOR PARTNER" end
     elseif game.phase==6 then a="TEAM CLEAR | 3 CHECKPOINTS"; b="BOTH SWIPE TO RESTART"; c="YOU FINISHED TOGETHER"
     elseif game.phase>=2 and game.phase<=4 then
         a="STAGE "..game.stage.." | YOU ARE P"..index
@@ -356,9 +359,12 @@ local function render(index,elapsed)
         elseif anchor then b="SOCKET LATCHED | PULL BACK 27 CM"; c="PARTNER KEEPS THE SAFETY PAD"
         else b="FLICK RIGHT HAND AT MARKED SOCKET"; c="THEN PULL BACK 27 CM TO LAUNCH" end
     end
+    if (game.phase==2 or game.phase==3) and not LocalPlayer.rightHandPosition then
+        b="RIGHT HAND TRACKING LOST"; c="BRING RIGHT HAND INTO VIEW"
+    end
     local text=a.."\n"..b.."\n"..c
     if text~=lastText then obj("PlungerStatus"):setText(text); lastText=text end
-    local offset=Vec3.new(0,.75,2.5)
+    local offset=Vec3.new(0,1.05,2.5)
     local label=obj("PlungerStatus")
     label.position=LocalPlayer.bodyPosition+offset
     local rotation=LocalPlayer.headRotation
@@ -372,6 +378,10 @@ end
 local function update()
     local now=os.clock(); local elapsed=clock and now-clock or 0; clock=now
     local dt=math.min(math.max(elapsed,0),.1)
+    if elapsed>1 then
+        net:invalidate(); clearMotion("execution_resumed"); pending=nil
+        log("RECOVERY_SYNC","long pause requires fresh authority checkpoint")
+    end
     net:tick(dt)
     if not LocalPlayer or not LocalPlayer.bodyPosition or LocalPlayer.isInVStump then clearMotion("outside_map"); return end
     if not requiredObjects(now) then
@@ -406,7 +416,10 @@ end
 function tick()
     if faulted then return end
     local ok,message=pcall(update)
-    if not ok then faulted=true; log("RUNTIME_ERROR",tostring(message)); log("RUN_STOPPED","save log and rejoin room") end
+    if not ok then
+        faulted=true; log("RUNTIME_ERROR",tostring(message)); log("RUN_STOPPED","save log and rejoin room")
+        pcall(function() clearMotion("exception"); obj("PlungerStatus"):setText("SCRIPT ERROR\nSAVE LOG AND REJOIN ROOM") end)
+    end
 end
 function onEvent(tag,data)
     if faulted then return end

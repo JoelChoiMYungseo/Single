@@ -1,0 +1,6 @@
+Unity 6000.1.9f1
+PASS Apply twice, one root/help, gameplay colliders and marker transforms preserved.
+PASS all text ASCII, built-in font, depth shader and positive scales.
+PASS three-line cooperative guidance and all actual UI samples fit status/help backings.
+PASS entry lane, both ready regions, state marker centre/size and upgrade body centres.
+All captures use eye height 1.62m. States staged in Editor. Quest gameplay pending.

@@ -23,6 +23,10 @@ public static class CartCoopArt
         if (old != null) Object.DestroyImmediate(old.gameObject);
         var root = new GameObject(VisualRoot).transform;
         root.SetParent(content, false);
+        var font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        string ascii="";
+        for(int c=32;c<=126;c++)ascii+=(char)c;
+        font.RequestCharactersInTexture(ascii,64,FontStyle.Normal);
         var face = Material("CoopFaceColors", Color.white, true);
         var dark = Material("CoopSignDark", Dark);
         var gold = Material("CoopRunnerGold", Gold);
@@ -41,10 +45,8 @@ public static class CartCoopArt
             new Vector3(0,11.86f,10.49f), Quaternion.identity, 6.78f,.47f,dark,gold);
         Sign(root, "CoopEntryAction", "FOLLOW GREEN ARROWS TO JOIN",
             new Vector3(0,1.66f,3.96f), Quaternion.identity, 3.88f,.34f,dark,cyan);
-        Sign(root, "CoopEntryRules", "TWO PARTNERS - ONE CARGO\nOPEN THE ROUTE + CARRY THE CARGO\nSWAP ROLES AT EACH CHECKPOINT",
-            new Vector3(-3.9f,1.85f,5.6f), Quaternion.Euler(0,-38,0),3.7f,.94f,dark,gold);
-        Sign(root, "CoopRetryGuide", "PARTNER MISSING? WAIT TOGETHER\nFALL OR TIMEOUT: CHECKPOINT RESET",
-            new Vector3(0,.94f,4.43f), Quaternion.identity,3.9f,.55f,dark,cyan);
+        Sign(root, "CoopRetryGuide", "DRIVER: CARGO / PARTNER: OPEN\nSWAP AT EACH CHECKPOINT\nFALL OR TIMEOUT: SHARED RESET",
+            new Vector3(0,.90f,4.43f), Quaternion.identity,3.9f,.68f,dark,cyan);
 
         var status=Require(content,"CartCoopStatus").GetComponent<TextMesh>();
         status.transform.localPosition=new Vector3(0,2.45f,4.70f);
@@ -66,8 +68,8 @@ public static class CartCoopArt
             float z=20+(stage-1)*20;
             float y=BodyHeight(z);
             Sign(root,"RouteStation"+stage,"ROUTE OPENER\nSWIPE THE FRONT SWITCH\nPARTNER: CARRY CARGO THROUGH",
-                new Vector3(6.9f,y+.85f,z-3), Quaternion.Euler(0,40,0),
-                2.7f,.91f,dark,cyan);
+                new Vector3(5.2f,y+1.55f,z+1), Quaternion.identity,
+                2.2f,.68f,dark,cyan);
             Sign(root,"RunnerStation"+stage,"CARGO DRIVER\nWAIT FOR YOUR PARTNER TO OPEN\nTHEN PASS GATE 0"+stage,
                 new Vector3(-4.15f,y+.85f,z-5),Quaternion.Euler(0,-35,0),
                 2.7f,.91f,dark,gold);
@@ -219,12 +221,31 @@ public static class CartCoopArt
         Vector3 parentScale=text.transform.parent.lossyScale;
         text.transform.localScale=new Vector3(.04f/parentScale.x,.04f/parentScale.y,.04f/parentScale.z);
         var renderer=text.GetComponent<MeshRenderer>();
-        renderer.sharedMaterial=font.material;
+        renderer.sharedMaterial=DepthTextMaterial(font);
         renderer.shadowCastingMode=ShadowCastingMode.Off;
         text.text=sizing;
         Vector3 size=Vector3.Scale(renderer.localBounds.size,text.transform.lossyScale);
         text.transform.localScale*=Mathf.Min(width/Mathf.Max(.001f,size.x),height/Mathf.Max(.001f,size.y));
         text.text=actual;
+    }
+
+    private static Material DepthTextMaterial(Font font)
+    {
+        const string path=Folder+"/Materials/CoopDepthText.mat";
+        var material=AssetDatabase.LoadAssetAtPath<Material>(path);
+        if(material==null)
+        {
+            var shader=Shader.Find("CartCoop/DepthText");
+            if(shader==null)throw new InvalidOperationException("Missing CartCoop/DepthText shader.");
+            material=new Material(shader){name="CoopDepthText"};
+            AssetDatabase.CreateAsset(material,path);
+        }
+        material.SetTexture("_MainTex",font.material.mainTexture);
+        material.SetColor("_Color",Color.white);
+        material.SetInt("_ZTest",(int)CompareFunction.LessEqual);
+        material.SetInt("_ZWrite",0);
+        EditorUtility.SetDirty(material);
+        return material;
     }
 
     private static GameObject Visual(Transform root,string name,Vector3 position,Vector3 size,
@@ -262,6 +283,7 @@ public static class CartCoopArt
     private static float BodyHeight(float z)=>5-(z-35)*.13165f;
     private static float TrackHeight(float z)=>4-(z-35)*Mathf.Tan(7.5f*Mathf.Deg2Rad)+.177f;
 }
+
 
 
 

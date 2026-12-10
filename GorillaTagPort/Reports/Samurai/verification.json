@@ -1,0 +1,63 @@
+{
+  "version": "1.4.0-coop-qa",
+  "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Samurai-1.4.0-coop-qa\\SamuraiPort.zip",
+  "bytes": 999776,
+  "sha256": "2d843870adc1e6633f4ba9fd0f790bb0a60dc7d64a13d738c1166f50dc2e0564",
+  "source_sha256": "3d0b281b91d1ec47d7f4a772d826379f12796eeb450b0cae36b46cfc7d2d4d0e",
+  "maxPlayers": 2,
+  "art_sources": {
+    "Assets/Editor/SamuraiArt/SamuraiCoopArt.cs": "b21e4b924cca9ebba5e0feab33392a89db79d5cf0d7b18617a3669de5983bb2e",
+    "Assets/Port/SamuraiArt/CoopShield.fbx": "e90dae4944f9f5b261e0a3a8ad914fc51a718699b6cda9ea1d23708f0265936a",
+    "Assets/Port/SamuraiArt/CoopCore.fbx": "dc9aeff8b928d550fbf509be00b5ca6e49c31810b3c435dd44c86e866b4a1878"
+  },
+  "date": "2026-12-10",
+  "local_package_ready": true,
+  "public_release_ready": false,
+  "unity": "6000.1.9f1",
+  "sdk_validation": "PASS; zero messages",
+  "packaged_physical_input_2vm": "7 checks PASS",
+  "official_luau_compile_exit": 0,
+  "zip_crc": "PASS",
+  "bundle_content_audit": "PASS both SDK ZIP bundles",
+  "sdk_persisted_build_report": {
+    "result": "Succeeded",
+    "platform": "Android",
+    "totalErrors": 0,
+    "totalWarnings": 0
+  },
+  "independent_native_platform_reports": [
+    {
+      "platform": "StandaloneWindows64",
+      "result": "Succeeded",
+      "errors": 0,
+      "warnings": 0,
+      "scene": "Assets/Scenes/SamuraiPort.unity",
+      "bundle": "C:\\Users\\USER\\Single\\SamuraiCoopVerify\\TempSamuraiCoopSDK\\NativePlatformAudit\\StandaloneWindows64\\samurai_windows_audit",
+      "source": "Independent native bundle build of the final saved cooperative scene; SDK ZIP audited separately.",
+      "bytes": 1161726,
+      "sha256": "80b1004ab9e965bdec6de93ea5996a453e1faca77645ccea017ec91e3a97e956"
+    },
+    {
+      "platform": "Android",
+      "result": "Succeeded",
+      "errors": 0,
+      "warnings": 0,
+      "scene": "Assets/Scenes/SamuraiPort.unity",
+      "bundle": "C:\\Users\\USER\\Single\\SamuraiCoopVerify\\TempSamuraiCoopSDK\\NativePlatformAudit\\Android\\samurai_android_audit",
+      "source": "Independent native bundle build of the final saved cooperative scene; SDK ZIP audited separately.",
+      "bytes": 1189155,
+      "sha256": "0aa853efa079ede0dc35c4bddb026ad100edfd9d248bf863994048d3fe478fc3"
+    }
+  ],
+  "build_report_note": "SDK log prints Build Finished, Result: Failure. Persisted SDK last report is Android Succeeded/0 errors/0 warnings. Separate native builds of the same saved scene captured each platform report immediately; both Succeeded/0/0. Independent native reports are not claimed to be the SDK Windows report.",
+  "quest_two_devices": "NOT TESTED; required before public release",
+  "external_upload": "NOT PERFORMED",
+  "evidence": [
+    "package-audit.json",
+    "native-build-report.json",
+    "native-platform-reports.json",
+    "../../Reports/Samurai/coop-packaged-tests.log",
+    "../../Reports/Samurai/coop-luau-compile.log",
+    "../../Reports/Samurai/ART_HANDOFF.json"
+  ]
+}

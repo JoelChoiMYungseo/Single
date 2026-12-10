@@ -27,4 +27,22 @@ Assets/Editor/TowerClimb/TowerCoopArt.cs가 동적 발판의 기존 MeshFilter�
 
 Tools/TowerClimb/TowerCoopArtVerify.cs의 BuildAndReview는 실제 TowerCoopBuilder.Build를 사용한다. 코드의 상태 문자열을 선택해 렌더하는 프레젠테이션 캡처이며 Unity에서 Luau 네트워크 실행을 모사한 결과로 표시하지 않는다. 파트너 대기/홀더/등반/잠금 후 합류/공동 확인/최종 재시작/추적 소실/필수 객체 오류와 최악 폭 36W×3을 검사한다. ApplyCoop 2회 재생성, collider·접촉 marker 보존과 동적 발판 단일Renderer도 확인한다.
 
-현재 Unity 임포트 및 실제 빌더 캡처를 진행 중이다. 결과와 소스 해시, 종료 상태는 최종 검증 뒤 이 문서에 추가한다. SDK 최종 Export와 두 Quest 실기기는 코드 담당/총괄의 별도 검증 상태에 따른다.
+## 2026-12-09 최종 아트 확정
+
+Unity 6000.1.9f1 / Android에서 실제 TowerCoopBuilder.Build()와 BuildAndReview를 실행해 종료 코드 0을 확인했다. 마지막 실행 로그는 [Unity-coop-art-final-20261209.log](logs/Unity-coop-art-final-20261209.log), 검사 요약은 [review.txt](art-captures/review.txt)다.
+
+- 6개 상태판에서 실제 상태문구 10종과 최악 폭 36W×3, 총 66개 폭/높이 검사가 통과했다. 기본 LegacyRuntime 폰트, Normal 스타일, -Z 정면과 양수 scale을 확인했다.
+- ApplyCoop 2회 실행 후 collider의 크기·중심·활성·trigger·layer와 접촉 marker의 이름·위치·회전·scale 서명을 대조했다. 새 아트 collider는 0개다.
+- 72개 동적 발판은 정규화 메시를 가진 Renderer 하나씩이며 상시 남는 발판 자식 Renderer가 없다. [길 꺼짐](art-captures/01-climber-wait-path-off.png)과 [길 켜짐](art-captures/03-climber-path-on.png)을 같은 눈높이와 구도로 확인했다.
+- 첫 실행 캡처에서 시작 상태판이 첫 발판의 시야를 가렸다. 상태판만 (stageX+3.8,1.70,4.6)으로 이동해 보드 최소 x가 stageX+2.275가 되도록 수정했다. 기존 등반 footprint와 접촉 패널은 유지했고 같은 검사를 재실행해 통과했다.
+- [입장 튜토리얼](art-captures/00-entry-tutorial.png), [파란 유지 패널](art-captures/02-holder-blue-panel.png), [정상 L1](art-captures/04-summit-confirm-L1.png), [정상 L2](art-captures/04-summit-confirm-L2.png), [최종 공동 재시작 안내](art-captures/04-summit-confirm-L3.png), [파트너 대기/복구](art-captures/05-partner-wait-recovery.png)를 확인했다. 캡처 카메라는 해당 바닥/정상에서 약 1.6m다. 상태판은 깊이 검사를 하는 기존 GUI/Depth Text Shader를 사용한다.
+
+직전 중단의 TowerCoopRelease.cs CS0266은 코드 담당이 NativeReport.errors/warnings를 실제 BuildSummary와 같은 int로 수정했고 이 원본 파일을 동기화해 컴파일했다. 아트 검증의 Unity fake-null collider 조회 예외도 TryGetComponent로 수정했다. 해당 오류가 있었던 실행을 성공 근거로 사용하지 않는다.
+
+아트는 여기서 동결한다. [art-source-hashes.json](art-source-hashes.json)에 최종 API·Blender 원본·생성 스크립트·검증 소스·모델·재질·메시와 meta의 SHA-256을 기록했다. 코드 담당은 Assets/Editor/TowerClimb/TowerCoopArt.cs와 Assets/Port/TowerCoopArt 전체 및 폴더 meta를 동기화하고 기존 빌더를 재실행하면 된다. 원본의 씬과 Luau·Export 설정은 그래픽 채팅에서 덮어쓰지 않았다.
+
+검증용 Unity 프로세스는 종료했다. 코드 담당에게 파일/API·검사·캡처·종료를 인계해 최종 Export를 진행하도록 알렸다. 그래픽 검증은 Unity의 실제 생성 씬에 런타임 문구 샘플과 표시 상태를 적용한 프레젠테이션 검증이다. 최종 SDK/번들 결과와 네트워크 동작 검증은 코드 담당 기록을 따르며, 두 Quest의 실제 손 접촉·가독성·성능 확인이 남아 있다.
+
+## 2026-12-10 최종본 재확인
+
+아트 manifest22파일의 SHA-256이 현재원본과 모두일치하고 캡처8장이 보존돼 있음을 확인했다. 최신 TowerCoopBuilder는 기존 ApplyCoop 호출과1-based72발판 계약을 유지하며 검증복사본의 빌더와 바이트일치한다. API소스hash는 286bc72c40948318dd7d188316b95e2fa59408a0a119382c96bdaefa112486ae다. TowerArtVerify Unity프로세스0이며 아트완료/동결상태를 코드·총괄에 재인계했다. 아트재제작이나재검증이 필요한 변경은 발견되지 않았다. 최종SDK패키징은 코드담당의미완료범위이며 이아트검증을 ZIP완료주장으로 사용하지 않는다.

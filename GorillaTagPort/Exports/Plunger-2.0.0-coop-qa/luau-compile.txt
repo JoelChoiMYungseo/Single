@@ -1,0 +1,1 @@
+PASS official luau-compile.exe on exact ZIP-extracted cooperative source

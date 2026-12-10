@@ -1,5 +1,7 @@
 # 2026-12-03 협동 방향 정정
 
+2026-12-10 실제 협동 마커 빌더로 최종 아트 검증을 마쳤다. 역할·파트너12초강화·공동 상태판, 깊이 텍스트와 시야를 가리지 않는 손 패널 테두리 메시를 동결했다. Check/Capture 종료0, 상태12장과 깊이2장, 콜라이더 보존 근거·전체 파일/hash·Apply API는 [ArtCoop/STATUS.md](ArtCoop/STATUS.md)에 있다. 코드 담당의 최종 SDK/Export와 Quest 확인은 별도다.
+
 현재 목표는 스퀴시 독립맵의2인 역할분담 협동이다. 기존1.3.2솔로용 문구/Export는 현 릴리스 대상에서 제외하며 아래 이력은 보존한다. 새 코드 소유 경로는 Assets/Port/SquishyCoop/, 빌더는 Assets/Editor/SquishyCoop/, 버전2.0.0-coop-qa다.
 
 한 명이 몸통을 집고 다른 사람이 볼을 당겨 강화한 뒤 운반자가 던져야 한다. 라운드별 운반/강화 역할을 교대하고, 준비·다음·재플레이는 둘 모두의 물리적 동작이 필요하다. 안내판·역할 표시·파트너 대기·현재할일·방어막 상태가 이 규칙과 맞아야 한다. 새 접촉 앵커와 아트 API는 코드/그래픽 계약으로 확정한다. 실제2VM 입력과 폰트/눈높이·SDK·번들 감사를 합류한다.
@@ -75,3 +77,7 @@
 Ally 초기 root(0,1,7), scale(.5,.5,.5), held root=운반자 오른손, 고정identity회전이다. 몸통 root반경.35m는 지정운반자만 승인한다. 파트너 볼앵커는 root기준 실제미터(±.155,.0075,-.245), 메시local(±.31,.015,-.49)다. 접촉반경.18m 후 추가.28m 당겨12초 강화하며 본인강화는 거부한다.
 
 SquishyReady_1/2 바닥표식 map(±1.3,.02,4), SquishyPanel_1/2 손표식 map(±1.3,1.1,4)를 사용한다. 몸진입중심은(±1.3,1.2,4), half(.65,2,.8), 손반경.4다. 두 슬롯 모두 준비/다음/재플레이 승인해야 진행한다. SquishyRole_1/2 역할판과 SquishyStatus(3줄/36ASCII), 시각전용 SquishyShield(0,1.4,9)를 사용한다. 역할판의 시각위치는 아트가 읽히는 곳으로 정한다. 운반슬롯1/2/1, 상대강화이며 착지범위 abs(x)≤9,z9~27,y.4를 유지한다. 버전2.0.0-coop-qa, 정원2다.
+
+## 2026-12-10 최종 협동 패키지 합류
+
+확정 열린테두리패널·노랑파트너볼·깊이폰트·실제마커빌더를 합류한 Exports/Squishy-2.0.0-coop-qa/SquishyPort.zip이 로컬 release-ready다. 최종두번들에서각볼앵커주변노랑정점312개와동결메시전체위치/색/삼각인덱스일치를확인했다. 동결아트64파일의원본·SDK빌드복사본SHA가모두일치한다. 각안내·역할판의내장폰트/실제depth셰이더queue3000/ZTestLEqual/ZWriteOff·글리프atlas,CoopTouchPanel/CoopShield 및필수준비/역할오브젝트를검사했다. 전체근거는 ArtCoop/frozen-art-hashes.json, Exports/Squishy-2.0.0-coop-qa/package-audit.json 및 STATUS.md다. 실Quest2대는미검증이다.

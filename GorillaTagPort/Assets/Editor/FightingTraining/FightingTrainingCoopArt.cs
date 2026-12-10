@@ -116,7 +116,7 @@ internal static class FightingTrainingCoopArt
     {
         text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         var renderer = text.GetComponent<Renderer>();
-        renderer.sharedMaterial = text.font.material;
+        renderer.sharedMaterial = DepthTextMaterial(text.font);
         text.fontSize = 64;
         text.anchor = TextAnchor.MiddleCenter;
         text.alignment = TextAlignment.Center;
@@ -172,6 +172,25 @@ internal static class FightingTrainingCoopArt
             AssetDatabase.CreateAsset(material, path);
         }
         material.SetColor("_BaseColor", color);
+        EditorUtility.SetDirty(material);
+        return material;
+    }
+
+    private static Material DepthTextMaterial(Font font)
+    {
+        const string path = "Assets/Port/FightingTraining/CoopDepthFont.mat";
+        var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (material == null)
+        {
+            var shader = Shader.Find("GUI/Depth Text Shader");
+            if (shader == null) throw new InvalidOperationException("Missing SDK depth text shader.");
+            material = new Material(shader) { name = "FightingCoopDepthFont" };
+            AssetDatabase.CreateAsset(material, path);
+        }
+        string ascii = "";
+        for (int code = 32; code <= 126; code++) ascii += (char)code;
+        font.RequestCharactersInTexture(ascii, 64, FontStyle.Normal);
+        material.mainTexture = font.material.mainTexture;
         EditorUtility.SetDirty(material);
         return material;
     }

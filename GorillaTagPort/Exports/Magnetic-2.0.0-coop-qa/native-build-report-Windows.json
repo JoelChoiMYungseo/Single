@@ -1,0 +1,11 @@
+{
+    "platform": "StandaloneWindows64",
+    "result": "Succeeded",
+    "outputPath": "C:/Users/USER/Single/MagneticCoopVerify/TempMagneticCoopSDK/Another Axiom/GorillaTagCustomMapExample",
+    "observedAt": "Fresh editor reload of captured native Windows.buildreport",
+    "bundleSHA256": "add17b0d91365e68c400a8cf5413f182fc5700fdef6066687880601a083de27f",
+    "resultValue": 1,
+    "errors": 0,
+    "warnings": 0,
+    "bytes": 68351
+}

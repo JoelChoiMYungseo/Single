@@ -1,0 +1,8 @@
+Using actual PlungerCoopRelease.BuildScene interaction nodes.
+3 x 36 W contract bounds Center: (0.00, 2.25, 7.50), Extents: (1.42, 0.14, 0.00)
+HUD lower edge 1.825m clears the 1.67m eye-height aim line.
+Panel P1 SWIPE/TO RESUME bounds (0.54, 0.21, 0.00)
+Panel P1 SWIPE/TO RESTART bounds (0.58, 0.21, 0.00)
+Interaction names, transforms, collider count and serialized collider data preserved.
+Idempotent Apply, explicit built-in font, depth-tested font material, ASCII glyphs, positive scale passed.
+Captures are Unity editor camera renders at eye height 1.67m. Runtime messages were supplied for visual QA.

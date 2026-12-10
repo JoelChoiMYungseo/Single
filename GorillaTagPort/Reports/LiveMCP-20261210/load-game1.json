@@ -1,0 +1,21 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1796904035355562000,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\": true, \"message\": \"Scene 'Assets/Scenes/Game1 tang.unity' loaded successfully.\", \"data\": {\"path\": \"Assets/Scenes/Game1 tang.unity\", \"name\": \"Game1 tang\"}}"
+      }
+    ],
+    "structuredContent": {
+      "success": true,
+      "message": "Scene 'Assets/Scenes/Game1 tang.unity' loaded successfully.",
+      "data": {
+        "path": "Assets/Scenes/Game1 tang.unity",
+        "name": "Game1 tang"
+      }
+    },
+    "isError": false
+  }
+}

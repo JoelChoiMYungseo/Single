@@ -1,0 +1,13 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1796904145476024800,
+  "result": {
+    "contents": [
+      {
+        "uri": "mcpforunity://editor/state",
+        "mimeType": "text/plain",
+        "text": "{\"success\": true, \"message\": \"Retrieved editor state.\", \"error\": null, \"data\": {\"schema_version\": \"unity-mcp/editor_state@2\", \"observed_at_unix_ms\": 1796904145514, \"sequence\": 4, \"unity\": {\"instance_id\": \"My project@ff47053676852b9a\", \"unity_version\": \"6000.2.6f2\", \"project_id\": null, \"platform\": \"WindowsEditor\", \"is_batch_mode\": false}, \"editor\": {\"is_focused\": false, \"play_mode\": {\"is_playing\": true, \"is_paused\": false, \"is_changing\": true}, \"active_scene\": {\"path\": \"Assets/Scenes/START GameHub.unity\", \"guid\": \"2c98b840b9a9b1348b0255b10630cdce\", \"name\": \"START GameHub\"}}, \"activity\": {\"phase\": \"playmode_transition\", \"since_unix_ms\": 1796904122241, \"reasons\": [\"tick\"]}, \"compilation\": {\"is_compiling\": false, \"is_domain_reload_pending\": false, \"last_compile_started_unix_ms\": null, \"last_compile_finished_unix_ms\": null, \"last_domain_reload_before_unix_ms\": null, \"last_domain_reload_after_unix_ms\": 1796904118773}, \"assets\": {\"is_updating\": false, \"external_changes_dirty\": true, \"external_changes_last_seen_unix_ms\": 1796904145526, \"external_changes_dirty_since_unix_ms\": 1796904145526, \"external_changes_last_cleared_unix_ms\": null, \"refresh\": {\"is_refresh_in_progress\": false, \"last_refresh_requested_unix_ms\": null, \"last_refresh_finished_unix_ms\": null}}, \"tests\": {\"is_running\": false, \"mode\": null, \"current_job_id\": null, \"started_unix_ms\": null, \"started_by\": \"unknown\", \"last_run\": null}, \"transport\": {\"unity_bridge_connected\": null, \"last_message_unix_ms\": null}, \"settings\": {\"batch_execute_max_commands\": 25}, \"advice\": {\"ready_for_tools\": true, \"blocking_reasons\": [], \"recommended_retry_after_ms\": 0, \"recommended_next_action\": \"none\"}, \"staleness\": {\"age_ms\": 308, \"is_stale\": false}}, \"hint\": null}"
+      }
+    ]
+  }
+}

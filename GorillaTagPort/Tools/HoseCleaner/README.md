@@ -1,5 +1,11 @@
 # Hose Cleaner 아트 소스
 
+2026-12-09 독립 2인 협동 아트는 HoseCleanerCoopBuilder.Build(content)가 만든 Ready/Pump/Next/StationStatus 마커에 HoseCleanerWashBay.Apply(content)를 호출해 적용한다. 최신 인계와 캡처·검증 해시는 Reports/HoseCleaner/ART_REVIEW.md에 있다.
+
+펌프·준비 바닥선은 Blender4.3에서 build_coop_pump.py를 실행해 다시 만든다. HoseSupplyPump.blend와 Assets/Port/HoseCleaner/HoseSupplyPump.fbx, HoseReadyPad.fbx를 출력한다. 펌프 원점은 y1.1m 코드 접촉 마커의 손잡이 중심이다.
+
+협동 아트 검증은 Tools/HoseCleaner/HoseCleanerCoopArtReview.cs를 전용 복사본의 Assets/Editor로 복사해 HoseCleanerCoopArtReview.Review를 실행한다. 실제 CoopBuilder 파일이 필요하다. TMP/TEMP와 SDK cache는 해당 복사본 전용으로 지정한다. LegacyRuntime.ttf와 기존 공식 GUI/Depth Text Shader를 쓰는 HoseDepthText.mat의 재질 참조·characterSize를 최종 폰트 연결에서 유지한다.
+
 `HoseCleaner.blend`에는 세척장과 오염판이 별도 컬렉션으로 들어 있다. 반복되는 베이, 밸브, 걸쇠, 배수 그레이팅과 판의 색 농담은 `build_wash_bay.py`에서 관리한다. 세척장은 기존 8m 코스와 5개 판의 위치를 기준으로 배치했다.
 
 ## 다시 생성하기

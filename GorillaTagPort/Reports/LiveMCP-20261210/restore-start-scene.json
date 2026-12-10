@@ -1,0 +1,21 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1796904071667858300,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\": true, \"message\": \"Scene 'Assets/Scenes/START GameHub.unity' loaded successfully.\", \"data\": {\"path\": \"Assets/Scenes/START GameHub.unity\", \"name\": \"START GameHub\"}}"
+      }
+    ],
+    "structuredContent": {
+      "success": true,
+      "message": "Scene 'Assets/Scenes/START GameHub.unity' loaded successfully.",
+      "data": {
+        "path": "Assets/Scenes/START GameHub.unity",
+        "name": "START GameHub"
+      }
+    },
+    "isError": false
+  }
+}

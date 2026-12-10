@@ -75,17 +75,17 @@ public static class CartCoopArtVerify
             label.text=saved;
         }
         // Match the runtime role-board placement without claiming to run multiplayer here.
-        content.Find("CartCoopRole_1").localPosition=new Vector3(0,10.01785f,8.6f);
-        content.Find("CartCoopRole_2").localPosition=new Vector3(5.2f,8.767175f,18.1f);
+        content.Find("CartCoopRole_1").localPosition=new Vector3(0,10.61785f,9.5f);
+        content.Find("CartCoopRole_2").localPosition=new Vector3(5.2f,9.367175f,19f);
         var camera=new GameObject("Cart coop art review camera").AddComponent<Camera>();
         camera.fieldOfView=67;camera.nearClipPlane=.06f;camera.farClipPlane=400;
         Frame(camera,prefix+"-01-entry",new Vector3(0,1.65f,.85f),new Vector3(0,1.7f,4.7f));
         Frame(camera,prefix+"-02-start-runner",new Vector3(0,9.87f,6),new Vector3(.8f,10,10));
         Frame(camera,prefix+"-03-route-opener",new Vector3(5.2f,8.65f,15.5f),new Vector3(5.7f,8.4f,18));
         Frame(camera,prefix+"-04-locked-route",new Vector3(-1.4f,8.8f,14),new Vector3(.5f,7.2f,22));
-        content.Find("CartCoopRole_2").localPosition=new Vector3(0,7.648f,26.6f);
+        content.Find("CartCoopRole_2").localPosition=new Vector3(0,8.248f,27.5f);
         content.Find("CartCoopRole_2").GetComponent<TextMesh>().text="PLAYER 2 - STAGE 2\nDRIVER: KEEP CARGO ON TRACK\nPARTNER OPENS THE NEXT GATE";
-        content.Find("CartCoopRole_1").localPosition=new Vector3(5.2f,6.134f,38.1f);
+        content.Find("CartCoopRole_1").localPosition=new Vector3(5.2f,6.734f,39f);
         content.Find("CartCoopRole_1").GetComponent<TextMesh>().text="PLAYER 1 - STAGE 2\nOPENER: SWIPE FRONT SWITCH\nPARTNER CARRIES THE CARGO";
         Frame(camera,prefix+"-05-role-swap",new Vector3(0,7.53f,24),new Vector3(0,7.40f,27));
         Frame(camera,prefix+"-07-role-swap-opener",new Vector3(5.2f,6.0f,35.5f),new Vector3(5.6f,5.8f,38));
@@ -95,6 +95,13 @@ public static class CartCoopArtVerify
         foreach(var label in content.GetComponentsInChildren<TextMesh>())
         {
             if(!label.GetComponent<Renderer>().enabled)continue;
+            if(label.name.StartsWith("CartCoop") || label.transform.IsChildOf(content.Find("CartCoopGuidance")))
+            {
+                var material=label.GetComponent<Renderer>().sharedMaterial;
+                Require(material.shader.name=="CartCoop/DepthText","Wrong text depth shader "+label.name);
+                Require(material.GetInt("_ZTest")==4 && material.GetInt("_ZWrite")==0,"Depth settings "+label.name);
+                Require(material!=label.font.material,"Shared font material mutation "+label.name);
+            }
             Require(label.text.All(c=>c=='\n'||c>=' '&&c<='~'),"Non-ASCII "+label.name);
         }
         if(prefix=="integration")
@@ -139,4 +146,6 @@ public static class CartCoopArtVerify
     }
     private static void Require(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}
 }
+
+
 

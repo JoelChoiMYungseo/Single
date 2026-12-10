@@ -10,7 +10,6 @@ using UnityEngine;
 public static class PlungerArtReview
 {
     private static string Output => Path.Combine(Path.GetDirectoryName(Application.dataPath), "ArtReview");
-    private const string ScenePath = "Assets/Scenes/PlungerPort.unity";
     private static readonly List<string> Evidence = new();
 
     public static void Run()
@@ -50,6 +49,9 @@ public static class PlungerArtReview
         Require(stateBounds.size.x < 3.05f && stateBounds.min.y > 2.0f && stateBounds.max.y < 2.8f,
             $"36-column state text exceeds backing {stateBounds}");
         Evidence.Add($"3 x 36 W contract bounds {stateBounds}");
+        var hudBacking = content.Find("PlungerCoopArt/CoopStatusBacking").GetComponent<Renderer>().bounds;
+        Require(hudBacking.min.y > 1.67f, "Forward HUD covers the eye-height socket aim line.");
+        Evidence.Add($"HUD lower edge {hudBacking.min.y:F3}m clears the 1.67m eye-height aim line.");
         status.text = initial;
         EditorSceneManager.SaveScene(content.gameObject.scene);
         foreach (int slot in new[] { 1, 2 })

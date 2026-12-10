@@ -742,9 +742,12 @@ local function simulate(dt)
         if guard(players[S.defender]) then
             local defender=players[S.defender];local history=old[S.defender]
             local direction=(dummy.position-defender.bodyPosition):getSafeNormal()
+            local bodyDelta=history and defender.bodyPosition-history.body or V(0,0,0)
             local parry=history and
-                (defender.leftHandPosition-history[1]):dot(direction)/dt>.8 and
-                (defender.rightHandPosition-history[2]):dot(direction)/dt>.8
+                (defender.leftHandPosition-history[1]):length()<.9 and
+                (defender.rightHandPosition-history[2]):length()<.9 and
+                (defender.leftHandPosition-history[1]-bodyDelta):dot(direction)/dt>.8 and
+                (defender.rightHandPosition-history[2]-bodyDelta):dot(direction)/dt>.8
             S.phase=2;S.timer=parry and 3 or 2.5
             change(parry and "PARRY" or "BLOCK","defender="..S.defender.." partner_counter_required")
         else failedPattern(4) end
@@ -769,6 +772,7 @@ local function show()
     elseif S.phase==0 and member(S.ids[1]) and member(S.ids[2]) then text="BOTH APPROACH THE BLUE DUMMY\nSTAND ON THE TWO START RINGS\nROLES SWAP AFTER EACH PATTERN"
     elseif S.phase==0 then text="WAITING FOR YOUR PARTNER\nPARTNER: ENTER THE GREEN AREA\nPRACTICE ONLY - NO TEAM CLEAR"
     elseif S.phase==6 then text="PARTNER HAND TRACKING LOST\nBOTH: SHOW BOTH CONTROLLERS\nRESUME FROM SHARED CHECKPOINT"
+    elseif S.phase>=3 and S.phase<=5 and (not member(S.ids[1]) or not member(S.ids[2])) then text="SHARED RESULT / CHECKPOINT SAVED\nWAITING FOR YOUR PARTNER\nREJOIN THEN BOTH SWIPE TO CONTINUE"
     elseif S.phase==3 then text="SHARED CHECKPOINT "..S.stage.."/3\nBOTH SWIPE YOUR READY PLATE\nTHEN SWAP BLOCK / COUNTER ROLES"
     elseif S.phase==4 then text="TEAM FAILED | CHECKPOINT "..S.stage.."\nBOTH SWIPE YOUR RETRY PLATE\nRETRY THIS STAGE TOGETHER"
     elseif S.phase==5 then text="COOP CLEAR | 3 STAGES\nBOTH SWIPE TO PLAY TOGETHER AGAIN\n9 BLOCK + PARTNER COUNTER HITS"

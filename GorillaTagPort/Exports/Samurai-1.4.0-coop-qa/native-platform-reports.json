@@ -1,0 +1,26 @@
+{
+  "reports": [
+    {
+      "platform": "StandaloneWindows64",
+      "result": "Succeeded",
+      "errors": 0,
+      "warnings": 0,
+      "scene": "Assets/Scenes/SamuraiPort.unity",
+      "bundle": "C:\\Users\\USER\\Single\\SamuraiCoopVerify\\TempSamuraiCoopSDK\\NativePlatformAudit\\StandaloneWindows64\\samurai_windows_audit",
+      "source": "Independent native bundle build of the final saved cooperative scene; SDK ZIP audited separately.",
+      "bytes": 1161726,
+      "sha256": "80b1004ab9e965bdec6de93ea5996a453e1faca77645ccea017ec91e3a97e956"
+    },
+    {
+      "platform": "Android",
+      "result": "Succeeded",
+      "errors": 0,
+      "warnings": 0,
+      "scene": "Assets/Scenes/SamuraiPort.unity",
+      "bundle": "C:\\Users\\USER\\Single\\SamuraiCoopVerify\\TempSamuraiCoopSDK\\NativePlatformAudit\\Android\\samurai_android_audit",
+      "source": "Independent native bundle build of the final saved cooperative scene; SDK ZIP audited separately.",
+      "bytes": 1189155,
+      "sha256": "0aa853efa079ede0dc35c4bddb026ad100edfd9d248bf863994048d3fe478fc3"
+    }
+  ]
+}

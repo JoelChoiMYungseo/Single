@@ -9,6 +9,7 @@ local spray,sendAge,publishAge,stallAge=0,0,0,0
 local mapReady=false
 local nextRequested=false
 local lastSupply
+local lastHudText
 local ready={Vec3.new(-1.5,1.2,4),Vec3.new(1.5,1.2,4)}
 local nextPads={Vec3.new(-1.2,1.2,50),Vec3.new(1.2,1.2,50)}
 local function log(event,detail) trace("HoseCleaner",event,detail) end
@@ -120,11 +121,16 @@ net=PortNet.new({tag="HoseCleanerDuo",log=function(event,detail) limited(event,d
     onRoster=function(list) log("ROSTER_CHANGED","count="..#list) end,
 })
 local function refreshParty()
+    local replacement=false
     for i=1,2 do
         if not player(s.duo[i]) then
             for _,p in ipairs(net:players()) do
                 if p.playerID~=s.duo[3-i] then
-                    if s.duo[i]~=p.playerID then s.duo[i]=p.playerID; changed("SLOT_JOIN","slot="..i.." player="..p.playerID) end
+                    if s.duo[i]~=p.playerID then
+                        replacement=replacement or s.duo[i]~=0
+                        s.duo[i]=p.playerID; s.mask=0; clearInputs()
+                        changed("SLOT_JOIN","slot="..i.." player="..p.playerID)
+                    end
                     break
                 end
             end
@@ -138,6 +144,8 @@ local function refreshParty()
         changed(together and "PARTNER_READY" or "PARTNER_WAIT","plate="..s.index)
         if together and wasPaused and s.phase>0 then resetCheckpoint("partner_return",false) end
         presence=together
+    elseif together and replacement and s.phase>0 then
+        resetCheckpoint("partner_replaced",false)
     end
 end
 local function trackedInput(i)
@@ -266,8 +274,11 @@ local function render(missing)
             end
         end
     end
-    local label=object("HoseCleanerStatus"); if label then label:setText(text) end
-    for j=0,4 do local station=object("HoseStationStatus_"..j); if station then station:setText(text) end end
+    if lastHudText~=text then
+        local label=object("HoseCleanerStatus"); if label then label:setText(text) end
+        for j=0,4 do local station=object("HoseStationStatus_"..j); if station then station:setText(text) end end
+        lastHudText=text
+    end
     for j=1,5 do
         local plate=object("DirtTarget_"..(j-1))
         if plate then plate:setColor(Vec3.new(.2+.2*s.dirt[j],.8-.58*s.dirt[j],.7-.6*s.dirt[j])) end

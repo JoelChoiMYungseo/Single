@@ -1,0 +1,70 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1796904035231060400,
+  "result": {
+    "_meta": {
+      "fastmcp": {
+        "wrap_result": true
+      }
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\": true, \"message\": \"Test job status retrieved.\", \"error\": null, \"data\": {\"job_id\": \"b146db8503a142878637dde01b828586\", \"status\": \"succeeded\", \"mode\": \"EditMode\", \"started_unix_ms\": 1796904004310, \"finished_unix_ms\": 1796904008367, \"last_update_unix_ms\": 1796904008367, \"progress\": {\"completed\": 1, \"total\": 1, \"current_test_full_name\": null, \"current_test_started_unix_ms\": 1796904008139, \"last_finished_test_full_name\": \"My project\", \"last_finished_unix_ms\": 1796904008143, \"stuck_suspected\": false, \"editor_is_focused\": false, \"blocked_reason\": null, \"failures_so_far\": [], \"failures_capped\": false}, \"error\": null, \"result\": {\"mode\": \"EditMode\", \"summary\": {\"total\": 0, \"passed\": 0, \"failed\": 0, \"skipped\": 0, \"durationSeconds\": 0.0023288, \"resultState\": \"Passed\"}, \"results\": [{\"name\": \"My project\", \"fullName\": \"My project\", \"state\": \"Passed\", \"durationSeconds\": 0.0023288, \"message\": null, \"stackTrace\": null, \"output\": \"\"}]}}, \"hint\": null}"
+      }
+    ],
+    "structuredContent": {
+      "result": {
+        "success": true,
+        "message": "Test job status retrieved.",
+        "error": null,
+        "data": {
+          "job_id": "b146db8503a142878637dde01b828586",
+          "status": "succeeded",
+          "mode": "EditMode",
+          "started_unix_ms": 1796904004310,
+          "finished_unix_ms": 1796904008367,
+          "last_update_unix_ms": 1796904008367,
+          "progress": {
+            "completed": 1,
+            "total": 1,
+            "current_test_full_name": null,
+            "current_test_started_unix_ms": 1796904008139,
+            "last_finished_test_full_name": "My project",
+            "last_finished_unix_ms": 1796904008143,
+            "stuck_suspected": false,
+            "editor_is_focused": false,
+            "blocked_reason": null,
+            "failures_so_far": [],
+            "failures_capped": false
+          },
+          "error": null,
+          "result": {
+            "mode": "EditMode",
+            "summary": {
+              "total": 0,
+              "passed": 0,
+              "failed": 0,
+              "skipped": 0,
+              "durationSeconds": 0.0023288,
+              "resultState": "Passed"
+            },
+            "results": [
+              {
+                "name": "My project",
+                "fullName": "My project",
+                "state": "Passed",
+                "durationSeconds": 0.0023288,
+                "message": null,
+                "stackTrace": null,
+                "output": ""
+              }
+            ]
+          }
+        },
+        "hint": null
+      }
+    },
+    "isError": false
+  }
+}

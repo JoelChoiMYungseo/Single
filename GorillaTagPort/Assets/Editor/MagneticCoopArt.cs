@@ -33,7 +33,12 @@ public static class MagneticCoopArt
         {
             SkinBridge(bridge,palette);
             var frame=Model(root,"DuoBayFrame",bridge.name+"_Frame",palette);
-            frame.localPosition=new Vector3(0,0,content.InverseTransformPoint(bridge.position).z-8);
+            float sectionBase=content.InverseTransformPoint(bridge.position).z-8;
+            frame.localPosition=new Vector3(0,0,sectionBase);
+            string index=bridge.name.Substring("MC_Bridge_".Length);
+            AddText(root,"MC_FarStatus_"+index,content.Find("MC_Status_"+index).GetComponent<TextMesh>().text,
+                new Vector3(-1.8f,2.8f,sectionBase+14),.030f,Color.white);
+            root.Find("MC_FarStatus_"+index).localRotation=Quaternion.Euler(0,180,0);
         }
         foreach(var marker in markers)
         {
@@ -52,11 +57,13 @@ public static class MagneticCoopArt
             bool common=label.name=="MC_Status";
             bool role=Indexed(label.name,"MC_Role_");
             bool ready=Indexed(label.name,"MC_ReadyLabel_") || Indexed(label.name,"MC_ReplayLabel_");
-            bool status=Indexed(label.name,"MC_Status_");
+            bool status=Indexed(label.name,"MC_Status_") || Indexed(label.name,"MC_FarStatus_");
             if (Indexed(label.name,"MC_RetryLabel_"))
                 label.GetComponent<MeshRenderer>().enabled=false;
             if (!common && !role && !ready && !status)
                 continue;
+            if (Indexed(label.name,"MC_ReplayLabel_"))
+                label.text="STEP OUT, THEN BOTH RE-ENTER\nTHE GREEN REPLAY CIRCLES";
             Style(label,common ? .024f : role ? .022f : ready ? .025f : .030f);
             var board=Model(root,"DuoStatusBoard",label.name+"_Backdrop",palette);
             board.position=label.transform.position+label.transform.forward*.11f;
@@ -203,7 +210,26 @@ public static class MagneticCoopArt
         text.anchor=TextAnchor.MiddleCenter;
         text.alignment=TextAlignment.Center;
         text.lineSpacing=1.12f;
-        text.GetComponent<MeshRenderer>().sharedMaterial=text.font.material;
+        text.GetComponent<MeshRenderer>().sharedMaterial=TextMaterial(text.font);
+    }
+
+    private static Material TextMaterial(Font font)
+    {
+        string path=Folder+"/Materials/DuoDepthText.mat";
+        var material=AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (!material)
+        {
+            var shader=Shader.Find("GUI/Depth Text Shader");
+            if (!shader)
+                throw new InvalidOperationException("The official SDK depth text shader is required.");
+            material=new Material(shader) {name="MagneticCoopDepthText"};
+            AssetDatabase.CreateAsset(material,path);
+        }
+        string ascii=new string(Enumerable.Range(32,95).Select(value=>(char)value).ToArray());
+        font.RequestCharactersInTexture(ascii,48,FontStyle.Normal);
+        material.mainTexture=font.material.mainTexture;
+        EditorUtility.SetDirty(material);
+        return material;
     }
 
     private static Dictionary<string,Material> Materials()

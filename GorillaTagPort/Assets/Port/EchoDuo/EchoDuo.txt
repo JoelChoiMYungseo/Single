@@ -237,14 +237,16 @@ local function render()
     local text
     if not net.ready then text="SYNCING TWO-PLAYER ROOM\nWAIT FOR PARTNER STATE\nPLEASE STAY IN THE MAP"
     elseif count<2 then text="WAITING FOR PARTNER | "..count.."/2\nENTER GREEN START WHEN TOGETHER\nTWO PLAYERS ARE REQUIRED"
-    elseif Duo.phase==0 then text="TWO PLAYERS READY\nBOTH ENTER GREEN START\nCALLER AND RUNNER WORK TOGETHER"
-    elseif Duo.phase==2 then text=(Duo.reason==1 and "CAUGHT BY THE HUNTER" or
+    elseif Duo.phase==0 then text="YOUR SLOT: "..i.." | PARTNER READY\nBOTH ENTER GREEN START\nCALLER AND RUNNER WORK TOGETHER"
+    elseif Duo.phase==2 then text="SLOT "..i.." | "..(Duo.reason==1 and "CAUGHT BY THE HUNTER" or
         (Duo.reason==2 and "LEFT THE SAFE PATH" or "SAFETY WINDOW TIMED OUT"))..
         "\nBOTH TOUCH YOUR RESUME PANELS\nOR RETURN TO GREEN START"
-    elseif Duo.phase==3 then text="TEAM ESCAPED TOGETHER!\nBOTH TOUCH YOUR REPLAY PANELS\nTO START AGAIN"
-    elseif Duo.phase==4 then text=(Duo.reason==4 and "HAND TRACKING LOST - PAUSED" or "PARTNER LOST - PAUSED").."\nRESTORE PARTNER AND HAND TRACKING\nBOTH TOUCH YOUR RESUME PANELS"
+    elseif Duo.phase==3 then text="TEAM CLEAR | YOUR SLOT "..i.."\nBOTH TOUCH YOUR REPLAY PANELS\nTO START AGAIN"
+    elseif Duo.phase==4 then text="SLOT "..i.." | "..(Duo.reason==4 and "HAND TRACKING LOST" or "PARTNER LOST - PAUSED").."\nRESTORE PARTNER AND HAND TRACKING\nBOTH TOUCH YOUR RESUME PANELS"
     elseif Duo.stage==4 then text="EXIT UNLOCKED\nBOTH ENTER THE CYAN EXIT\nWAIT FOR YOUR PARTNER"
-    else text="STAGE "..Duo.stage.." | "..(Duo.alert>0 and "HUNTER HEARD YOU" or "QUIET").."\nCALLER: PULSE FROM THE CYAN RING\nRUNNER: TOUCH THE AMBER SWITCH" end
+    else text="STAGE "..Duo.stage.." | SLOT "..i.." "..(i==caller() and "CALLER" or "RUNNER").."\n"..
+        (i==caller() and "SWING RIGHT HAND IN CYAN RING" or "WAIT FOR PULSE, TOUCH AMBER SWITCH").."\n"..
+        (Duo.alert>0 and "HUNTER HEARD YOU - USE COVER" or "QUIET - KEEP YOUR PARTNER SAFE") end
     if text~=lastLabel then setText("EchoStatus",text);lastLabel=text end
     for n=1,2 do
         local role=Duo.stage<4 and (n==caller() and "CALLER" or "RUNNER") or "EXIT PARTNER"

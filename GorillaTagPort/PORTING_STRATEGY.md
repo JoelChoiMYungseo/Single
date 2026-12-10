@@ -49,15 +49,15 @@
 | 맵 | 다음 실기기 확인 | 원본과 남은 차이 |
 | --- | --- | --- |
 | Tower | 세 코스의 발판 거리와 정상 판정 | 붕괴 블록 및 원본 HUD |
-| Magnetic | 2~4인 경쟁의 양손 자력·순차 게이트·완주, 중도입장·권한 이양, 중력 구간과 Quest 두 대 프레임 확인 | 멀티플레이 Luau 및 실제 PortNet 다중 VM 회귀 구현. Unity SDK 검증과 Quest 검증은 Reports/Magnetic/STATUS.md 기준. 물체 견인과 충돌 스턴은 후속 범위 |
+| Magnetic | 독립2인 협동 2.0.0-coop-qa의 유지/통과·역할교대·파트너복구·공동재시작 Quest2대 확인 | 로컬2VM·Luau·SDK·두번들·NativeReport 감사 및 ZIP 준비 완료. Reports/Magnetic/STATUS.md 기준 |
 | Cart 로컬 아트 시험판 | 초록 화살표 진입·이동, 보드 지급과 손의 레일 접촉, 세 게이트 통과, Quest 프레임 | 원본 막대 조향과 카트 이탈 |
 | Survivor 1.4.0-mp-qa 협동 구현 | 두 Quest의 공동 적·개인 HP·4/6/8 웨이브, 중도입장·권한 이양과 원격 반영 지연 | 모킹 15개·Unity 6000.1.9f1 SDK 통과. 정식 AI 이동, 경험치 및 선택형 성장 |
 | Samurai 1.3.0-test | 오른손 검 방향과 판정, 3웨이브, 몸으로 강화 선택, 재도전, Quest 성능 | 1.2.0 대나무 베기 코스에서 3–5분 솔로 생존 경기장으로 전환. 원본의 칼 짚고 튀기와 콤보는 후속 범위 |
 | Echo | 수정 동굴 아트 시험판에서 입장 화살표, 오른손 펄스, 숨은 엄폐물 충돌, 추적자 식별, 탈출과 Quest 성능 | 마이크와 반향 음향, 경로 탐색 |
-| HoseCleaner | 2~4인 협동 청소, 개별 물, 공동 5판·출구·3단계 재시작, 중도 입장·권한 이전, 세척장 시인성과 Quest 성능 | 실제 물줄기와 오염 몬스터. PortNet 다중 VM 회귀 및 Unity SDK 결과는 Reports/HoseCleaner/STATUS.md, Quest 두 대 확인 대기 |
+| HoseCleaner 1.5.0-coop-qa | 2인 펌프 유지·파트너 분사, 판마다 역할 교대, 5판·두 출구·두 결과판 동의, 체크포인트와 파트너 복구 | 로컬 패키지 준비 완료. ZIP 추출2VM5테스트·SDK·양번들·폰트/깊이재질·플랫폼별 native 보고서 감사 PASS. 실제 물줄기/오염 몬스터 및 Quest 두 대 감각·성능은 후속 확인. Reports/HoseCleaner/STATUS.md |
 | Plunger | 초록 시작 안내, 오른손 내밀기·당기기 타이밍, 소켓 판정과 발사 속도 | 움직이는 대상과 양손 동시 흡착 |
-| Squishy | 1.3.2-solo-qa 1인 수정 ZIP을 upload-ready로 준비. Quest 시작·집기·볼 버프·던지기·전투·손 패널 재플레이와 프레임 확인 대기 | 단독 전체 소스/최신 아트/단계별 도움말·진단 적용. 7모킹·SDK·ZIP 감사 통과, 내보내기 진행 로그 표기 차이는 Reports/Squishy/STATUS.md에 기록. 실제 그랩 엔티티·볼 앵커는 후속 범위 |
-| Fighting 1.4.0-mp-qa 개발 | 2~4명 방에서 1대1·대기/관전, 고·중단/양팔 방어/카운터, 라운드·재대결·이탈, Quest 두 대 전투 감각 | 권한자 1대1·고중단·양측 판정 hitstop과 다중 VM 구현. Unity SDK 검증 진행 중, Quest 미확인. [최신 작업 기록](Reports/Fighting/STATUS.md) |
+| Squishy | 2.0.0-coop-qa 필수2인협동 ZIP 로컬 release-ready. Quest2대 협동조작·지연·시인성·프레임 확인 대기 | 운반/파트너볼강화/투척·공동전투·3라운드역할교대·공동재시작 구현. 최종ZIP2VM·SDK·양플랫폼Succeeded/번들SHA·동결아트64파일·폰트/depth 감사 통과. Reports/Squishy/STATUS.md |
+| Fighting 1.5.0-coop-qa | 2인 방어/패링→파트너 카운터·역할교대·공동 체크포인트·손판 재시작 | 로컬 패키지 준비 완료. 최종 ZIP 원문 2VM·Luau·SDK·양번들·각 native보고서·최종아트 합류 PASS. Quest 두 대 미확인. [근거와 ZIP](Reports/Fighting/STATUS.md) |
 
 ### 맵 그래픽
 
@@ -65,13 +65,13 @@
 | --- | --- |
 | Tower | 사암 블록과 밝은 발판 테두리를 가진 20·24·28단 유적 탑. 초록 시작 화살표와 민트색 정상 테두리, 붉은 깃발 아치와 보랏빛 협곡 원경. Blender 원본과 재생성은 Tools/TowerClimb에서 관리 |
 | Cart | 노을 협곡과 호버보드 정비소, 골드·청록·코랄 게이트, 초록 시작 화살표와 체크무늬 도착선. [아트 소스 및 빌더 연결](Tools/CartDownhill/README.md) |
-| Magnetic | 청색·적색 코일과 케이블, 철제 트러스, 금속 타깃, 출구 링을 갖춘 산업 자력 실험실. [로컬 아트 시험판](Tools/MagneticRun/README.md) |
+| Magnetic | 독립2인 협동 2.0.0-coop-qa의 유지/통과·역할교대·파트너복구·공동재시작 Quest2대 확인 | 로컬2VM·Luau·SDK·두번들·NativeReport 감사 및 ZIP 준비 완료. Reports/Magnetic/STATUS.md 기준 |
 | Survivor | 세 겹의 침엽수 숲과 호박색 등불·로프 경계, 열린 중앙과 붉은 뿔 달린 적. Blender 전용 모델과 눈높이 비교는 [로컬 아트 시험판](Exports/Survivor-Arena-art-local/README.md)에 기록. Quest 시야·접촉감·성능 확인 대기 |
 | Samurai | 곡선 기와 처마와 붉은 기둥, 등불이 달린 이중 지붕 도장, 마디와 잎이 있는 대나무 숲, 노을과 달. 초록 입구 화살표와 황금·파란 강화 구역 |
 | Echo | 두꺼운 보라 암벽과 갱목, 펄스에 드러나는 자주색 수정 엄폐물, 붉은 눈의 추적자, 청록색 탈출 지점. [아트 시험판 재생성](Tools/EchoEscape/README.md) |
 | Hose Cleaner | Blender로 만든 청록 산업 세척장. 흰 테두리 원판, 황동 밸브, 상단 배관, 배수 그레이팅과 초록 출발 유도. 오염판은 갈색에서 밝은 청록으로 바뀐다 |
 | Plunger | 주황색 고정 소켓 5개, 청색 천장등, 다각 리브·피스톤·배관이 있는 정비 터널. [로컬 아트 시험판](Tools/PlungerLaunch/README.md) |
-| Squishy | 파스텔 장난감 경기장, 둥근 간판·캔디 바위·소용돌이 사탕, 분홍 토끼 아군과 보라 목표물, 실제 판정에 맞춘 초록 착지 경계. 11/26 단독1.3.2-solo-qa용 몸통 표식·정면 조작판·읽기 쉬운3줄 상태판을 구현하고 Unity6000.1.9f1 눈높이9장으로 확인했다. 코드 담당 최종 SDK/Export 및 Quest 실기기 확인 대기. [최신 아트 결과](Reports/Squishy/ArtSolo/STATUS.md) |
+| Squishy | 2인협동2.0.0-coop-qa 아트 동결. 분홍 말랑이의 청록 몸통·노랑 파트너 볼, 두 슬롯 준비표식·열린 손 패널·역할교대판·공동상태판·시각 방어막을 적용했다. 실제 협동 빌더의 반복Apply/마커·Collider 보존, 눈높이12장·깊이2장·폰트 검사를 통과했고 최종 두 번들에 동결 메시/색/깊이재질 포함을 코드 담당이 감사했다. Quest2대 확인 대기. [아트 결과·hash](Reports/Squishy/ArtCoop/STATUS.md) |
 | Fighting | 붉은 링 경계와 글러브를 낀 스파링 더미 |
 
 `PortArt.cs`에서 저폴리곤 메시를 생성하고 `PortMapArt.cs`에서 맵별 배치를 관리한다. 움직이거나 색이 바뀌는 오브젝트는 같은 렌더러의 메시를 교체해 Luau 연결을 유지한다. 배경 장식은 콜라이더 없이 재질별로 합친다.
@@ -178,3 +178,42 @@ PlungerMultiplayer.txt는 참가자별 즉시 흡착·당기기·발사와 검�
 ### Tower 독립 2인 역할분담 협동 · 2026-12-03
 
 새 릴리스는 TowerCoop이며 기존 솔로/경주는 보존용이다. 홀더가발판유지, 클라이머정상잠금, 둘합류, 공동확인과역할교대로3탑을완료한다. 게임전용2VM입력6테스트가통과했고 실제TowerCoopBuilder/공식SDK검증·최종아트합류를진행한다. 상세상태는 Reports/Tower/STATUS.md와 COOP-DIRECTION.md를따른다.
+
+### Tower 2인 협동 아트 합류 — 2026-12-09
+
+TowerCoopArt.ApplyCoop는 실제 TowerCoopBuilder.Build의 별도협동씬에 적용한다. 정적발판없는 Blender 탑과 단일Renderer 동적초록발판, 파랑유지·금색잠금·민트정상·A/B공동확인 안내를 구현했다. Unity6000.1.9f1 Android의 최종아트검증exit0으로 상태문구66개폭/높이·72발판Renderer·기본폰트/정면/양수scale·콜라이더/접촉marker보존을 확인했다. Reports/Tower/ART_REVIEW.md에 캡처8장·소스hash·코드인계를기록했다. 최종SDK/번들은 코드담당, Quest 두대접촉/가독성/성능은 별도확인이다.
+
+
+### 2인 협동 릴리스 총괄 확인표 — 2026-12-09
+
+현재 대상은 10개 독립 2인 역할분담 협동 맵이다. Reports/README.md의 현재 목표와 Reports/COOP-RELEASE-STATUS.md에 입력검사·아트인계·최종SDK/번들·실기기·업로드를 분리해 기록했다. 이전 솔로·개인경주·PvP와 보류 캠페인은 현재 릴리스 대상을 대체하지 않는다. 생성된 ZIP도 최종 아트 해시·정확 원문·2인 설정·두 플랫폼 감사가 맞기 전에는 완료본으로 표시하지 않는다. 이 문서 변경은 게임 코드 변경이나 배포가 아니며, 실제 Quest 두 대 플레이와 새 협동판 업로드는 아직 확인되지 않았다. 다음 행동은 각 담당의 확정 아트 합류와 로컬 최종 패키지 감사를 마치는 것이다.
+
+### Survivor 2인 역할 협동 2.0.0-coop-qa · 2026-12-10
+
+두 사람의 방어/노출·오른손 타격 기여와 역할교대·구조·공동 웨이브/재시작이 필수인 독립 맵의 로컬 패키지를 완료했다. maxPlayers2, 최종 ZIP 원문2VM6검사·공식Luau·Unity6000.1.9f1 SDK·Windows/Android BuildReport와 실제 번들 감사를 통과했다. 솔로1.3.2/최대4인1.4 작업은 보존했다. 최종 출력·hash·원문/아트 근거는 Reports/Survivor/STATUS.md와 Exports/Survivor-2.0.0-coop-qa의 README/package-audit/release-manifest에 있다. 두 Quest의 실제 손 판정·원격지연·시인성과 성능 확인은 남아 있다.
+
+### 2026-12-10 Plunger 2인 협동
+
+Plunger-2.0.0-coop-qa는 2인 역할분담 독립 맵이다. 안전패드 유지 담당과 튕겨 당겨 발사 담당이 공동 정박점 3개에서 교대하고, 양측 합류/복구 확인/재시작이 필수다. 기존 솔로 및 개인 경주는 보존된 이전 작업이다. 최종 ZIP 추출 2VM7종, 공식 Luau, Unity6000.1.9f1 SDK 및 Windows/Android 번들·native BuildReport 감사가 통과했다. Exports/Plunger-2.0.0-coop-qa의 README와 release-manifest.json을 인계하며 Quest2대는 미검증이다.
+
+## 2026-12-10 Cart 협동 독립판
+
+Cart는 maxPlayers2의 2.0.0-coop-qa 공동 화물 운반으로 로컬 패키지 검증을 마쳤다. 주행과 전방 경로 개방의 상호 기여, 세 구간 역할 교대, 양측 결승 도크·공동 재시작이 필요하다. 공식 보드 조작은 SDK가 소유하며 Luau 화물은 주행자 위치를 따르는 표시다. 최종 ZIP과 정확한 검증/해시/SDK 콘솔 표기 차이는 Exports/Cart-2.0.0-coop-qa/README.md 및 release-manifest.json에 있다. Quest 두 대 실기기는 미검증이다.
+
+### Tower 2.0.0-coop-qa 로컬 패키지 완료 · 2026-12-10
+
+독립2인협동 TowerCoop의최신아트합류ZIP을완료했다. 실제2VM손몸입력6테스트·최종원문공식Luau·Unity6000.1.9f1 SDK메시지0·양플랫폼Succeeded/errors0/warnings0·정확원문TextAsset/2인설정/폰트/깊이재질/72조건부발판/CRC감사를통과했다. 최종385684bytes, SHA256 5b55a48d348c1ef995ccdf44d16de86f547b4ef7392e5d30294af7d52521b09a. Exports/Tower-2.0.0-coop-qa의README/package-audit/release-manifest가근거다. SDK요약Failure표기와실제BuildReport차이를명시했다. 실제Quest2대검증과외부업로드는남아있다.
+
+### 2026-12-10 Samurai 2인 협동 아트 확정
+
+SamuraiCoopArt.Apply는 두 준비 원, 각자/동료 역할 안내, 금색 방어막과 청록 노출 핵을 기존 도장 아트에 적용한다. 실제 협동 BuildMap으로 눈높이1.62m 캡처10장과 ASCII/내장폰트/깊이재질, 최대본문폭5.90m/높이0.86m, 기존marker/collider 보존 검사를 통과했다. 상세 근거와 동결 해시는 Reports/Samurai/ART_HANDOFF.json 및 ART_REVIEW.md에 있다. 최종 패키징은 코드 담당이 마감하고 Quest 두 대 검증은 별도로 남아 있다.
+
+
+## Samurai — 2026-12-10 독립 2인 협동 로컬 패키지 마감
+
+방어막/핵의 필수 역할분담·웨이브 교대·공동 체크포인트/재시작을 구현했다. 동결 B21E4B 아트와 핵 노출 표시를 통합한 최종 ZIP 추출원문 실제2VM 7검사·공식Luau·SDK 메시지0·Windows/Android 실제 번들 원문/2인/폰트/depth/아트/CRC 감사를 통과했다. SDK 마지막 Android 및 별도 양플랫폼 native BuildReport의 Succeeded/오류0/경고0과 로그 Failure 문자열의 구분은 Reports/Samurai/STATUS.md에 기록했다. 로컬 준비 완료, Quest2대·공개배포·업로드는 미실시다. 최종 bytes/hash/재생성은 Exports/Samurai-1.4.0-coop-qa/release-manifest.json 및 README를 따른다.
+
+
+### 10개 독립 2인 협동 로컬 QA 최종 마감 — 2026-12-10
+
+최종 ZIP 10개에서 추출한 실제 CUSTOM 원문으로 독립 2VM 입력 검사 총58건, 공식Luau컴파일10개, 게임별 패키지 감사10개가 모두 통과했다. 각 게임의 확정아트·정원2/CUSTOM·Windows/Android 번들·폰트/depth·필수객체·CRC/해시 및 플랫폼 보고서의 구체 근거를 game별 release-manifest/README에 보존했다. 최종 ZIP과 플레이 방법/정규화한 manifest는 Exports/Coop-QA-20261210에 모았으며, 총괄 검증 결과는 Reports/FinalCoopQA-20261210/results.json이다. 연결된 원본 My project Unity6000.2.6f2에서는 MCP로 시작/10게임 총11씬의 누락스크립트·깨진프리팹/객체참조0과 시작화면33초 Play·콘솔오류경고0을 확인했고, EditMode 실제테스트0개는 통과건수에 포함하지 않았다. 유즈맵 SDK는 별도Unity6000.1.9f1이며 두 검증범위를 구분한다. 실제Quest두대 입력·양안·성능/네트워크 런타임과 mod.io 업로드는 미실행이다. 로컬 QA 준비 완료이며 공개배포·실기기완료를 의미하지 않는다.

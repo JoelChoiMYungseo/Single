@@ -1,0 +1,895 @@
+{
+  "version": "2.0.0-coop-qa",
+  "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Cart-2.0.0-coop-qa\\CartPort.zip",
+  "bytes": 706595,
+  "sha256": "6ea7ca185bbb628ce81bffa9518249b945ad65479b9a97c1c95948051f18e381",
+  "platforms": {
+    "CartPort_win64": {
+      "bytes": 287808,
+      "sha256": "074bb95c85c7cba417af7c26ec86d17d687540762dab3d890030b108fd0b1663",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "Blender Meshes",
+        "CartCoopArtBackdrop",
+        "CartCoopBarrier_1",
+        "CartCoopBarrier_2",
+        "CartCoopBarrier_3",
+        "CartCoopBoard_1",
+        "CartCoopBoard_2",
+        "CartCoopBoard_3",
+        "CartCoopCargo",
+        "CartCoopFinishDock",
+        "CartCoopGuidance",
+        "CartCoopReadyLabel_1",
+        "CartCoopReadyLabel_2",
+        "CartCoopReady_1",
+        "CartCoopReady_2",
+        "CartCoopReplayLabel_1",
+        "CartCoopReplayLabel_2",
+        "CartCoopReplay_1",
+        "CartCoopReplay_2",
+        "CartCoopRole_1",
+        "CartCoopRole_2",
+        "CartCoopStatus",
+        "CartCoopSwitchLabel_1",
+        "CartCoopSwitchLabel_2",
+        "CartCoopSwitchLabel_3",
+        "CartCoopSwitch_1",
+        "CartCoopSwitch_2",
+        "CartCoopSwitch_3",
+        "CartCoopWalkway",
+        "CartCoopWalkwayRail",
+        "CartDownhillScenery",
+        "CartPortContent",
+        "CartStatus",
+        "CartTopTutorial",
+        "Cascade",
+        "Checkpoint_1",
+        "Checkpoint_2",
+        "Checkpoint_3",
+        "Cliffs",
+        "CoopEntryAction",
+        "CoopEntryActionText",
+        "CoopEntryActionTrim",
+        "CoopRetryGuide",
+        "CoopRetryGuideText",
+        "CoopRetryGuideTrim",
+        "CoopWorkshopFascia",
+        "CoopWorkshopFasciaText",
+        "CoopWorkshopFasciaTrim",
+        "DistantRidges",
+        "DownhillTrack",
+        "EntryArrows",
+        "EntryInstruction",
+        "EntryPad",
+        "EntrySigns",
+        "FinishPad",
+        "FinishSign",
+        "HandPanel",
+        "HandPanelLabel",
+        "HoverboardArea",
+        "LeftRail",
+        "MaintenanceBay",
+        "MapRoot",
+        "Panel",
+        "PortOrigin",
+        "RaceGate01",
+        "RaceGate02",
+        "RaceGate03",
+        "RightRail",
+        "RoadMarkings",
+        "RoleTrim",
+        "RouteStation1",
+        "RouteStation1Text",
+        "RouteStation1Trim",
+        "RouteStation2",
+        "RouteStation2Text",
+        "RouteStation2Trim",
+        "RouteStation3",
+        "RouteStation3Text",
+        "RouteStation3Trim",
+        "RouteStripe1_0",
+        "RouteStripe1_1",
+        "RouteStripe1_2",
+        "RouteStripe1_3",
+        "RouteStripe2_0",
+        "RouteStripe2_1",
+        "RouteStripe2_2",
+        "RouteStripe2_3",
+        "RouteStripe3_0",
+        "RouteStripe3_1",
+        "RouteStripe3_2",
+        "RouteStripe3_3",
+        "RunnerStation1",
+        "RunnerStation1Text",
+        "RunnerStation1Trim",
+        "RunnerStation2",
+        "RunnerStation2Text",
+        "RunnerStation2Trim",
+        "RunnerStation3",
+        "RunnerStation3Text",
+        "RunnerStation3Trim",
+        "Skybox"
+      ],
+      "gameplay_colliders": [
+        "CartCoopBarrier_1",
+        "CartCoopBarrier_2",
+        "CartCoopBarrier_3",
+        "CartCoopFinishDock",
+        "CartCoopWalkway",
+        "CartCoopWalkwayRail",
+        "DownhillTrack",
+        "EntryPad",
+        "FinishPad",
+        "HoverboardArea",
+        "LeftRail",
+        "RightRail"
+      ],
+      "fonts": {
+        "RouteStation1Text": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "Checkpoint_2": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "CartCoopSwitchLabel_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopReplayLabel_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopEntryActionText": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopReadyLabel_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "FinishSign": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "CartCoopRole_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopReadyLabel_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopWorkshopFasciaText": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopSwitchLabel_3": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "RunnerStation3Text": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "RunnerStation1Text": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopSwitchLabel_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "HandPanelLabel": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "CartTopTutorial": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "Checkpoint_3": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "RouteStation2Text": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "Checkpoint_1": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "CartStatus": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "EntryInstruction": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "RouteStation3Text": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopRetryGuideText": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopReplayLabel_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopRole_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "RunnerStation2Text": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "texts": {
+        "RouteStation1Text": "ROUTE OPENER\nSWIPE THE FRONT SWITCH\nPARTNER: CARRY CARGO THROUGH",
+        "Checkpoint_2": "GATE 2",
+        "CartCoopSwitchLabel_1": "SWIPE TO\nOPEN ROUTE",
+        "CartCoopReplayLabel_1": "BOTH SWIPE\nTO REPLAY",
+        "CoopEntryActionText": "FOLLOW GREEN ARROWS TO JOIN",
+        "CartCoopReadyLabel_2": "SWIPE TO\nREADY",
+        "FinishSign": "FINISH",
+        "CartCoopRole_2": "PLAYER 2 - STAGE 1\nOPENER: SWIPE FRONT SWITCH\nROLES SWAP AT EACH CHECKPOINT",
+        "CartCoopStatus": "TWO PLAYER CARGO DELIVERY\nWAIT FOR PARTNER AT GREEN ENTRY",
+        "CartCoopReadyLabel_1": "SWIPE TO\nREADY",
+        "CoopWorkshopFasciaText": "CARGO DRIVER + ROUTE OPENER",
+        "CartCoopSwitchLabel_3": "SWIPE TO\nOPEN ROUTE",
+        "RunnerStation3Text": "CARGO DRIVER\nWAIT FOR YOUR PARTNER TO OPEN\nTHEN PASS GATE 03",
+        "RunnerStation1Text": "CARGO DRIVER\nWAIT FOR YOUR PARTNER TO OPEN\nTHEN PASS GATE 01",
+        "CartCoopSwitchLabel_2": "SWIPE TO\nOPEN ROUTE",
+        "HandPanelLabel": "HIT FOR NEXT LEVEL",
+        "CartTopTutorial": "TAKE BOARD - HIT READY PANEL - GATES 1 / 2 / 3",
+        "Checkpoint_3": "GATE 3",
+        "RouteStation2Text": "ROUTE OPENER\nSWIPE THE FRONT SWITCH\nPARTNER: CARRY CARGO THROUGH",
+        "Checkpoint_1": "GATE 1",
+        "CartStatus": "HOVERBOARD DOWNHILL",
+        "EntryInstruction": "MOVE FORWARD TO START",
+        "RouteStation3Text": "ROUTE OPENER\nSWIPE THE FRONT SWITCH\nPARTNER: CARRY CARGO THROUGH",
+        "CoopRetryGuideText": "DRIVER: CARGO / PARTNER: OPEN\nSWAP AT EACH CHECKPOINT\nFALL OR TIMEOUT: SHARED RESET",
+        "CartCoopReplayLabel_2": "BOTH SWIPE\nTO REPLAY",
+        "CartCoopRole_1": "PLAYER 1 - STAGE 1\nDRIVER: KEEP CARGO ON TRACK\nROLES SWAP AT EACH CHECKPOINT",
+        "RunnerStation2Text": "CARGO DRIVER\nWAIT FOR YOUR PARTNER TO OPEN\nTHEN PASS GATE 02"
+      },
+      "depth_text_materials": {
+        "RouteStation1Text": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopSwitchLabel_1": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopReplayLabel_1": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CoopEntryActionText": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopReadyLabel_2": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopRole_2": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopStatus": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopReadyLabel_1": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CoopWorkshopFasciaText": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopSwitchLabel_3": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "RunnerStation3Text": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "RunnerStation1Text": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopSwitchLabel_2": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "RouteStation2Text": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "RouteStation3Text": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CoopRetryGuideText": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopReplayLabel_2": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopRole_1": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "RunnerStation2Text": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        }
+      },
+      "meshes": [
+        "Cascade",
+        "Cliffs",
+        "CoopBarrier",
+        "CoopReadyPanel",
+        "CoopReplayPanel",
+        "CoopRouteSwitch",
+        "CoopSharedCargo",
+        "DistantRidges",
+        "EntryArrows",
+        "EntrySigns",
+        "MaintenanceBay",
+        "RaceGate01",
+        "RaceGate02",
+        "RaceGate03",
+        "RoadMarkings"
+      ]
+    },
+    "CartPort_android": {
+      "bytes": 407979,
+      "sha256": "9796e674211b22846eeb40c8ef11aa3973415289ddcdee3d11e21e064f7fedd2",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "Blender Meshes",
+        "CartCoopArtBackdrop",
+        "CartCoopBarrier_1",
+        "CartCoopBarrier_2",
+        "CartCoopBarrier_3",
+        "CartCoopBoard_1",
+        "CartCoopBoard_2",
+        "CartCoopBoard_3",
+        "CartCoopCargo",
+        "CartCoopFinishDock",
+        "CartCoopGuidance",
+        "CartCoopReadyLabel_1",
+        "CartCoopReadyLabel_2",
+        "CartCoopReady_1",
+        "CartCoopReady_2",
+        "CartCoopReplayLabel_1",
+        "CartCoopReplayLabel_2",
+        "CartCoopReplay_1",
+        "CartCoopReplay_2",
+        "CartCoopRole_1",
+        "CartCoopRole_2",
+        "CartCoopStatus",
+        "CartCoopSwitchLabel_1",
+        "CartCoopSwitchLabel_2",
+        "CartCoopSwitchLabel_3",
+        "CartCoopSwitch_1",
+        "CartCoopSwitch_2",
+        "CartCoopSwitch_3",
+        "CartCoopWalkway",
+        "CartCoopWalkwayRail",
+        "CartDownhillScenery",
+        "CartPortContent",
+        "CartStatus",
+        "CartTopTutorial",
+        "Cascade",
+        "Checkpoint_1",
+        "Checkpoint_2",
+        "Checkpoint_3",
+        "Cliffs",
+        "CoopEntryAction",
+        "CoopEntryActionText",
+        "CoopEntryActionTrim",
+        "CoopRetryGuide",
+        "CoopRetryGuideText",
+        "CoopRetryGuideTrim",
+        "CoopWorkshopFascia",
+        "CoopWorkshopFasciaText",
+        "CoopWorkshopFasciaTrim",
+        "DistantRidges",
+        "DownhillTrack",
+        "EntryArrows",
+        "EntryInstruction",
+        "EntryPad",
+        "EntrySigns",
+        "FinishPad",
+        "FinishSign",
+        "HandPanel",
+        "HandPanelLabel",
+        "HoverboardArea",
+        "LeftRail",
+        "MaintenanceBay",
+        "MapRoot",
+        "Panel",
+        "PortOrigin",
+        "RaceGate01",
+        "RaceGate02",
+        "RaceGate03",
+        "RightRail",
+        "RoadMarkings",
+        "RoleTrim",
+        "RouteStation1",
+        "RouteStation1Text",
+        "RouteStation1Trim",
+        "RouteStation2",
+        "RouteStation2Text",
+        "RouteStation2Trim",
+        "RouteStation3",
+        "RouteStation3Text",
+        "RouteStation3Trim",
+        "RouteStripe1_0",
+        "RouteStripe1_1",
+        "RouteStripe1_2",
+        "RouteStripe1_3",
+        "RouteStripe2_0",
+        "RouteStripe2_1",
+        "RouteStripe2_2",
+        "RouteStripe2_3",
+        "RouteStripe3_0",
+        "RouteStripe3_1",
+        "RouteStripe3_2",
+        "RouteStripe3_3",
+        "RunnerStation1",
+        "RunnerStation1Text",
+        "RunnerStation1Trim",
+        "RunnerStation2",
+        "RunnerStation2Text",
+        "RunnerStation2Trim",
+        "RunnerStation3",
+        "RunnerStation3Text",
+        "RunnerStation3Trim",
+        "Skybox"
+      ],
+      "gameplay_colliders": [
+        "CartCoopBarrier_1",
+        "CartCoopBarrier_2",
+        "CartCoopBarrier_3",
+        "CartCoopFinishDock",
+        "CartCoopWalkway",
+        "CartCoopWalkwayRail",
+        "DownhillTrack",
+        "EntryPad",
+        "FinishPad",
+        "HoverboardArea",
+        "LeftRail",
+        "RightRail"
+      ],
+      "fonts": {
+        "RouteStation1Text": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "Checkpoint_2": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "CartCoopSwitchLabel_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopReplayLabel_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopEntryActionText": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopReadyLabel_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "FinishSign": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "CartCoopRole_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopReadyLabel_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopWorkshopFasciaText": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopSwitchLabel_3": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "RunnerStation3Text": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "RunnerStation1Text": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopSwitchLabel_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "HandPanelLabel": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "CartTopTutorial": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "Checkpoint_3": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "RouteStation2Text": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "Checkpoint_1": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "CartStatus": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "EntryInstruction": {
+          "fileID": 0,
+          "pathID": 0,
+          "external": ""
+        },
+        "RouteStation3Text": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopRetryGuideText": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopReplayLabel_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CartCoopRole_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "RunnerStation2Text": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "texts": {
+        "RouteStation1Text": "ROUTE OPENER\nSWIPE THE FRONT SWITCH\nPARTNER: CARRY CARGO THROUGH",
+        "Checkpoint_2": "GATE 2",
+        "CartCoopSwitchLabel_1": "SWIPE TO\nOPEN ROUTE",
+        "CartCoopReplayLabel_1": "BOTH SWIPE\nTO REPLAY",
+        "CoopEntryActionText": "FOLLOW GREEN ARROWS TO JOIN",
+        "CartCoopReadyLabel_2": "SWIPE TO\nREADY",
+        "FinishSign": "FINISH",
+        "CartCoopRole_2": "PLAYER 2 - STAGE 1\nOPENER: SWIPE FRONT SWITCH\nROLES SWAP AT EACH CHECKPOINT",
+        "CartCoopStatus": "TWO PLAYER CARGO DELIVERY\nWAIT FOR PARTNER AT GREEN ENTRY",
+        "CartCoopReadyLabel_1": "SWIPE TO\nREADY",
+        "CoopWorkshopFasciaText": "CARGO DRIVER + ROUTE OPENER",
+        "CartCoopSwitchLabel_3": "SWIPE TO\nOPEN ROUTE",
+        "RunnerStation3Text": "CARGO DRIVER\nWAIT FOR YOUR PARTNER TO OPEN\nTHEN PASS GATE 03",
+        "RunnerStation1Text": "CARGO DRIVER\nWAIT FOR YOUR PARTNER TO OPEN\nTHEN PASS GATE 01",
+        "CartCoopSwitchLabel_2": "SWIPE TO\nOPEN ROUTE",
+        "HandPanelLabel": "HIT FOR NEXT LEVEL",
+        "CartTopTutorial": "TAKE BOARD - HIT READY PANEL - GATES 1 / 2 / 3",
+        "Checkpoint_3": "GATE 3",
+        "RouteStation2Text": "ROUTE OPENER\nSWIPE THE FRONT SWITCH\nPARTNER: CARRY CARGO THROUGH",
+        "Checkpoint_1": "GATE 1",
+        "CartStatus": "HOVERBOARD DOWNHILL",
+        "EntryInstruction": "MOVE FORWARD TO START",
+        "RouteStation3Text": "ROUTE OPENER\nSWIPE THE FRONT SWITCH\nPARTNER: CARRY CARGO THROUGH",
+        "CoopRetryGuideText": "DRIVER: CARGO / PARTNER: OPEN\nSWAP AT EACH CHECKPOINT\nFALL OR TIMEOUT: SHARED RESET",
+        "CartCoopReplayLabel_2": "BOTH SWIPE\nTO REPLAY",
+        "CartCoopRole_1": "PLAYER 1 - STAGE 1\nDRIVER: KEEP CARGO ON TRACK\nROLES SWAP AT EACH CHECKPOINT",
+        "RunnerStation2Text": "CARGO DRIVER\nWAIT FOR YOUR PARTNER TO OPEN\nTHEN PASS GATE 02"
+      },
+      "depth_text_materials": {
+        "RouteStation1Text": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopSwitchLabel_1": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopReplayLabel_1": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CoopEntryActionText": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopReadyLabel_2": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopRole_2": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopStatus": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopReadyLabel_1": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CoopWorkshopFasciaText": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopSwitchLabel_3": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "RunnerStation3Text": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "RunnerStation1Text": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopSwitchLabel_2": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "RouteStation2Text": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "RouteStation3Text": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CoopRetryGuideText": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopReplayLabel_2": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "CartCoopRole_1": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        },
+        "RunnerStation2Text": {
+          "material": "CoopDepthText",
+          "shader": "CartCoop/DepthText",
+          "ZTest": 4,
+          "ZWrite": 0,
+          "atlasPathID": 10103
+        }
+      },
+      "meshes": [
+        "Cascade",
+        "Cliffs",
+        "CoopBarrier",
+        "CoopReadyPanel",
+        "CoopReplayPanel",
+        "CoopRouteSwitch",
+        "CoopSharedCargo",
+        "DistantRidges",
+        "EntryArrows",
+        "EntrySigns",
+        "MaintenanceBay",
+        "RaceGate01",
+        "RaceGate02",
+        "RaceGate03",
+        "RoadMarkings"
+      ]
+    }
+  },
+  "source_sha256": "c9321e44cf4a080bf819784478de1de0802a9bce3d794722b26682407ed4ebe8",
+  "maxPlayers": 2,
+  "art_source_hashes": {
+    "Assets/Port/CartDownhill/Editor/CartCoopArt.cs": "26c73ec12ee46c8be1c49a059d6a54576a3d0fa40c111b83a5fea878030b6a72",
+    "Assets/Port/CartDownhill/Shaders/CartCoopDepthText.shader": "d924fe0390f3508b1c1501af8b40c1cb32fe9e792dff7ab4cba37e01f1dbf047",
+    "Assets/Port/CartDownhill/Models/CartDownhill.fbx": "8c5dddf5987c272ba20a5de08b039e289c473357c16fd41e7d46fcf48f11f67f"
+  }
+}

@@ -33,7 +33,7 @@ def audit(path):
         for platform in ('EchoPort_win64','EchoPort_android'):
             blob=z.read(platform);assert blob.startswith(b'UnityFS\0')
             env=UnityPy.load(blob);names=set();fonts={};texts={};transforms={};go_transforms={}
-            colliders=[];source_assets=[];meshes=[]
+            colliders=[];source_assets=[];meshes=[];text_materials={}
             for obj in env.objects:
                 if obj.type.name=='GameObject':
                     go=obj.read();names.add(go.m_Name)
@@ -52,6 +52,14 @@ def audit(path):
                     if 'SingleEchoDuoV2' in content:
                         assert content.replace('\r\n','\n')==source;source_assets.append(t.m_Name)
                 elif obj.type.name=='Mesh':meshes.append(obj.read().m_Name)
+                elif obj.type.name=='MeshRenderer':
+                    renderer=obj.read();name=renderer.m_GameObject.read().m_Name
+                    if name in ('EchoStatus','EchoRole1','EchoRole2','EchoConsentLabel_1','EchoConsentLabel_2'):
+                        material=renderer.m_Materials[0].read()
+                        shader=material.m_Shader.read_typetree()
+                        shader_name=shader.get('m_Name') or shader.get('m_ParsedForm',{}).get('m_Name')
+                        assert shader_name=='GUI/Depth Text Shader',(platform,name,shader_name)
+                        text_materials[name]={'material':material.m_Name,'shader':shader_name}
             required={'EchoCrystalCavern','EchoDuoPresentation','PortOrigin','Opponent','EchoStatus','EchoRole1','EchoRole2',
                 *[f'EchoCaller_{i}' for i in (1,2,3)],*[f'EchoSwitch_{i}' for i in (1,2,3)],
                 *[f'EchoConsent_{i}' for i in (1,2)],*[f'EchoConsentLabel_{i}' for i in (1,2)]}
@@ -59,6 +67,7 @@ def audit(path):
             assert source_assets,'Missing actual composed TextAsset in bundle'
             for name in ('EchoStatus','EchoRole1','EchoRole2','EchoConsentLabel_1','EchoConsentLabel_2'):
                 assert fonts[name]['pathID']!=0 and 'unity default resources' in fonts[name]['external'],(name,fonts[name])
+                assert name in text_materials,(platform,'missing depth text material',name)
             for i in (1,2,3):
                 t=go_transforms[f'EchoSwitch_{i}'];p=t.m_LocalPosition
                 assert abs(p.x-(-2.2 if i==2 else 2.2))<.001 and abs(p.y-1.15)<.001 and abs(p.z-(17+(i-1)*15))<.001
@@ -66,13 +75,31 @@ def audit(path):
             assert all('SoundCover_'+str(i) in colliders for i in range(5))
             assert 'EchoConsent_1' not in colliders and 'EchoConsent_2' not in colliders
             combined='\n'.join(texts.values())
-            for phrase in ('CALLER','RUNNER','TOGETHER','CYAN','AMBER'):assert phrase in combined,(platform,phrase)
+            for phrase in ('CALLER','RUNNER','TWO PLAYERS','BOTH PLAYERS REACH','CYAN','AMBER'):
+                assert phrase in combined,(platform,phrase)
             result['platforms'][platform]={'bytes':len(blob),'sha256':hashlib.sha256(blob).hexdigest(),
                 'objects':sorted(names),'font_references':fonts,'texts':texts,'source_assets':source_assets,
-                'colliders':colliders,'meshes':meshes}
+                'depth_text_materials':text_materials,'colliders':colliders,'meshes':meshes}
     inputs=['Assets/Port/HandHit.txt','Assets/Port/MultiplayerCommon.txt','Assets/Port/EchoDuo/EchoDuo.txt',
             'Assets/Editor/EchoDuo/EchoDuoRelease.cs','Assets/Editor/EchoEscapeArt.cs','Assets/Editor/EchoDuoArt.cs']
     result['input_sha256']={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in inputs}
+    copies={
+        'Assets/Port/HandHit.txt':'Assets/Port/HandHit.txt',
+        'Assets/Port/MultiplayerCommon.txt':'Assets/Port/MultiplayerCommon.txt',
+        'Assets/Port/EchoDuo/EchoDuo.txt':'Assets/Port/EchoDuo/EchoDuo.txt',
+        'Assets/Editor/EchoDuo/EchoDuoRelease.cs':'Assets/Editor/EchoDuoRelease.cs',
+        'Assets/Editor/EchoEscapeArt.cs':'Assets/Editor/EchoEscapeArt.cs',
+        'Assets/Editor/EchoDuoArt.cs':'Assets/Editor/EchoDuoArt.cs'}
+    for source,destination in copies.items():
+        assert (ROOT/source).read_bytes()==(ROOT.parent/'EchoDuoVerify'/destination).read_bytes(),('validation copy differs',source)
+    art_manifest=json.loads((ROOT/'Reports/Echo/ArtDuo/manifest.json').read_text(encoding='utf-8'))
+    result['art_sha256']={}
+    for source,expected in art_manifest['files'].items():
+        if source in ('Assets/Editor/EchoDuoArt.cs','Assets/Editor/EchoEscapeArt.cs') or source.startswith('Assets/Port/EchoEscape/'):
+            actual=hashlib.sha256((ROOT/source).read_bytes()).hexdigest()
+            assert actual.lower()==expected.lower(),('final art input differs',source)
+            result['art_sha256'][source]=actual
+    result['art_verification']={'checks_passed':art_manifest['checks_passed'],'exit_code':art_manifest['exit_code']}
     (path.parent/'package-audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps({k:v for k,v in result.items() if k not in ('platforms','input_sha256')},indent=2))
     print('PASS two-player CUSTOM package, exact source, both platform bundles, switch poses, cover colliders, art and fonts')

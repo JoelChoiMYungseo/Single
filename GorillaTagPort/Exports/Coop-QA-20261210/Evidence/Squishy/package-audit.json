@@ -1,0 +1,493 @@
+{
+  "version": "2.0.0-coop-qa",
+  "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Squishy-2.0.0-coop-qa\\SquishyPort.zip",
+  "bytes": 1044201,
+  "sha256": "564da73a73b1e92269e4c1d73d2affb0f1f79c9d8fe1bdd7330e5b9bb1e0b538",
+  "platforms": {
+    "SquishyPort_win64": {
+      "bytes": 427052,
+      "sha256": "d2963cc4cfd4ffc0bcdce15efe9422353b5fab8bc7f87830dafd0a7bfb5c632f",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "Ally",
+        "ArenaFloor",
+        "ArenaPost_0",
+        "ArenaPost_1",
+        "ArenaPost_2",
+        "ArenaPost_3",
+        "Battlefield",
+        "Candy_Entry",
+        "Candy_Landing",
+        "Candy_LeftCandy",
+        "Candy_RearCandy",
+        "Candy_RightCandy",
+        "CoopStep1",
+        "CoopStep2",
+        "CoopStep3",
+        "CoopStep4",
+        "Enemy_1",
+        "Enemy_2",
+        "Enemy_3",
+        "Enemy_4",
+        "Enemy_5",
+        "Enemy_6",
+        "Enemy_7",
+        "Enemy_8",
+        "Entry",
+        "EntryArrows",
+        "EntryInstruction",
+        "GateTitle",
+        "GestureGuide",
+        "HandPanel",
+        "HandPanelLabel",
+        "LiveHelpTitle",
+        "MapRoot",
+        "PortOrigin",
+        "Skybox",
+        "SquishyPanel_1",
+        "SquishyPanel_2",
+        "SquishyPortContent",
+        "SquishyReady_1",
+        "SquishyReady_2",
+        "SquishyRoleBack_1",
+        "SquishyRoleBack_2",
+        "SquishyRole_1",
+        "SquishyRole_2",
+        "SquishyScenery",
+        "SquishyShield",
+        "SquishySquadArt",
+        "SquishyStatus",
+        "SquishySurroundings",
+        "SquishyTrim"
+      ],
+      "fonts": [],
+      "builtin_font_references": {
+        "GestureGuide": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EntryInstruction": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "GateTitle": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopStep1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "HandPanelLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopStep2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SquishyRole_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "LiveHelpTitle": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopStep4": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SquishyRole_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SquishyStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopStep3": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "texts": [
+        "2 PLAYER CO-OP  2.0.0-coop-qa",
+        "TWO PLAYERS - JOIN YOUR READY ZONES",
+        "SQUISHY SQUAD",
+        "1  BOTH PLAYERS GET READY\nStep into your marked zones",
+        "SWIPE FOR\nNEXT LEVEL",
+        "2  CARRIER PICKS UP\nPartner pulls a yellow cheek",
+        "PLAYER 1\nWAIT FOR PARTNER",
+        "TEAM STATUS / NEXT ACTION",
+        "4  CLEAR TOGETHER\nBoth confirm NEXT - swap roles",
+        "PLAYER 2\nWAIT FOR PARTNER",
+        "PARTNER NEEDED\nTWO PLAYERS MUST JOIN\nPROGRESS IS SAVED",
+        "3  PARTNER CHARGE LASTS 12s\nCarrier throws into green"
+      ],
+      "ally_vertices": 6700,
+      "ally_triangles": 3072,
+      "meshes": [
+        "Ally",
+        "ArenaPost",
+        "Combined Mesh (root: scene)",
+        "CoopShield",
+        "CoopTouchPanel",
+        "Enemy",
+        "EntryArrows",
+        "SquishyScenery",
+        "SquishySurroundings",
+        "SquishyTrim"
+      ],
+      "depth_text": {
+        "GestureGuide": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        },
+        "CoopStep1": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        },
+        "CoopStep2": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        },
+        "CoopStep3": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        },
+        "CoopStep4": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        },
+        "SquishyStatus": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        },
+        "SquishyRole_1": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        },
+        "SquishyRole_2": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        }
+      },
+      "friend_geometry": {
+        "frozen_geometry_color_indices": "exact match",
+        "cheeks": [
+          {
+            "side": -1,
+            "yellow_vertices_near_anchor": 312,
+            "nearest_metres": 0.008946818080507991
+          },
+          {
+            "side": 1,
+            "yellow_vertices_near_anchor": 312,
+            "nearest_metres": 0.008946818080507991
+          }
+        ]
+      }
+    },
+    "SquishyPort_android": {
+      "bytes": 603013,
+      "sha256": "d3ff10faac264956f50a6be7158aefcd77ecb5e556ec7ed62d52746d71bc2c5c",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "Ally",
+        "ArenaFloor",
+        "ArenaPost_0",
+        "ArenaPost_1",
+        "ArenaPost_2",
+        "ArenaPost_3",
+        "Battlefield",
+        "Candy_Entry",
+        "Candy_Landing",
+        "Candy_LeftCandy",
+        "Candy_RearCandy",
+        "Candy_RightCandy",
+        "CoopStep1",
+        "CoopStep2",
+        "CoopStep3",
+        "CoopStep4",
+        "Enemy_1",
+        "Enemy_2",
+        "Enemy_3",
+        "Enemy_4",
+        "Enemy_5",
+        "Enemy_6",
+        "Enemy_7",
+        "Enemy_8",
+        "Entry",
+        "EntryArrows",
+        "EntryInstruction",
+        "GateTitle",
+        "GestureGuide",
+        "HandPanel",
+        "HandPanelLabel",
+        "LiveHelpTitle",
+        "MapRoot",
+        "PortOrigin",
+        "Skybox",
+        "SquishyPanel_1",
+        "SquishyPanel_2",
+        "SquishyPortContent",
+        "SquishyReady_1",
+        "SquishyReady_2",
+        "SquishyRoleBack_1",
+        "SquishyRoleBack_2",
+        "SquishyRole_1",
+        "SquishyRole_2",
+        "SquishyScenery",
+        "SquishyShield",
+        "SquishySquadArt",
+        "SquishyStatus",
+        "SquishySurroundings",
+        "SquishyTrim"
+      ],
+      "fonts": [],
+      "builtin_font_references": {
+        "GestureGuide": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EntryInstruction": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "GateTitle": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopStep1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "HandPanelLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopStep2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SquishyRole_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "LiveHelpTitle": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopStep4": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SquishyRole_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SquishyStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopStep3": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "texts": [
+        "2 PLAYER CO-OP  2.0.0-coop-qa",
+        "TWO PLAYERS - JOIN YOUR READY ZONES",
+        "SQUISHY SQUAD",
+        "1  BOTH PLAYERS GET READY\nStep into your marked zones",
+        "SWIPE FOR\nNEXT LEVEL",
+        "2  CARRIER PICKS UP\nPartner pulls a yellow cheek",
+        "PLAYER 1\nWAIT FOR PARTNER",
+        "TEAM STATUS / NEXT ACTION",
+        "4  CLEAR TOGETHER\nBoth confirm NEXT - swap roles",
+        "PLAYER 2\nWAIT FOR PARTNER",
+        "PARTNER NEEDED\nTWO PLAYERS MUST JOIN\nPROGRESS IS SAVED",
+        "3  PARTNER CHARGE LASTS 12s\nCarrier throws into green"
+      ],
+      "ally_vertices": 6700,
+      "ally_triangles": 3072,
+      "meshes": [
+        "Ally",
+        "ArenaPost",
+        "CoopShield",
+        "CoopTouchPanel",
+        "Enemy",
+        "Entry",
+        "EntryArrows",
+        "Landing",
+        "LeftCandy",
+        "RearCandy",
+        "RightCandy",
+        "SquishyScenery",
+        "SquishySurroundings",
+        "SquishyTrim"
+      ],
+      "depth_text": {
+        "GestureGuide": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        },
+        "CoopStep1": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        },
+        "CoopStep2": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        },
+        "CoopStep3": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        },
+        "CoopStep4": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        },
+        "SquishyStatus": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        },
+        "SquishyRole_1": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        },
+        "SquishyRole_2": {
+          "material": "CoopDepthFont",
+          "shader": "GUI/Depth Text Shader",
+          "queue": 3000,
+          "zTest": "LEqual",
+          "zWrite": "Off"
+        }
+      },
+      "friend_geometry": {
+        "frozen_geometry_color_indices": "exact match",
+        "cheeks": [
+          {
+            "side": -1,
+            "yellow_vertices_near_anchor": 312,
+            "nearest_metres": 0.008946818080507991
+          },
+          {
+            "side": 1,
+            "yellow_vertices_near_anchor": 312,
+            "nearest_metres": 0.008946818080507991
+          }
+        ]
+      }
+    }
+  },
+  "source_sha256": "ecb7ec9fce47dec221356f5979b7ff106343805c7954fcbf7dc08d9ad80094a7",
+  "maxPlayers": 2,
+  "native_build_reports": [
+    {
+      "platform": "StandaloneWindows64",
+      "result": "Succeeded",
+      "bundleSha256": "d2963cc4cfd4ffc0bcdce15efe9422353b5fab8bc7f87830dafd0a7bfb5c632f",
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "platform": "Android",
+      "result": "Succeeded",
+      "bundleSha256": "d3ff10faac264956f50a6be7158aefcd77ecb5e556ec7ed62d52746d71bc2c5c",
+      "errors": 0,
+      "warnings": 0
+    }
+  ],
+  "art_source_hashes": {
+    "Assets/Editor/SquishySquadArt.cs": "e2c435b2e72d52b3208f5ea0d96fc377ae9d67c30eb8416cc3368b07adc1adb3",
+    "Assets/Editor/SquishyCoop/SquishyCoopMarkers.cs": "cdc79c8d8c30476429c40c037e05d6067e12f09413bd21c546714941f02eafa7",
+    "Assets/Shaders/3DText_WithCulling.shader": "94f195ae1b54e7a6563e53d7e807ca30f3bc34de0fd70e3e937134376ac3ad8c",
+    "Assets/Port/SquishySquad/Models/Ally.fbx": "cdaf07702482331ff16e4d1415835c8d2f55414335646fe324792449b2a33a27",
+    "Assets/Port/SquishySquad/Models/ArenaPost.fbx": "71889eda2755f9c7cadea307065ed5cc9f4b7a6cd47f5a70fdf3aa36bcfa2ca7",
+    "Assets/Port/SquishySquad/Models/CandySky.png": "1c74c0cf6ccef63b6bc092838477d06df9bfad3a0744542271dbd98492dca386",
+    "Assets/Port/SquishySquad/Models/CoopShield.fbx": "c40341b69e2c9cbba81522c54566faf51f0bbeba6f19b81227e46d9784d89dc3",
+    "Assets/Port/SquishySquad/Models/CoopTouchPanel.fbx": "abc41a65b8eb35b453c0f7248852a3ffea677573cdc0c0e6153bdba8e0bd5c63",
+    "Assets/Port/SquishySquad/Models/Enemy.fbx": "0211b327183a8fe708f39da41532c88f6c4cb776bf07c87684abfe0eb3de6e00",
+    "Assets/Port/SquishySquad/Models/Entry.fbx": "a0be480bd7041b3a331f2e5053ff82734338d54f2616749504786949ab8f513a",
+    "Assets/Port/SquishySquad/Models/Landing.fbx": "3adbba2384f1eef6d91971cf9d07f5a018b1c0d889844812e42d4dfc65eb1908",
+    "Assets/Port/SquishySquad/Models/LeftCandy.fbx": "5f19ec06ab4a5d5614ec9534a2652f049bf1cd9e2959321b459a34ae22c09a8d",
+    "Assets/Port/SquishySquad/Models/RearCandy.fbx": "551879fe76cc651ee2de2a18c8a6d8598cb14c7e01b56be108d01706a0ef0e0f",
+    "Assets/Port/SquishySquad/Models/RightCandy.fbx": "1480ba592a2f8c95ed3243d219aa27cb6604533f2dfb8659a16d11d75bf4e114"
+  },
+  "frozen_art": {
+    "manifest_sha256": "2cb23049e1673e8ba51fb691c29630cfccb0f1d7e62c4acc57e56d47ac3e134e",
+    "files_verified": 64,
+    "source_and_build_copy": "exact match"
+  }
+}

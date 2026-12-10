@@ -1,0 +1,70 @@
+[
+  {
+    "path": "Assets/Editor/SurvivorArena/SurvivorDuoArt.cs",
+    "sha256": "F57314733744FB62AD6392810E44B8809D4B2661ED5D0B127B2B8E2ABB74A6A7"
+  },
+  {
+    "path": "Assets/Editor/SurvivorArena/SurvivorDuoArt.cs.meta",
+    "sha256": "57E6138E47FA34D90CC9325C2DFC26D361592B886590EBBE03BB0DF971311758"
+  },
+  {
+    "path": "Tools/SurvivorArena/SurvivorDuoArtVerify.cs",
+    "sha256": "FCB52DBD766B3865A5876245145BFB117C8E8EF2E0155DC2F8B5DEAAA2CD60BC"
+  },
+  {
+    "path": "Assets/Port/SurvivorArena/DuoArt/Board.mat",
+    "sha256": "95383D19D217993113B3598E6BA7346C80C30B8782E628C4AF037CD2BDAED493"
+  },
+  {
+    "path": "Assets/Port/SurvivorArena/DuoArt/Board.mat.meta",
+    "sha256": "F78506DEBD067D71078B8317CE0473CFC6DD8AA09ACFA71D23F69C1207677F2C"
+  },
+  {
+    "path": "Assets/Port/SurvivorArena/DuoArt/DepthFont.mat",
+    "sha256": "0B58749E4442F289A3982367B12D58766DCA3D6533D403DE18752A9DEF1F614E"
+  },
+  {
+    "path": "Assets/Port/SurvivorArena/DuoArt/DepthFont.mat.meta",
+    "sha256": "88799136B4AAAFD265CAD82D1EBC08291343E370BF7C71D6825D35502F456882"
+  },
+  {
+    "path": "Assets/Port/SurvivorArena/DuoArt/Frame.mat",
+    "sha256": "BFECAB6CDA23BE5C71359E1B843CC14D08692F8DE6A211285D581F8C476B02DF"
+  },
+  {
+    "path": "Assets/Port/SurvivorArena/DuoArt/Frame.mat.meta",
+    "sha256": "6DEFA07FD800F9B95566A7EF106209084326E0F3D28906F94DFDC6E8D2CF3E7F"
+  },
+  {
+    "path": "Assets/Port/SurvivorArena/DuoArt/Guard.mat",
+    "sha256": "45ACAD9B8F9EE7715EBE943FA28E4D9953A9BB8FB055A2F9AC07496F8736BC6D"
+  },
+  {
+    "path": "Assets/Port/SurvivorArena/DuoArt/Guard.mat.meta",
+    "sha256": "D8878574E4A0490D45FB2A536D60D1E23D2DCBCA3F304FBC88AEC4C754B861D7"
+  },
+  {
+    "path": "Assets/Port/SurvivorArena/DuoArt/GuardRing.asset",
+    "sha256": "2EACE71CCA4A729E5906F4206763FDEDCE7F3672E5D30A2351AA9DCB53F2FD5D"
+  },
+  {
+    "path": "Assets/Port/SurvivorArena/DuoArt/GuardRing.asset.meta",
+    "sha256": "97928FE9751002FBA96AE8C79BD66D009F29F0F5B993D8D8435C3EAC125B5CE0"
+  },
+  {
+    "path": "Assets/Port/SurvivorArena/DuoArt/RescueCross.asset",
+    "sha256": "9C0B26DCF7034A16EABD52B5CDB31F9ACDF8ECFD8884BF118367E826ED08E1CA"
+  },
+  {
+    "path": "Assets/Port/SurvivorArena/DuoArt/RescueCross.asset.meta",
+    "sha256": "7562C587317625A90C08F7D451B60ACE28194F0D8EDB616E3E85A4C319B4DD03"
+  },
+  {
+    "path": "Assets/Port/SurvivorArena/DuoArt/Strike.mat",
+    "sha256": "D4F6A64BDCDD1FAE8E2FA6A2A6C04016E6DC19B091C298E613BAC51C3AAC1C37"
+  },
+  {
+    "path": "Assets/Port/SurvivorArena/DuoArt/Strike.mat.meta",
+    "sha256": "88BA299B2F711DF5736DE1389CEBEB3F83D4110553CC3E0E7F0EDB3FACAF8DBA"
+  }
+]

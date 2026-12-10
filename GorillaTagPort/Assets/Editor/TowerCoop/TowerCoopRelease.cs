@@ -16,6 +16,7 @@ public static class TowerCoopRelease
     private const BindingFlags Instance=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
     private static string Project=>Path.GetDirectoryName(Application.dataPath);
     private static string Output=>Path.GetFullPath(Path.Combine(Project,"../GorillaTagPort/Exports/Tower-2.0.0-coop-qa"));
+    private static bool readingReport;
     private static Type Sdk(string name)=>Assembly.Load("GT_CustomMapSupportEditor").GetType("GT_CustomMapSupportEditor."+name,true);
     private static object Call(Type type,string name,params object[] args)=>(type.GetMethod(name,Static)??throw new MissingMethodException(name)).Invoke(null,args);
 
@@ -48,6 +49,12 @@ public static class TowerCoopRelease
             !BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone,BuildTarget.StandaloneWindows64))
             throw new InvalidOperationException("Android and Windows build support required.");
         var validator=Sdk("MapValidator");var exporter=Sdk("MapExporter");
+        foreach (string platform in new[]{"StandaloneWindows64","Android"})
+        {
+            string previous=Path.Combine(Output,"native-build-report-"+platform+".json");
+            if (File.Exists(previous)) File.Delete(previous);
+        }
+        Application.logMessageReceived+=CaptureReport;
         try
         {
             Call(exporter,"CreateMissingProjectFolders");Call(exporter,"ResetPerExportValues");Call(validator,"Reset");
@@ -63,9 +70,36 @@ public static class TowerCoopRelease
         }
         finally
         {
+            Application.logMessageReceived-=CaptureReport;
             Sdk("SceneChecker").GetField("disabled",Static).SetValue(null,false);
             EditorSceneManager.OpenScene(TowerCoopBuilder.ScenePath);
         }
+    }
+
+    private static void CaptureReport(string message,string stack,LogType type)
+    {
+        string platform=message.Contains("Building Android Asset bundle") ? "StandaloneWindows64" :
+            (message.Contains("Creating package.json file") ? "Android" : null);
+        if (readingReport || platform==null) return;
+        readingReport=true;
+        try
+        {
+            var report=BuildReport.GetLatestReport();
+            if (report==null) return;
+            var s=report.summary;
+            if (s.platform.ToString()!=platform) return;
+            var evidence=new NativeReport { result=s.result.ToString(),resultValue=(int)s.result,platform=s.platform.ToString(),
+                errors=s.totalErrors,warnings=s.totalWarnings,bytes=s.totalSize,
+                started=s.buildStartedAt.ToUniversalTime().ToString("O"),ended=s.buildEndedAt.ToUniversalTime().ToString("O") };
+            File.WriteAllText(Path.Combine(Output,"native-build-report-"+s.platform+".json"),JsonUtility.ToJson(evidence,true));
+            File.Copy(Path.Combine(Project,"Library/LastBuild.buildreport"),Path.Combine(Output,"native-"+platform+".buildreport"),true);
+            Debug.Log("[Tower Coop Release] CAPTURED PLATFORM REPORT "+JsonUtility.ToJson(evidence));
+        }
+        catch (Exception problem)
+        {
+            Debug.LogError("[Tower Coop Release] Platform report capture failed: "+problem);
+        }
+        finally { readingReport=false; }
     }
 
     public static void InspectBuildReport()
@@ -80,10 +114,19 @@ public static class TowerCoopRelease
         Debug.Log("[Tower Coop Release] NATIVE REPORT "+JsonUtility.ToJson(evidence));
         if (summary.result!=BuildResult.Succeeded || summary.totalErrors!=0)
             throw new InvalidOperationException("Native asset bundle build report failed.");
+        foreach (string platform in new[]{"StandaloneWindows64","Android"})
+        {
+            string path=Path.Combine(Output,"native-build-report-"+platform+".json");
+            if (!File.Exists(path)) throw new InvalidOperationException("Missing captured per-platform BuildReport: "+platform);
+            var recorded=JsonUtility.FromJson<NativeReport>(File.ReadAllText(path));
+            if (recorded.resultValue!=(int)BuildResult.Succeeded || recorded.errors!=0)
+                throw new InvalidOperationException("Captured platform report failed: "+platform);
+            Debug.Log("[Tower Coop Release] CAPTURED PLATFORM REPORT "+JsonUtility.ToJson(recorded));
+        }
     }
     [Serializable] private sealed class NativeReport
     {
-        public string result,platform;public int resultValue;public uint errors,warnings;public ulong bytes;
+        public string result,platform,started,ended;public int resultValue,errors,warnings;public ulong bytes;
     }
 
     public static void VerifyScene()

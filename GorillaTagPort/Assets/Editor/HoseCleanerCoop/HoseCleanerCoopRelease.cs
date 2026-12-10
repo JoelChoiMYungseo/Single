@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.IO.Compression;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.Build.Reporting;
@@ -39,6 +40,47 @@ public static class HoseCleanerCoopRelease
         File.WriteAllText(Path.Combine(Output,"native-build-report.json"), "{\"result\":\""+summary.result+"\",\"errors\":"+summary.totalErrors+",\"warnings\":"+summary.totalWarnings+",\"platform\":\""+summary.platform+"\"}");
         if (summary.result != BuildResult.Succeeded || summary.totalErrors != 0)
             throw new InvalidOperationException("Final native asset-bundle build report failed.");
+    }
+
+    public static void VerifyWindowsReport()
+    {
+        if (Path.GetFileName(Project)!="HoseCleanerCoopVerify" || Application.unityVersion!="6000.1.9f1")
+            throw new InvalidOperationException("Use the isolated pinned editor.");
+        const string scene="Assets/Scenes/Exported/HoseCleanerPort.unity";
+        string directory=Path.Combine(Output,"NativeWindowsCheck");
+        Directory.CreateDirectory(directory);
+        var checker=SdkType("SceneChecker").GetField("disabled",Static);
+        try
+        {
+            checker.SetValue(null,true);
+            var manifest=BuildPipeline.BuildAssetBundles(directory,new[]{new AssetBundleBuild
+            {
+                assetBundleName="hosecleanerport_win64",assetNames=new[]{scene}
+            }},BuildAssetBundleOptions.None,BuildTarget.StandaloneWindows64);
+            if (!manifest) throw new InvalidOperationException("Native Windows bundle check failed.");
+            var summary=BuildReport.GetLatestReport().summary;
+            if (summary.result!=BuildResult.Succeeded || summary.totalErrors!=0)
+                throw new InvalidOperationException("Windows native report failed: "+summary.result);
+            string bundle=Path.Combine(directory,"hosecleanerport_win64");
+            byte[] packaged;
+            using (var zip=ZipFile.OpenRead(Path.Combine(Output,"HoseCleanerPort.zip")))
+            using (var stream=zip.GetEntry("HoseCleanerPort_win64").Open())
+            using (var memory=new MemoryStream()) {stream.CopyTo(memory); packaged=memory.ToArray();}
+            string nativeHash,packageHash;
+            using (var sha=SHA256.Create())
+            {
+                nativeHash=BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(bundle))).Replace("-","").ToLowerInvariant();
+                packageHash=BitConverter.ToString(sha.ComputeHash(packaged)).Replace("-","").ToLowerInvariant();
+            }
+            string json="{\"result\":\""+summary.result+"\",\"result_enum\":"+(int)summary.result+
+                ",\"errors\":"+summary.totalErrors+",\"warnings\":"+summary.totalWarnings+
+                ",\"platform\":\""+summary.platform+"\",\"bundle_sha256\":\""+nativeHash+
+                "\",\"zip_bundle_sha256\":\""+packageHash+"\",\"bundle_bytes\":"+new FileInfo(bundle).Length+"}";
+            File.WriteAllText(Path.Combine(Output,"native-windows-report.json"),json);
+            if (nativeHash!=packageHash) throw new InvalidOperationException("Independent Windows bundle differs from the SDK ZIP. "+json);
+            Debug.Log("[Hose Coop] WINDOWS REPORT AND EXACT ZIP BUNDLE PASS "+json);
+        }
+        finally {checker.SetValue(null,false);}
     }
 
     public static void BuildAndExport()
@@ -91,7 +133,9 @@ public static class HoseCleanerCoopRelease
         foreach (var text in UnityEngine.Object.FindObjectsByType<TextMesh>(FindObjectsInactive.Include,FindObjectsSortMode.None))
         {
             var font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.font=font; text.GetComponent<MeshRenderer>().sharedMaterial=font.material;
+            text.font=font;
+            if (!text.GetComponent<MeshRenderer>().sharedMaterial)
+                throw new InvalidOperationException("Missing art text material: "+text.name);
         }
         PrepareHandPanel();
         EditorSceneManager.MarkSceneDirty(scene);

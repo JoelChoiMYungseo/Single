@@ -1,3 +1,19 @@
+# Tower Climb 2.0.0-coop-qa
+
+2026-12-10 **로컬 협동 패키지 준비 완료**. 독립 2인 역할분담 협동(maxPlayers=2)이며 홀더 유지 → 클라이머 잠금 → 둘 합류 → 역할교대/공동 재시작을 구현했다. 아래 경주·솔로 항목은 이전 작업 기록이다.
+
+- 최종 ZIP — `C:/Users/USER/Single/GorillaTagPort/Exports/Tower-2.0.0-coop-qa/TowerCoopPort.zip`
+- 크기 — 385,684 bytes
+- SHA-256 — `5b55a48d348c1ef995ccdf44d16de86f547b4ef7392e5d30294af7d52521b09a`
+- 실제 원문 SHA-256 — `cc7e52091d3a6be4a1df39a79a9629a21a24925ed0c6e6d4dfd9e112099d3d31`
+- 최종 근거 — [README](../../Exports/Tower-2.0.0-coop-qa/README.md), [package-audit.json](../../Exports/Tower-2.0.0-coop-qa/package-audit.json), [release-manifest.json](../../Exports/Tower-2.0.0-coop-qa/release-manifest.json)
+- 최종 ZIP 원문으로 실제 손/몸 입력의 독립 VM 6테스트와 공식 Luau 컴파일 PASS. Unity6000.1.9f1 SDK 메시지0, 두 플랫폼 실제 BuildReport Succeeded/errors0/warnings0, 양 번들 내 정확 원문·2인 설정·필수객체·기본 폰트·깊이재질·72조건부발판·CRC PASS.
+- 최신 동결 아트22파일 hash와 코드 검증 복사본을 대조했다. 아트66문구 검사·8캡처는 [ART_REVIEW.md](ART_REVIEW.md)에 있다.
+- SDK Build Finished Failure 요약문구와 실제 플랫폼별 Succeeded 보고서의 차이를 README에 공개하고 JSON 및 원본 .buildreport를 보존했다.
+- Quest 두 대 실기기는 미검증이다. 연결 기기0대이며 접촉감·지연·양안가독성·성능 확인이 남았다. 외부업로드/커밋/푸시는 수행하지 않았다.
+
+## 이전 작업 및 검증 기록
+
 # Tower 멀티플레이 작업
 
 2026-11-19 최종 갱신. Tower 전용 구현·다중 VM·공식 Luau 컴파일·Unity 6000.1.9f1 SDK 검증을 완료했다. Quest 두 대 플레이와 총괄 통합 패키징·배포는 남아 있다.
@@ -76,3 +92,27 @@ TowerSolo.txt에 전용 단독 lifecycle을 작성했다. 1.3.1의 시작/정상
 ## 2026-12-03 실제 협동 루프 및 빌더 인계
 
 TowerCoop.txt와 Tests/test_tower_coop.py의 실제2VM 입력 6개 테스트가 통과했다. 전체3탑·두 사람 필수유지/잠금/합류·역할교대·공동재시작, 단독/잘못된역할/먼손 거부, 추락·홀더추적끊김·파트너이탈/교체·권한이양·오래된snapshot과중복/지연/유실을 확인했다. TowerCoopBuilder.Build()가 새 Assets/Scenes/TowerCoopPort.unity를 생성한다. 최종 발판 이름은 1-based CoopStep_Ln_1..20/24/28이며 그래픽과 최종 합의했다. 모든 Hold/Lock/NextA/B 라벨 이름은 패널명+Label이다. 72개 조건부 발판은 단일 renderer와collider를 함께토글하고 초기false다. 빌더 파일/API를 그래픽 및 총괄에 우선 인계했다. 전용 TowerCoopVerify 복사본과 TowerCoopRelease SDK/번들 내보내기를 준비중이다.
+
+## 2026-12-09 재개
+
+기존 소스·6개2VM테스트·1-based실제협동빌더/아트 계약을 읽고 재개했다. Exports/Tower-2.0.0-coop-qa에는 아직 ZIP이 없어 완료근거로 삼을 대상이 없다. 실제 2VM 테스트6개를 재실행해 PASS. 전용 TowerCoopVerify에서 BuildAndValidate 실행 시작(PID7860), 최초 Library 임포트중이다. 그래픽에서 보고한 NativeReport.errors/warnings의 uint/int 컴파일 불일치를 실제 BuildSummary int형에 맞춰 원본에서 int로 수정하고 전용복사본에 동기화했다. 그래픽담당에도 원본수정경로를 전달했다. 신규 build_coop.ps1은 전용프로젝트/Temp와 실제합성·아트파일만 동기화한다.
+
+BuildAndValidate는 실제 컴파일/실제협동빌더/최신ApplyCoop 합류에서 exit0으로 완료됐다. 로그 coop-BuildAndValidate.log에 GEOMETRY PASS(72개 동적발판 Renderer/Collider 토글 실ray검사, 전체79collider, 장식우회collider0, 양수스케일폰트, 정확협동소스) 및 SDK VALIDATION PASS no SDK validation messages를 확인했다. 그래픽담당에 타입수정/컴파일통과근거를 인계했고 최종아트검증·hash·Unity종료확정 뒤 최종Export를 진행한다.
+
+플랫폼별 BuildReport 근거를 위해 TowerCoopRelease에 SDK 로그 시점의 실제 BuildReport를 플랫폼별 JSON으로 저장하도록 추가했다. 예전 SDK 요약문구와 실제 enum결과가 다른 경우를 숨기지 않고 Windows/Android 각각의 native report·최종 ZIP 파싱을 대조한다. 최종InspectBuildReport는 두 플랫폼 기록이 실제 Succeeded/errors0인지 검사한다. 아직Export 전이다.
+
+## 2026-12-09 그래픽 최종 합류 완료
+
+TowerCoopArt.ApplyCoop(content)를 실제 TowerCoopBuilder.Build()와 Unity6000.1.9f1 Android의 .codex/TowerArtVerify/TempTowerArtSDK에서 검증했다. 최종 로그 exit0, 상태판 ASCII3×36 폭/높이66검사·기본폰트/-Z/양수scale·72동적단일Renderer·Apply2회와 collider/marker서명보존 PASS다. 시야를 가렸던 시작 상태판만 측면(stageX+3.8,1.70,4.6)으로옮겨최종재검증했다. 파랑유지→금색잠금→둘민트정상→A/B함께확인/역할교대 안내와 길꺼짐/켜짐·공동재시작/파트너대기 캡처8장을 Reports/Tower/art-captures에 저장했다. API/Blender원본/생성모델·재질·메시/meta hash는 art-source-hashes.json, 최종판정은 ART_REVIEW.md다. 아트파일은 동결했고 코드담당에게 최종 동기화/API/Unity종료를 인계했다. 그래픽은 원본씬·Luau·Export설정을 덮어쓰지 않았으며 SDK최종패키징은 코드담당이 이어간다. 두 Quest의 실제접촉·가독성·성능검증은 남아있다.
+
+## 2026-12-10 Export 중단 복구
+
+전용 마지막 로그가 에셋임포트 도중 끝났고 ZIP은 없었다. 이전로그를 coop-BuildAndExport-interrupted-20261209.log로 보존한 뒤 동일전용프로젝트/Temp의 BuildAndExport를 재실행했다(PID16184). 그래픽확정22파일 원본hash 전부일치, 그래픽재검증/동결인계를 확인했다. 공동2인 목표와1-based소스/빌더를 유지하며 최종 SDK/플랫폼별 native report/번들감사를 이어간다.
+
+## 2026-12-10 최종 로컬 협동 패키지 완료
+
+최신확정아트를재동기화한 BuildAndExport/InspectBuildReport가모두exit0이다. SDK메시지0, 실제72조건부발판·79Collider·장식우회충돌0, 정확협동소스와양수폰트검사를통과했다. 최종ZIP은 C:/Users/USER/Single/GorillaTagPort/Exports/Tower-2.0.0-coop-qa/TowerCoopPort.zip, 385684bytes, SHA256 5b55a48d348c1ef995ccdf44d16de86f547b4ef7392e5d30294af7d52521b09a다. 버전2.0.0-coop-qa/maxPlayers2, 로컬패키지준비완료다.
+
+최종ZIP추출원문으로독립VM 실제손몸입력6테스트와공식Luau컴파일이통과했다. 원문SHA256 cc7e52091d3a6be4a1df39a79a9629a21a24925ed0c6e6d4dfd9e112099d3d31이며 원본합성/package.json/두번들TextAsset이CR/LF까지정확히같다. 두UnityFS의72발판·각패널·기본폰트·GUI/Depth Text Shader와CRC를감사했다. 아트확정22파일 및복사본 적용대상hash도일치한다.
+
+플랫폼보고서는초기넓은로그/시각필터가누락시켜Inspect가실패했다. CaptureReport를SDK정확완료경계로최소수정하고다시Export해 Windows/Android JSON과원본.buildreport를보존했다. 양쪽실제Succeeded(1)/errors0/warnings0이며 별도Inspect도exit0이다. SDK의두 Build Finished, Result: Failure 표기는삭제하거나성공판정근거로삼지않고실제보고서와함께README에공개했다. 최종감사는package-audit.json, release-manifest.json, README에있다. ADB연결Quest0대,실Quest2대미검증이다. 외부업로드·커밋·푸시는수행하지않았다.

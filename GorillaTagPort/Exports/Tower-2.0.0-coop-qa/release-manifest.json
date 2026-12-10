@@ -1,0 +1,61 @@
+{
+  "game": "Tower Climb",
+  "version": "2.0.0-coop-qa",
+  "status": "local-package-ready",
+  "local_package_ready": true,
+  "date": "2026-12-10",
+  "maxPlayers": 2,
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Tower-2.0.0-coop-qa\\TowerCoopPort.zip",
+  "bytes": 385684,
+  "sha256": "5b55a48d348c1ef995ccdf44d16de86f547b4ef7392e5d30294af7d52521b09a",
+  "source_sha256": "cc7e52091d3a6be4a1df39a79a9629a21a24925ed0c6e6d4dfd9e112099d3d31",
+  "source_composition": [
+    "Assets/Port/MultiplayerCommon.txt",
+    "Assets/Port/TowerCoop/TowerCoop.txt"
+  ],
+  "art_manifest": "art-source-hashes.json",
+  "art_api_sha256": "286bc72c40948318dd7d188316b95e2fa59408a0a119382c96bdaefa112486ae",
+  "art_source_files_verified": 22,
+  "art_manifest_sha256": "1df4bc725b2d83cec6ee816363f082d0491f5125a3598388d32727f4f2f2ffa9",
+  "package_audit": "package-audit.json",
+  "build_reports": {
+    "StandaloneWindows64": {
+      "summary": "native-build-report-StandaloneWindows64.json",
+      "native_report": "native-StandaloneWindows64.buildreport",
+      "native_report_sha256": "55d993192ed8d8484ed5d8235aa33f14c5e04ae566b6b301d24a1db106b1d45d",
+      "result": "Succeeded",
+      "errors": 0,
+      "warnings": 0
+    },
+    "Android": {
+      "summary": "native-build-report-Android.json",
+      "native_report": "native-Android.buildreport",
+      "native_report_sha256": "2d5c924e49c312523b5180d3124410e3bd8edc0289bd1364ad187468e5c1b582",
+      "result": "Succeeded",
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "checks": {
+    "sdk_validation": "PASS, Unity 6000.1.9f1, no SDK validation messages",
+    "geometry": "PASS, 72 dynamic step collider/renderer toggles and 79 total colliders, no art collision bypass",
+    "zip_crc": "PASS",
+    "exact_source_in_package_and_both_bundles": "PASS, raw source including original CR/LF line endings, no normalization",
+    "cooperative_input_tests": "6 PASS against final ZIP source, isolated SDK body/hand inputs",
+    "luau_compile": "PASS, official compiler, final ZIP extracted source",
+    "fonts_and_depth_material": "PASS, built-in fonts and GUI/Depth Text Shader in both bundles",
+    "frozen_art_hashes": "PASS, all 22 files, applicable verified copies match",
+    "art_presentation": "PASS, 66 width/height samples, 72 single-renderer steps, marker preservation, 8 captures"
+  },
+  "evidence": {
+    "sdk_export": "../../Reports/Tower/logs/coop-BuildAndExport.log",
+    "report_inspection": "../../Reports/Tower/logs/coop-InspectBuildReport.log",
+    "packaged_tests": "../../Reports/Tower/logs/coop-packaged-tests.log",
+    "packaged_compile": "../../Reports/Tower/logs/coop-packaged-luau-compile.txt",
+    "art_review": "../../Reports/Tower/ART_REVIEW.md"
+  },
+  "sdk_log_discrepancy": "Both SDK Build Finished summaries print Failure. Captured Windows and Android BuildReport summaries each report Succeeded (numeric 1), errors 0, warnings 0. Separate InspectBuildReport passes and both final bundles parse successfully.",
+  "quest_two_device_verified": false,
+  "quest_limitation": "No attached Quest devices. Real simultaneous hand contact, network latency, binocular readability and performance remain unverified.",
+  "external_upload_performed": false
+}

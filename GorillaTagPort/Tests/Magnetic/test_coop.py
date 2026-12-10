@@ -51,6 +51,7 @@ def outbound(room):
     holder,partner=int(bridge.holder),int(bridge.partner)
     hold(room,holder); room.step(.8)
     assert room.owner().test.bridge().stage==1
+    assert room.owner().g.objects['MC_Bridge_'+str(int(room.owner().test.state().section))].colliding
     base=8+(int(room.owner().test.state().section)-1)*20
     # Move the partner along the real opened span with the holder still physically on the pad.
     for z in (base+4,base+7,base+10,base+13):

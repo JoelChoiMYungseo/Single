@@ -26,9 +26,9 @@ public static class MagneticCoopRelease
     [Serializable] private sealed class Sources { public string version; public int maxPlayers; public string scene; public string[] scripts; }
     [Serializable] private sealed class NativeReport
     {
-        public string platform,result,outputPath;
+        public string platform,result,outputPath,observedAt,bundleSHA256;
         public int resultValue;
-        public uint errors,warnings;
+        public int errors,warnings;
         public ulong bytes;
     }
 
@@ -59,6 +59,7 @@ public static class MagneticCoopRelease
     {
         RequireEditor();
         Directory.CreateDirectory(Output);
+        Debug.Log("[Magnetic Coop] ISOLATION project="+Project+" temp="+Path.GetTempPath()+" SDK cache="+Application.temporaryCachePath);
         using (var sha=SHA256.Create())
         using (var stream=File.OpenRead(Path.Combine(Application.dataPath,"Scripts/GT_CustomMapSupportEditor.dll")))
             if (BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","")!="FD6C8C566AE4C65EF0D2F1D4C9EED2296C2A282E399363FD92120B13D9A2756F")
@@ -72,6 +73,7 @@ public static class MagneticCoopRelease
         var signature=Colliders(root);
         MagneticCoopArt.Apply(root.transform);
         if (!signature.SequenceEqual(Colliders(root))) throw new InvalidOperationException("Art reapplication changed gameplay colliders.");
+        VerifyBridgeGaps();
         foreach (var text in root.GetComponentsInChildren<TextMesh>(true))
         {
             if (!text.font || !text.font.material) throw new InvalidOperationException("Missing real font on "+text.name);
@@ -110,7 +112,29 @@ public static class MagneticCoopRelease
             if ((bool)Call(validator,"HasErrors")) throw new InvalidOperationException(Messages(validator));
             string errors=(string)Call(exporter,"GetFormattedExportErrors");
             if (!string.IsNullOrWhiteSpace(errors)) throw new InvalidOperationException(errors);
-            Call(exporter,"PackageMap",Path.Combine(Output,"MagneticPort.zip"));
+            var captured=new HashSet<string>();
+            var captureErrors=new List<string>();
+            void ObserveBuild(string message,string stack,LogType type)
+            {
+                string platform=message.StartsWith("Building Android Asset bundle",StringComparison.Ordinal) ? "Windows" :
+                    message.StartsWith("Creating package.json file",StringComparison.Ordinal) ? "Android" : null;
+                if (platform==null) return;
+                try
+                {
+                    var report=BuildReport.GetLatestReport();
+                    if (!report) throw new InvalidOperationException("Missing native report for "+platform);
+                    string raw=Path.Combine(Project,"Library/LastBuild.buildreport");
+                    File.Copy(raw,Path.Combine(Output,platform+".buildreport"),true);
+                    SaveReport(report,platform,"SDK PackageMap boundary after native "+platform+" bundle returned");
+                    captured.Add(platform);
+                }
+                catch (Exception error) { captureErrors.Add(platform+": "+error.Message); }
+            }
+            Application.logMessageReceived+=ObserveBuild;
+            try { Call(exporter,"PackageMap",Path.Combine(Output,"MagneticPort.zip")); }
+            finally { Application.logMessageReceived-=ObserveBuild; }
+            if (captured.Count!=2 || captureErrors.Count>0)
+                throw new InvalidOperationException("Per-platform BuildReport capture: "+string.Join(" | ",captureErrors));
             Debug.Log("[Magnetic Coop] EXPORT COMPLETE maxPlayers2 "+Output);
         }
         finally
@@ -123,17 +147,34 @@ public static class MagneticCoopRelease
     public static void InspectBuildReport()
     {
         RequireEditor();
-        var report=BuildReport.GetLatestReport();
-        if (!report) throw new InvalidOperationException("Missing native BuildReport.");
+        foreach (string platform in new[]{"Windows","Android"})
+        {
+            string path=Path.Combine(Output,platform+".buildreport");
+            var loaded=UnityEditorInternal.InternalEditorUtility.LoadSerializedFileAndForget(path);
+            var report=loaded.OfType<BuildReport>().Single();
+            SaveReport(report,platform,"Fresh editor reload of captured native "+platform+".buildreport");
+            var expected=platform=="Windows" ? BuildTarget.StandaloneWindows64 : BuildTarget.Android;
+            if (report.summary.platform!=expected || report.summary.result!=BuildResult.Succeeded || report.summary.totalErrors!=0)
+                throw new InvalidOperationException("Native "+platform+" bundle build failed.");
+        }
+    }
+
+    private static void SaveReport(BuildReport report,string platform,string observedAt)
+    {
         var summary=report.summary;
         var result=new NativeReport {platform=summary.platform.ToString(),result=summary.result.ToString(),
             resultValue=(int)summary.result,errors=summary.totalErrors,warnings=summary.totalWarnings,
-            bytes=summary.totalSize,outputPath=summary.outputPath};
+            bytes=summary.totalSize,outputPath=summary.outputPath,observedAt=observedAt};
+        string bundle=Path.Combine(Application.temporaryCachePath,"MagneticPort_"+(platform=="Windows"?"win64":"android"));
+        if (File.Exists(bundle))
+            using (var sha=SHA256.Create())
+                result.bundleSHA256=BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(bundle))).Replace("-","").ToLowerInvariant();
+        string resultPath=Path.Combine(Output,"native-build-report-"+platform+".json");
+        if (result.bundleSHA256==null && File.Exists(resultPath))
+            result.bundleSHA256=JsonUtility.FromJson<NativeReport>(File.ReadAllText(resultPath)).bundleSHA256;
         Directory.CreateDirectory(Output);
-        File.WriteAllText(Path.Combine(Output,"native-build-report.json"),JsonUtility.ToJson(result,true));
+        File.WriteAllText(resultPath,JsonUtility.ToJson(result,true));
         Debug.Log("[Magnetic Coop] NATIVE REPORT "+JsonUtility.ToJson(result));
-        if (summary.result!=BuildResult.Succeeded || summary.totalErrors!=0)
-            throw new InvalidOperationException("Native bundle build failed.");
     }
 
     private static void Configure(TextAsset script)
@@ -155,6 +196,32 @@ public static class MagneticCoopRelease
     private static string[] Colliders(GameObject root)=>root.GetComponentsInChildren<Collider>(true)
         .Select(c=>$"{c.name}:{c.isTrigger}:{c.bounds.center:F4}:{c.bounds.size:F4}")
         .OrderBy(x=>x,StringComparer.Ordinal).ToArray();
+
+    private static void VerifyBridgeGaps()
+    {
+        var origin=GameObject.Find("PortOrigin").transform;
+        for (int index=1;index<=3;index++)
+        {
+            float baseZ=8+(index-1)*20;
+            var bridge=GameObject.Find("MC_Bridge_"+index).GetComponent<BoxCollider>();
+            bridge.enabled=false;
+            Physics.SyncTransforms();
+            foreach (float offset in new[]{6f,8f,10f})
+            {
+                Vector3 point=origin.TransformPoint(new Vector3(0,.5f,baseZ+offset));
+                if (Physics.Raycast(point,Vector3.down,out var hiddenFloor,1,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+                    throw new InvalidOperationException("Closed bridge has a hidden walkable surface: "+hiddenFloor.collider.name);
+            }
+            bridge.enabled=true;
+            Physics.SyncTransforms();
+            if (!Physics.Raycast(origin.TransformPoint(new Vector3(0,.5f,baseZ+8)),Vector3.down,out var hit,1,
+                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) || hit.collider!=bridge)
+                throw new InvalidOperationException("Open bridge has no traversable collider.");
+            bridge.enabled=false;
+        }
+        Physics.SyncTransforms();
+        Debug.Log("[Magnetic Coop] GEOMETRY PASS three closed gaps / three enabled crossing surfaces.");
+    }
 
     private static string Messages(Type validator)
     {

@@ -1,0 +1,91 @@
+{
+  "game": "Cart Downhill",
+  "version": "2.0.0-coop-qa",
+  "verified_date": "2026-12-10",
+  "status": "local_package_ready",
+  "local_package_ready": true,
+  "release_ready": true,
+  "readiness_scope": "Locally validated cooperative QA package for coordinator handoff",
+  "quest_two_headsets_verified": false,
+  "external_upload_performed": false,
+  "package": {
+    "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Cart-2.0.0-coop-qa\\CartPort.zip",
+    "bytes": 706595,
+    "sha256": "6ea7ca185bbb628ce81bffa9518249b945ad65479b9a97c1c95948051f18e381",
+    "maxPlayers": 2,
+    "custom_mode": 7,
+    "source_sha256": "c9321e44cf4a080bf819784478de1de0802a9bce3d794722b26682407ed4ebe8",
+    "zip_crc": "pass"
+  },
+  "checks": {
+    "sdk_validation_messages": 0,
+    "windows_android_bundle_parsing": "pass",
+    "exact_packaged_source": "pass",
+    "cooperative_two_vm_packaged_tests": {
+      "result": "pass",
+      "tests": 5,
+      "log": "../../Reports/Cart/coop-packaged-tests.log"
+    },
+    "official_packaged_luau_compile": "pass_exit_0",
+    "fonts_and_depth_materials": "pass_ZTest_LEqual4_ZWrite0",
+    "frozen_runtime_art_copy": "pass",
+    "art_editor_visual_checks": "pass_8_views"
+  },
+  "native_build_reports": {
+    "StandaloneWindows64": {
+      "file": "native-build-report-StandaloneWindows64.json",
+      "sha256": "e34cbadb6075054bc4877d3a1f00c548bfb809d7de6e6ee07fed862eb1b1f405",
+      "summary": {
+        "result": "Succeeded",
+        "platform": "StandaloneWindows64",
+        "errors": 0,
+        "warnings": 0,
+        "bytes": 290420,
+        "guid": "00000000000000000000000000000000"
+      },
+      "captured_after_sdk_build_call": true,
+      "raw_build_finished_line": 974,
+      "sdk_after_call_log_line": 1057
+    },
+    "Android": {
+      "file": "native-build-report-Android.json",
+      "sha256": "e9c2f57da24aac25fbfd706778adae7ee2a72251259368a971ec4240fd6b886b",
+      "summary": {
+        "result": "Succeeded",
+        "platform": "Android",
+        "errors": 0,
+        "warnings": 0,
+        "bytes": 410590,
+        "guid": "00000000000000000000000000000000"
+      },
+      "captured_after_sdk_build_call": true,
+      "raw_build_finished_line": 1372,
+      "sdk_after_call_log_line": 1562
+    }
+  },
+  "native_console_discrepancy": "Both platform native console sections print Build Finished, Result: Failure. The exact saved reports captured after each pinned SDK BuildAssetBundles return are Succeeded with 0 errors/0 warnings. The final independent Unity inspection also reads Android Succeeded. Both emitted bundles are parsed separately. Raw console lines are preserved without relabeling.",
+  "sdk_log": "../../Reports/Cart/coop-BuildAndExport-2.0.0.log",
+  "art_manifest": "../../Reports/Cart/ART_MANIFEST.json",
+  "art_manifest_sha256": "884da60fc09a33c7984695c01398951acf5cd8add2ed70b92e83b6e26924818e",
+  "art_source_hashes": {
+    "Assets/Port/CartDownhill/Editor/CartCoopArt.cs": "26c73ec12ee46c8be1c49a059d6a54576a3d0fa40c111b83a5fea878030b6a72",
+    "Assets/Port/CartDownhill/Shaders/CartCoopDepthText.shader": "d924fe0390f3508b1c1501af8b40c1cb32fe9e792dff7ab4cba37e01f1dbf047",
+    "Assets/Port/CartDownhill/Models/CartDownhill.fbx": "8c5dddf5987c272ba20a5de08b039e289c473357c16fd41e7d46fcf48f11f67f"
+  },
+  "source_hashes": {
+    "Assets/Port/HandHit.txt": "7d1409cbd257660f00154eb3a2142ebf3d8e26c4e50d7a6b57fe8d622658aa6c",
+    "Assets/Port/MultiplayerCommon.txt": "3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a",
+    "Assets/Port/CartCoop/CartCoop.txt": "5e597466847a1f5a9d9f4f058a482de417eb57ef7c46d3cfe38151cd353e1e90",
+    "Assets/Editor/CartCoop/CartCoopRelease.cs": "d6d3c890f85d7cda1dcb644b3ce4cc5e95bbcf8f7a55a894d77c98e54524962a",
+    "Tools/CartDownhill/build_coop.ps1": "bff983c6837e708e0905342edd7e177f1d54d154ab0b5d860a29a9c925b353d7",
+    "Tools/CartDownhill/check_coop_release.py": "7d5423d096d0cf20be79af8309770be75bf5f1498d9ef926dedd832f5e526a61",
+    "Tests/test_cart_coop.py": "1ade1cdf31aa9b989abddee50ca1a15dfc381fc27a9f9622363c0b184c2395aa"
+  },
+  "sdk_limits": [
+    "Hoverboard use remains owned by the official SDK. Luau cannot verify board ownership/riding or attach physical cargo to a shared vehicle. Cargo is a visual follower of the driver SDK pose.",
+    "The transport assumes unmodified cooperative clients, as the SDK event callback has no authenticated sender parameter."
+  ],
+  "remaining_verification": [
+    "Two Quest headsets in CUSTOM mode: actual board pickup/riding, route-lock synchronization, physical hand feel, reconnect/authority transfer, stereo visibility and performance."
+  ]
+}

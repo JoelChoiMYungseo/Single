@@ -1,0 +1,264 @@
+{
+  "date": "2026-12-10",
+  "status": "art-frozen",
+  "version": "2.0.0-coop-qa",
+  "unity": "6000.1.9f1",
+  "files": [
+    {
+      "path": "Assets/Editor/SquishyCoop/SquishyCoopMarkers.cs",
+      "sha256": "cdc79c8d8c30476429c40c037e05d6067e12f09413bd21c546714941f02eafa7"
+    },
+    {
+      "path": "Assets/Editor/SquishySquadArt.cs",
+      "sha256": "e2c435b2e72d52b3208f5ea0d96fc377ae9d67c30eb8416cc3368b07adc1adb3"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/AllyMesh.asset",
+      "sha256": "e987b13b918f24fcdf7527e555c67e558df0126737359667a7fba3161a47fd8c"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/AllyMesh.asset.meta",
+      "sha256": "6e5559795739fab23c74d5809c2285dc06beba11f7a62a3e1c4d8f88693062bf"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/ApricotFloor.mat",
+      "sha256": "5eecf318b6f23991e9bfdf4e766967c72689c930f71128358b7c4b81b8f92862"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/ApricotFloor.mat.meta",
+      "sha256": "c56d17667e61f5da341cef9c3d333ed9e10ef5a5358c50e3408c980b8f156db0"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/ArenaPostMesh.asset",
+      "sha256": "1f725039bdd41c83425ebbb033186505f460b21ec30d834083788a6bc188d17b"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/ArenaPostMesh.asset.meta",
+      "sha256": "6dfcbf0c429d2125c22b505b7fd99255a2c2570e1376e57652f99964e6ece395"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CandySkyPreview.mat",
+      "sha256": "986f26a087c70b7812a1da7ecdaa4581bdc4ad96dcfe2d28522c2d2f94edfa10"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CandySkyPreview.mat.meta",
+      "sha256": "f5960b4c2b9077ef877d3590a05ef8c907236db822f0afc668ac2e44cc08f2cf"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CandyVertexColor.mat",
+      "sha256": "58f2592214c7e60e1ed2da4eacdb3de837cd94535e8929472df0b7d9918811d1"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CandyVertexColor.mat.meta",
+      "sha256": "93eebcb976f7def98560fcfb3da46c5404b3a871e57b5aba1678ba952e07e7b5"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CoopDepthFont.mat",
+      "sha256": "67a11e825b1b6c2f2676e410bebf42ec7b951c58bb4270e9b039345f762f7455"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CoopDepthFont.mat.meta",
+      "sha256": "d670fd1403f5ffbae80e3b4e048410019b05a46a82b05756aedbb609885b32de"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CoopRoleBackground.mat",
+      "sha256": "aa308ce87c12b03cad30184fc4b9ecb9da01a799f8beb93e86818001e608b352"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CoopRoleBackground.mat.meta",
+      "sha256": "91977ca2b5b930fd6ba045fe998dc55d9057f960035bf301af758e4dcdc95e84"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CoopShieldMesh.asset",
+      "sha256": "87a17977f08cfccac63290b6cf81c1916fe1865979d80f2780beb2e05f66b499"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CoopShieldMesh.asset.meta",
+      "sha256": "dbefe687cc1bd6bce9395bdb8873c65c1afecf2ba9484451eb501050c16b58af"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CoopSlot1.mat",
+      "sha256": "f2050a431076d54968b40c3b4087c70fd06dcbeea8e8b1f4955468cfc905b04f"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CoopSlot1.mat.meta",
+      "sha256": "787e1e19b6a58e5b56be4af7b54d111aaceda34620e93a81b302730b85b404c0"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CoopSlot2.mat",
+      "sha256": "5ce3d6d0521875daebe14d95fd9779f28a58bb30b92ab9c12096e10e9770b07b"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CoopSlot2.mat.meta",
+      "sha256": "b6d3dc7879494a36453346caf58bbca6ec02239b102c3c928acbdb7fdf4e412c"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CoopTouchPanelMesh.asset",
+      "sha256": "6f41260a6753cd250aa27cde76429c698164a0be5401ea59bbda1a77c0d10a80"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/CoopTouchPanelMesh.asset.meta",
+      "sha256": "752c98b4031706683cc1aa5da6a62025338462424c8fd614bb36d47a7f84a137"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/EnemyMesh.asset",
+      "sha256": "923ec1f41984548332038c853bcc2c7b7ea2b98d9acf5e78201a6fad36c597a2"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/EnemyMesh.asset.meta",
+      "sha256": "213635984873a551c6adce7045e962a8329f44eb448cd6efac82d0a9095cd48b"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/EntryMesh.asset",
+      "sha256": "d9d289de5d6b1cff484b36de129d7bf0be6fed776eecdffe67dea6bf463bee94"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/EntryMesh.asset.meta",
+      "sha256": "d6196409b372e08e9b05d364872d48347ba907412204ed54e45e47d48fbf3136"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/LandingMesh.asset",
+      "sha256": "8b4ad4f1140c16fa0991a9e3d2f5f51dfb631994f7d2672268ba61de069440a8"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/LandingMesh.asset.meta",
+      "sha256": "1f34be1595a35da4009c6bd880ee3162ff653eafca80b33cbf254f052a861c45"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/LeftCandyMesh.asset",
+      "sha256": "98e35d65d5e0cdf46b6ba09ea5f96e2df2a04808bdbc8c5fd79203d18c9ee19d"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/LeftCandyMesh.asset.meta",
+      "sha256": "9d3d9222c1ba6aaf4425a1be199b9d511fa90848ce6f7a3225f74e4676384869"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models.meta",
+      "sha256": "8bbaf055612811b1edc04312a999511b569423cfe5a96a8f0113416bb373d20d"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/Ally.fbx",
+      "sha256": "cdaf07702482331ff16e4d1415835c8d2f55414335646fe324792449b2a33a27"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/Ally.fbx.meta",
+      "sha256": "37ca07cecc7e728bc5896ddecb862453fc3b43a86d716add6a4d6675642137b0"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/ArenaPost.fbx",
+      "sha256": "71889eda2755f9c7cadea307065ed5cc9f4b7a6cd47f5a70fdf3aa36bcfa2ca7"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/ArenaPost.fbx.meta",
+      "sha256": "450c535b0c3e5f8957193196aaebc4bf9a58f40f8dcd91230b5880af49752140"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/CandySky.png",
+      "sha256": "1c74c0cf6ccef63b6bc092838477d06df9bfad3a0744542271dbd98492dca386"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/CandySky.png.meta",
+      "sha256": "308c2400dc23a85d48ca39f578cd3d5f6bd82e8b888b787de06208465a873386"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/CoopShield.fbx",
+      "sha256": "c40341b69e2c9cbba81522c54566faf51f0bbeba6f19b81227e46d9784d89dc3"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/CoopShield.fbx.meta",
+      "sha256": "a96f666917b6fb7b99d0699e113827ca3529bd1f9cb804ab565887bc6ae4ef7b"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/CoopTouchPanel.fbx",
+      "sha256": "abc41a65b8eb35b453c0f7248852a3ffea677573cdc0c0e6153bdba8e0bd5c63"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/CoopTouchPanel.fbx.meta",
+      "sha256": "aa29cb475e8ac1be64119153c29441016ce8f003328b73e264aae94d4bc51bb1"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/Enemy.fbx",
+      "sha256": "0211b327183a8fe708f39da41532c88f6c4cb776bf07c87684abfe0eb3de6e00"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/Enemy.fbx.meta",
+      "sha256": "7ae4c7ef31a17a3df783cbbe96b1b3c8299ba6055a705a068ca2420fe3c6e3fb"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/Entry.fbx",
+      "sha256": "a0be480bd7041b3a331f2e5053ff82734338d54f2616749504786949ab8f513a"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/Entry.fbx.meta",
+      "sha256": "fbcf9916fd7f0c8d34ebbce2734c23fa856e5199adb13306b0211622f93a6e4e"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/Landing.fbx",
+      "sha256": "3adbba2384f1eef6d91971cf9d07f5a018b1c0d889844812e42d4dfc65eb1908"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/Landing.fbx.meta",
+      "sha256": "c2c6b9357288946879525b5ef61adafa8bbc52fbae90b06e43667b74533ed2d3"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/LeftCandy.fbx",
+      "sha256": "5f19ec06ab4a5d5614ec9534a2652f049bf1cd9e2959321b459a34ae22c09a8d"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/LeftCandy.fbx.meta",
+      "sha256": "4249e0827c389a53a4deb9e3e7687d4910eb231bd0366139ee3b8aa7a807ce54"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/RearCandy.fbx",
+      "sha256": "551879fe76cc651ee2de2a18c8a6d8598cb14c7e01b56be108d01706a0ef0e0f"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/RearCandy.fbx.meta",
+      "sha256": "56c7efd9fe5cb02dff83c5f97849f019d2b375460a70a508e01a78e287548daf"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/RightCandy.fbx",
+      "sha256": "1480ba592a2f8c95ed3243d219aa27cb6604533f2dfb8659a16d11d75bf4e114"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/Models/RightCandy.fbx.meta",
+      "sha256": "f3588e7845fd9ec1cd2456279883f59dd740ac39ea9d988703c2dc7bbc5d40de"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/RearCandyMesh.asset",
+      "sha256": "5c23d5264e78aab69ae9abaa25d83b58314e25cbb382fa3b4465a0bb2ecedb25"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/RearCandyMesh.asset.meta",
+      "sha256": "fe372aae6a34808ca165ad60d2654b550e6159d0477d72d65827b5c1706a0d85"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/RightCandyMesh.asset",
+      "sha256": "e06b39c8268a4290af9e713a29393f9efe530d853fadf631fb4811eefaa00a3c"
+    },
+    {
+      "path": "Assets/Port/SquishySquad/RightCandyMesh.asset.meta",
+      "sha256": "ae0d4a49246c7a13da2d505fd53274c6d0d4f63bf45d95fc5ce15acb2b56b71f"
+    },
+    {
+      "path": "Assets/Shaders/3DText_WithCulling.shader",
+      "sha256": "94f195ae1b54e7a6563e53d7e807ca30f3bc34de0fd70e3e937134376ac3ad8c"
+    },
+    {
+      "path": "Tools/SquishySquad/build_art.py",
+      "sha256": "cf6008ac9853606d77957ae6aab48c14838a57abd578e7c6338fd34a283a08f6"
+    },
+    {
+      "path": "Tools/SquishySquad/SquishyCoopArtVerify.cs",
+      "sha256": "33dab347047fc1b56716b042f20f0328a647abbeae291baf2eca23833347ecf4"
+    },
+    {
+      "path": "Tools/SquishySquad/SquishySquad.blend",
+      "sha256": "d1a0b1c7efef7976a11c458b16c4c066ae99258f026d60cc4d08f3c7cbf1f3a0"
+    },
+    {
+      "path": "Tools/SquishySquad/verify_coop_art.ps1",
+      "sha256": "df579058ff4e20539f87b21805fa5a0fd7668c29bdfc8e0eeffeba331c63c70e"
+    }
+  ]
+}

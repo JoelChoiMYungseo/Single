@@ -84,8 +84,15 @@ public static class TowerCoopArtVerify
                     t.name.StartsWith("HoldPanel_L") || t.name.StartsWith("LockPanel_L") ||
                     t.name.StartsWith("NextA_L") || t.name.StartsWith("NextB_L"))
         .Where(t => !t.name.EndsWith("Label"))
-        .Select(t => $"{t.name}|{t.localPosition:F5}|{t.localRotation:F5}|{t.localScale:F5}|{t.GetComponent<Collider>()?.enabled}")
+        .Select(t => $"{t.name}|{t.localPosition:F5}|{t.localRotation:F5}|{t.localScale:F5}|{ColliderState(t)}")
         .OrderBy(value => value, StringComparer.Ordinal).ToArray();
+
+    private static string ColliderState(Transform target)
+    {
+        if (!target.TryGetComponent(out Collider collider)) return "marker";
+        string box = collider is BoxCollider bounds ? $"|{bounds.center:F5}|{bounds.size:F5}" : "";
+        return $"{collider.enabled}|{collider.isTrigger}|{target.gameObject.layer}{box}";
+    }
 
     private static void Check(Transform content, string source)
     {
@@ -136,12 +143,13 @@ public static class TowerCoopArtVerify
                 content.Find(prefix+stage+"Label").GetComponent<MeshRenderer>().enabled=false;
             }
         SetStatus(content, Samples[3]);
-        Capture(content,"01-climber-wait-path-off",new Vector3(.45f,1.6f,3.1f),new Vector3(.8f,1.7f,5.8f),78);
+        Capture(content,"00-entry-tutorial",new Vector3(0,1.6f,.8f),new Vector3(-.5f,1.9f,4.4f),78);
+        Capture(content,"01-climber-wait-path-off",new Vector3(.2f,1.6f,3.2f),new Vector3(0,2.2f,6f),78);
         SetStatus(content,Samples[2]);
         Capture(content,"02-holder-blue-panel",new Vector3(-1.3f,1.6f,3.3f),new Vector3(-2.2f,1.6f,4.5f),76);
         SetRoute(content,true);
         SetStatus(content,Samples[4]);
-        Capture(content,"03-climber-path-on",new Vector3(.45f,1.6f,3.1f),new Vector3(.8f,1.7f,5.8f),78);
+        Capture(content,"03-climber-path-on",new Vector3(.2f,1.6f,3.2f),new Vector3(0,2.2f,6f),78);
         for(int stage=1;stage<=3;stage++)
         {
             SetStatus(content,stage==3?Samples[7]:Samples[6]);
@@ -154,7 +162,7 @@ public static class TowerCoopArtVerify
             Capture(content,$"04-summit-confirm-L{stage}",new Vector3(x,top+1.6f,4.85f),new Vector3(x,top+1.6f,7.4f),72);
         }
         SetStatus(content,Samples[1]);
-        Capture(content,"05-partner-wait-recovery",new Vector3(.5f,1.6f,2.5f),new Vector3(1.95f,1.55f,3.92f),70);
+        Capture(content,"05-partner-wait-recovery",new Vector3(.5f,1.6f,2.5f),new Vector3(3.8f,1.7f,4.6f),70);
         string report=source+"\nUnity "+Application.unityVersion+$"\n{checks} ASCII sample width/height checks passed."+
             "\n72 conditional steps use exactly one normalized mesh renderer."+
             "\nIdempotent ApplyCoop; collider and interaction marker signatures preserved.\n";

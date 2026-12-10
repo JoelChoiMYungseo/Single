@@ -1,5 +1,25 @@
 # Echo Escape 수정 동굴
 
+현재 릴리스 대상은 독립 2인 역할 협동 2.0.0-duo-qa다. 기존 1인 아트 시험판은 보존 자료다.
+
+협동 씬은 코드 담당의 실제 생성 경로를 사용한다.
+
+```csharp
+EchoEscapeArt.Apply(content);
+EchoDuoRelease.BuildInteractions(content);
+EchoDuoArt.Apply(content);
+```
+
+`EchoDuoArt.Apply`는 청록 Caller 원, 호박색 Runner 안전장치, 공동 상태판과 슬롯별 역할판, 양쪽 동의패널의 시각 스타일을 적용한다. Caller 원의 외곽은 코드 판정 반경 2m와 일치한다. 위치·회전·스케일 및 상호작용 collider는 코드 빌더가 관리한다. 배경판과 구간 안내에는 collider가 없다.
+
+검증은 `.codex/EchoArtVerify` 프로젝트에 `Tools/EchoEscape/EchoDuoArtVerify.cs`를 `Assets/Editor`로 복사하고 실제 `Assets/Editor/EchoDuo/EchoDuoRelease.cs`를 같은 상대 경로에 넣어 실행한다.
+
+```powershell
+& 'C:/Program Files/Unity/Hub/Editor/6000.1.9f1/Editor/Unity.exe' -batchmode -quit -projectPath C:/Users/USER/Single/.codex/EchoArtVerify -buildTarget Android -executeMethod EchoDuoArtVerify.Run -logFile C:/Users/USER/Single/.codex/EchoArtVerify/duo-art.log
+```
+
+검증기는 `BuildInteractions`가 만든 객체를 그대로 사용한다. 상태별 문구와 패널 이동은 시각 확인을 위해 에디터에서 재현하며, `DuoEvidence`에 눈높이 1.62m 캡처를 생성한다. 게임플레이·네트워크 및 최종 SDK ZIP 검증은 코드 담당의 별도 실행 결과를 따른다. 최신 아트 검토는 `Reports/Echo/ART_REVIEW.md`에 기록한다.
+
 `EchoEscape.blend`의 동굴 컬렉션에는 Unity 코스 좌표와 맞춘 세 구간이 있다. 엄폐물과 추적자 컬렉션은 다섯 엄폐물 위치와 추적자의 라운드 시작 위치를 보여준다. Blender 4.3.2에서 생성한 면 색과 삼각형을 `Assets/Port/EchoEscape/EchoCave.meshes.json`에서 Unity로 읽는다. 편집 원본은 `build_echo_cave.py`이며, 자동 생성된 모델과 JSON 에셋은 같은 실행에서 갱신한다.
 
 ## 다시 만들기

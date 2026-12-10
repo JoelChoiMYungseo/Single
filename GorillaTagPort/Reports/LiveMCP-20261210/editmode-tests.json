@@ -1,0 +1,33 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1796904003888266300,
+  "result": {
+    "_meta": {
+      "fastmcp": {
+        "wrap_result": true
+      }
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\": true, \"message\": \"Test job started.\", \"error\": null, \"data\": {\"job_id\": \"b146db8503a142878637dde01b828586\", \"status\": \"running\", \"mode\": \"EditMode\", \"include_details\": true, \"include_failed_tests\": false}, \"hint\": null}"
+      }
+    ],
+    "structuredContent": {
+      "result": {
+        "success": true,
+        "message": "Test job started.",
+        "error": null,
+        "data": {
+          "job_id": "b146db8503a142878637dde01b828586",
+          "status": "running",
+          "mode": "EditMode",
+          "include_details": true,
+          "include_failed_tests": false
+        },
+        "hint": null
+      }
+    },
+    "isError": false
+  }
+}

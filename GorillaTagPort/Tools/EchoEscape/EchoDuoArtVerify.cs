@@ -37,6 +37,8 @@ public static class EchoDuoArtVerify
         foreach (var text in content.GetComponentsInChildren<TextMesh>(true))
         {
             Check(text.font != null && text.font.name == "LegacyRuntime", text.name + " LegacyRuntime");
+            Check(text.GetComponent<Renderer>().sharedMaterial.shader.name == "GUI/Depth Text Shader",
+                  text.name + " SDK depth text material");
             Check(text.transform.lossyScale.x > 0 && text.transform.lossyScale.y > 0 &&
                   text.transform.lossyScale.z > 0, text.name + " positive scale");
             Check(Vector3.Dot(text.transform.forward, Vector3.forward) > .999f,
@@ -68,6 +70,7 @@ public static class EchoDuoArtVerify
         }
         EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),
             "Assets/Port/EchoEscape/EchoDuoArtTrial.unity", true);
+        AssetDatabase.SaveAssets();
         Capture("entry", new Vector3(0,1.62f,.75f), new Vector3(0,2,6));
         for (int stage = 1; stage <= 3; stage++)
         {
@@ -84,6 +87,8 @@ public static class EchoDuoArtVerify
         {
             var plate = content.Find("EchoConsent_" + slot);
             var label = content.Find("EchoConsentLabel_" + slot);
+            plate.localPosition = new Vector3(slot == 1 ? -.9f : .9f, 1.3f, 20);
+            label.localPosition = plate.localPosition + new Vector3(0,0,-.14f);
             plate.GetComponent<Renderer>().enabled = true;
             label.GetComponent<Renderer>().enabled = true;
             foreach (string action in new[] { "RESUME", "REPLAY" })
@@ -94,8 +99,14 @@ public static class EchoDuoArtVerify
                 Check(size.x < plateSize.x - .1f && size.y < plateSize.y - .1f,
                     "slot " + slot + " " + action + " label fits consent panel");
             }
+            label.GetComponent<TextMesh>().text = "SLOT " + slot + "\nTOUCH TO RESUME";
         }
-        Capture("consent", new Vector3(0,1.62f,3.4f), new Vector3(0,1.3f,5));
+        Capture("consent", new Vector3(0,1.62f,18.4f), new Vector3(0,1.3f,20));
+        for (int slot = 1; slot <= 2; slot++)
+        {
+            content.Find("EchoConsent_" + slot).GetComponent<Renderer>().enabled = false;
+            content.Find("EchoConsentLabel_" + slot).GetComponent<Renderer>().enabled = false;
+        }
         foreach (var state in new[] {
             ("waiting", "WAITING FOR PARTNER\nTWO PLAYERS ARE REQUIRED\nENTER TOGETHER WHEN READY"),
             ("handover", "STAGE 2 | QUIET\nCALLER: PULSE FROM THE CYAN RING\nRUNNER: TOUCH THE AMBER SWITCH"),
@@ -106,6 +117,22 @@ public static class EchoDuoArtVerify
             content.Find("EchoStatus").GetComponent<TextMesh>().text = state.Item2;
             Capture(state.Item1, new Vector3(0,1.62f,2.1f), content.Find("EchoStatus").position);
         }
+        ShowStage(2);
+        for (int slot = 1; slot <= 2; slot++)
+        {
+            var role = content.Find("EchoRole" + slot);
+            Capture("role-" + slot, new Vector3(role.position.x,1.62f,2.8f), role.position);
+        }
+        var testedRole = content.Find("EchoRole1");
+        var testedEye = new Vector3(testedRole.position.x, 1.62f, 2.8f);
+        var occluder = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        occluder.name = "Depth verification occluder";
+        occluder.transform.position = (testedEye + testedRole.position) * .5f;
+        occluder.transform.localScale = new Vector3(2.6f,.9f,.08f);
+        occluder.GetComponent<Renderer>().sharedMaterial =
+            testedRole.Find("EchoRoleBacking").GetComponent<Renderer>().sharedMaterial;
+        Capture("depth-occluded", testedEye, testedRole.position);
+        UnityEngine.Object.DestroyImmediate(occluder);
         Capture("exit", new Vector3(0,1.62f,44), new Vector3(0,1.6f,51));
         EditorSceneManager.OpenScene("Assets/Scenes/EchoPort.unity");
     }
@@ -144,8 +171,12 @@ public static class EchoDuoArtVerify
         {
             camera.targetTexture = surface;
             camera.Render();
+            camera.Render();
             RenderTexture.active = surface;
             texture.ReadPixels(new Rect(0,0,1440,900),0,0);
+            if (name == "depth-occluded")
+                Check(texture.GetPixels(620,410,200,80).Count(c => c.r > .7f && c.g > .7f && c.b > .7f) == 0,
+                    "opaque foreground hides text in central 200x80 pixels");
             File.WriteAllBytes(Path.Combine(Output,name+".png"),texture.EncodeToPNG());
             Debug.Log("[Echo Duo Art] CAPTURE " + name);
         }

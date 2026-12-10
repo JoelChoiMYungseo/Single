@@ -1,0 +1,24 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1796904146417124600,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\": true, \"message\": \"Screenshot requested to 'Logs/MCPValidation/start-play.png'.\", \"data\": {\"path\": \"Logs/MCPValidation/start-play.png\", \"fullPath\": \"C:/Users/USER/Single/My project/Logs/MCPValidation/start-play.png\", \"superSize\": 1, \"isAsync\": true, \"captureSource\": \"game_view\"}}"
+      }
+    ],
+    "structuredContent": {
+      "success": true,
+      "message": "Screenshot requested to 'Logs/MCPValidation/start-play.png'.",
+      "data": {
+        "path": "Logs/MCPValidation/start-play.png",
+        "fullPath": "C:/Users/USER/Single/My project/Logs/MCPValidation/start-play.png",
+        "superSize": 1,
+        "isAsync": true,
+        "captureSource": "game_view"
+      }
+    },
+    "isError": false
+  }
+}

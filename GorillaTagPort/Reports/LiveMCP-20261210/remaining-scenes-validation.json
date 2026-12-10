@@ -1,0 +1,155 @@
+[
+  {
+    "scene": "Assets/Scenes/Game2 samu.unity",
+    "validation": {
+      "success": true,
+      "message": "Scene 'Game2 samu' is clean — no issues found.",
+      "data": {
+        "sceneName": "Game2 samu",
+        "totalIssues": 0,
+        "missingScripts": 0,
+        "brokenPrefabs": 0,
+        "repaired": 0,
+        "issues": [],
+        "truncated": false,
+        "note": null
+      }
+    }
+  },
+  {
+    "scene": "Assets/Scenes/GAME3 tower.unity",
+    "validation": {
+      "success": true,
+      "message": "Scene 'GAME3 tower' is clean — no issues found.",
+      "data": {
+        "sceneName": "GAME3 tower",
+        "totalIssues": 0,
+        "missingScripts": 0,
+        "brokenPrefabs": 0,
+        "repaired": 0,
+        "issues": [],
+        "truncated": false,
+        "note": null
+      }
+    }
+  },
+  {
+    "scene": "Assets/Scenes/GAME4 Mag.unity",
+    "validation": {
+      "success": true,
+      "message": "Scene 'GAME4 Mag' is clean — no issues found.",
+      "data": {
+        "sceneName": "GAME4 Mag",
+        "totalIssues": 0,
+        "missingScripts": 0,
+        "brokenPrefabs": 0,
+        "repaired": 0,
+        "issues": [],
+        "truncated": false,
+        "note": null
+      }
+    }
+  },
+  {
+    "scene": "Assets/Scenes/GAME5 eho.unity",
+    "validation": {
+      "success": true,
+      "message": "Scene 'GAME5 eho' is clean — no issues found.",
+      "data": {
+        "sceneName": "GAME5 eho",
+        "totalIssues": 0,
+        "missingScripts": 0,
+        "brokenPrefabs": 0,
+        "repaired": 0,
+        "issues": [],
+        "truncated": false,
+        "note": null
+      }
+    }
+  },
+  {
+    "scene": "Assets/Scenes/GAME6 hose.unity",
+    "validation": {
+      "success": true,
+      "message": "Scene 'GAME6 hose' is clean — no issues found.",
+      "data": {
+        "sceneName": "GAME6 hose",
+        "totalIssues": 0,
+        "missingScripts": 0,
+        "brokenPrefabs": 0,
+        "repaired": 0,
+        "issues": [],
+        "truncated": false,
+        "note": null
+      }
+    }
+  },
+  {
+    "scene": "Assets/Scenes/GAME7 plunger.unity",
+    "validation": {
+      "success": true,
+      "message": "Scene 'GAME7 plunger' is clean — no issues found.",
+      "data": {
+        "sceneName": "GAME7 plunger",
+        "totalIssues": 0,
+        "missingScripts": 0,
+        "brokenPrefabs": 0,
+        "repaired": 0,
+        "issues": [],
+        "truncated": false,
+        "note": null
+      }
+    }
+  },
+  {
+    "scene": "Assets/Scenes/GAME8 cart.unity",
+    "validation": {
+      "success": true,
+      "message": "Scene 'GAME8 cart' is clean — no issues found.",
+      "data": {
+        "sceneName": "GAME8 cart",
+        "totalIssues": 0,
+        "missingScripts": 0,
+        "brokenPrefabs": 0,
+        "repaired": 0,
+        "issues": [],
+        "truncated": false,
+        "note": null
+      }
+    }
+  },
+  {
+    "scene": "Assets/Scenes/GAME9 squishy.unity",
+    "validation": {
+      "success": true,
+      "message": "Scene 'GAME9 squishy' is clean — no issues found.",
+      "data": {
+        "sceneName": "GAME9 squishy",
+        "totalIssues": 0,
+        "missingScripts": 0,
+        "brokenPrefabs": 0,
+        "repaired": 0,
+        "issues": [],
+        "truncated": false,
+        "note": null
+      }
+    }
+  },
+  {
+    "scene": "Assets/Scenes/GAME10 fighter.unity",
+    "validation": {
+      "success": true,
+      "message": "Scene 'GAME10 fighter' is clean — no issues found.",
+      "data": {
+        "sceneName": "GAME10 fighter",
+        "totalIssues": 0,
+        "missingScripts": 0,
+        "brokenPrefabs": 0,
+        "repaired": 0,
+        "issues": [],
+        "truncated": false,
+        "note": null
+      }
+    }
+  }
+]

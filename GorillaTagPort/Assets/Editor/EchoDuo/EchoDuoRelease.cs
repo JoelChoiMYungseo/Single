@@ -43,6 +43,31 @@ public static class EchoDuoRelease
             ",\"platform\":\""+summary.platform+"\",\"bytes\":"+summary.totalSize+"}");
         if (summary.result != BuildResult.Succeeded || summary.totalErrors != 0)
             throw new InvalidOperationException("Final native asset-bundle build report failed.");
+        var reports = new List<NativeReport>();
+        foreach (string name in new[] { "windows-build-report.json", "android-build-report.json" })
+        {
+            var record=JsonUtility.FromJson<NativeReport>(File.ReadAllText(Path.Combine(Output,name)));
+            if (record.result!="Succeeded" || record.errors!=0)
+                throw new InvalidOperationException("Failed native platform report " + name);
+            reports.Add(record);
+        }
+        if (reports[0].platform!="StandaloneWindows64" || reports[1].platform!="Android")
+            throw new InvalidOperationException("Platform report identities differ.");
+        File.WriteAllText(Path.Combine(Output,"platform-build-reports.json"),JsonUtility.ToJson(new NativeReports { reports=reports.ToArray() },true));
+        Debug.Log("[Echo Duo] SAVED PLATFORM REPORTS PASS Windows and Android.");
+    }
+
+    [Serializable] private class NativeReport { public string file,platform,result; public int errors,warnings; public ulong bytes; }
+    [Serializable] private class NativeReports { public NativeReport[] reports; }
+
+    private static void CaptureNativeReport(string file)
+    {
+        var report=BuildReport.GetLatestReport();
+        if (report==null) throw new InvalidOperationException("Missing native report at SDK platform boundary.");
+        var summary=report.summary;
+        var record=new NativeReport { file=file,platform=summary.platform.ToString(),result=summary.result.ToString(),
+            errors=summary.totalErrors,warnings=summary.totalWarnings,bytes=summary.totalSize };
+        File.WriteAllText(Path.Combine(Output,file),JsonUtility.ToJson(record,true));
     }
 
     public static void BuildAndExport()
@@ -108,8 +133,6 @@ public static class EchoDuoRelease
         for (int slot=1;slot<=2;slot++)
         {
             var label=GameObject.Find("EchoConsentLabel_"+slot).GetComponent<TextMesh>();
-            label.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.GetComponent<MeshRenderer>().sharedMaterial=label.font.material;
             label.transform.localRotation=Quaternion.identity;
             label.GetComponent<MeshRenderer>().enabled=false;
             GameObject.Find("EchoConsent_"+slot).GetComponent<MeshRenderer>().enabled=false;
@@ -126,6 +149,14 @@ public static class EchoDuoRelease
             throw new InvalidOperationException(ValidationMessages(validator));
         Debug.Log("[Echo Duo] SDK VALIDATION PASS " + ValidationMessages(validator));
         var exporter = SdkType("MapExporter");
+        // The pinned SDK logs these boundaries after each BuildAssetBundles call returns.
+        // LastBuild.buildreport on disk only preserves the final platform on editor exit.
+        void PlatformBoundary(string message,string stack,LogType type)
+        {
+            if (message=="Building Android Asset bundle...") CaptureNativeReport("windows-build-report.json");
+            if (message=="Creating package.json file...") CaptureNativeReport("android-build-report.json");
+        }
+        Application.logMessageReceived+=PlatformBoundary;
         try
         {
             Call(exporter, "CreateMissingProjectFolders");
@@ -140,6 +171,7 @@ public static class EchoDuoRelease
         }
         finally
         {
+            Application.logMessageReceived-=PlatformBoundary;
             SdkType("SceneChecker").GetField("disabled", Static).SetValue(null, false);
             EditorSceneManager.OpenScene(ScenePath);
         }

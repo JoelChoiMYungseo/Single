@@ -1,0 +1,253 @@
+{
+  "date": "2026-12-10",
+  "version": "2.0.0-coop-qa",
+  "api": "MagneticCoopArt.Apply(Transform content)",
+  "builderSha256": "C89198EFCEC70741922DBC8C9BF35EF5147903D55F18EE384A7F6FCC17658DFD",
+  "files": [
+    {
+      "path": "Assets/Editor/MagneticCoopArt.cs",
+      "bytes": 14137,
+      "sha256": "8EFC02E3687C9A0D552B679B8D646AE333887A768FE753A2C17E5973E5F33248"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials.meta",
+      "bytes": 172,
+      "sha256": "3B2853B9965E1A8FD97BEAA8A7DDF7B73A2CFEA088159317F955DD3E28B7D060"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Board.mat",
+      "bytes": 7921,
+      "sha256": "47E441FF0035B0E52D2014F881443783C179DA0C769C01531C55DE00DF094856"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Board.mat.meta",
+      "bytes": 188,
+      "sha256": "C6A9757794FE9C0F736F3441E274AAEA950EA1915A5CBE99A82D4F7A4F039EDA"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Cream.mat",
+      "bytes": 7918,
+      "sha256": "D19B5FF7D153273AE721E4E6B2B2ADA4AF854F2A1A50B9D9C6BF569F4848B946"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Cream.mat.meta",
+      "bytes": 188,
+      "sha256": "AE308C13CF7A0423CBEBBEFCF62744C900993078655BF98011F5A7EB150523A9"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/DuoDepthText.mat",
+      "bytes": 951,
+      "sha256": "D3F6913BA54E8558C0D0FE2A67594A4E0FC8D15CDAB2926E4F38AD64B47CCE99"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/DuoDepthText.mat.meta",
+      "bytes": 188,
+      "sha256": "2845C6C2711C88365BF2B8FAFC1B03F0BCF739AEB290B0251EB0ADADDE49D7DC"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Frame.mat",
+      "bytes": 7921,
+      "sha256": "0A13840026964E411DB42D0005F35EBB2B0D8C9271926BB8353942A0F3239565"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Frame.mat.meta",
+      "bytes": 188,
+      "sha256": "FAEDCA2E582E94F920B0F0BF2D19CB47657BCC9D55931E23E369D91F60F3622C"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Green.mat",
+      "bytes": 7921,
+      "sha256": "DBD4A4E78DB5FD0BC46C45E86323F8E6CBBBC8F27791BA104FA0265791B75DE3"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Green.mat.meta",
+      "bytes": 188,
+      "sha256": "E0E71782F838BF295536ADA3B7C33D0386D3F8AB926DB9D628DCB717B0C5A3AC"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Orange.mat",
+      "bytes": 7920,
+      "sha256": "4D5D9C0C7BF42D5490C00A7DA30176CE8B7F0CE5A2D94338B4DE2E0F452F7244"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Orange.mat.meta",
+      "bytes": 188,
+      "sha256": "C6CFC4A5984CF0F5C02195667303F0E8A2FEEB38463DFF0F6DF08FB6C0CD8F0A"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Steel.mat",
+      "bytes": 7919,
+      "sha256": "B6B29C0FA13C0D49DBDA21CE38CACD7ACFC9E7319894935B53872D43F5CB70CE"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Steel.mat.meta",
+      "bytes": 188,
+      "sha256": "CF4D54FF1CD603598C294F8BDD9C75A10DA5B11206271EAE1B6A1EB7BDC54542"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Teal.mat",
+      "bytes": 7920,
+      "sha256": "93515C00D5A293AD6A7AAAC543E776E602727B52B060D38EAC68BC33ECAC97D8"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Teal.mat.meta",
+      "bytes": 188,
+      "sha256": "00E56D0DC0A57498FDB8A71F913CFAEEB76A35ABF54D0F59C4B2622D9254069A"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Yellow.mat",
+      "bytes": 7920,
+      "sha256": "725E9B7FDF2DDC0082204195DF7C447AA5005F2E13454C7E6A66E5B3E0F10611"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Materials/Yellow.mat.meta",
+      "bytes": 188,
+      "sha256": "DDE489FC97518DD6882BE0B591F18691C77FCC9680509D5D1EAD1EC745D24DC4"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Meshes.meta",
+      "bytes": 172,
+      "sha256": "10406E1A04A0F2FC874AAD2BF1953BB312CA7670A011F108FCE46BABFDD726EA"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Meshes/MC_Bridge_1_DuoMesh.asset",
+      "bytes": 64612,
+      "sha256": "8937588D04DBB587483433DA6CE708459BFB6CB8500C47461264C499EB2926C4"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Meshes/MC_Bridge_1_DuoMesh.asset.meta",
+      "bytes": 188,
+      "sha256": "13D9B54A9C892FFB79367E03E3B6A31624C0F0DC57782E49B2F5C50469EF37BB"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Meshes/MC_Bridge_2_DuoMesh.asset",
+      "bytes": 64612,
+      "sha256": "5AA8571D2D6FADADD8B83020099914EA0AEF649DCA040299CDB084C5768F7C11"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Meshes/MC_Bridge_2_DuoMesh.asset.meta",
+      "bytes": 188,
+      "sha256": "E71D77C7D2EB9597C5CB2D9C723FCFBEA3EF463566AFC3E8774697361B217608"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Meshes/MC_Bridge_3_DuoMesh.asset",
+      "bytes": 64612,
+      "sha256": "E3CE7204B9EDE39E2A40E05922CAFB9EDB96BAA3B23DC95379E54823BB881135"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Meshes/MC_Bridge_3_DuoMesh.asset.meta",
+      "bytes": 188,
+      "sha256": "BD59C5D6A73D1BBED1C50FBA3572C9F6BBCB7D2806C66FA66D7540356AE248BC"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Models.meta",
+      "bytes": 172,
+      "sha256": "9AC50FB856D2CE0837787F28EB1EAD7F18EB28B19D7A6AF87DB7F46597DDF3A2"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Models/DuoBayFrame.fbx",
+      "bytes": 55724,
+      "sha256": "A99CF3782180D84530812DD44940DE8E18DAF0870EE855008EBB2C98299E36FA"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Models/DuoBayFrame.fbx.meta",
+      "bytes": 2784,
+      "sha256": "CF38DA064DCA86855F2A476EC76843976FDC39F423BDC6B9BC575A6365BAB631"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Models/DuoBridgeDeck.fbx",
+      "bytes": 27756,
+      "sha256": "C292A3777BBFC6AA2440F8E3773770C7F47171309304245D8B686626F7194C23"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Models/DuoBridgeDeck.fbx.meta",
+      "bytes": 2784,
+      "sha256": "A9A4281FAEFF2BA13FF43FC033DC5F1C72902F4797F22E1318AAEE458AA69FDF"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Models/DuoFloorRing.fbx",
+      "bytes": 16876,
+      "sha256": "8804CF2706FFA5912F60D5E0DFD2640E5ED22F93BFFF667BDDA181A81EFF7F83"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Models/DuoFloorRing.fbx.meta",
+      "bytes": 2784,
+      "sha256": "C7912DDBB2A810C7CD3756496E3B46A9EB0B5345B8728C404504314F6BA1D2D0"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Models/DuoHandStation.fbx",
+      "bytes": 30572,
+      "sha256": "6BBC526AE4F14AB3A2BEB0D8D0393488987395D267D460EE7856F3E0AA335FFB"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Models/DuoHandStation.fbx.meta",
+      "bytes": 2784,
+      "sha256": "13305D95D42B2850BC9FD4BC8149CE0756519FDF4159845B4323C1A94D9B96B3"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Models/DuoLobbyFrame.fbx",
+      "bytes": 28588,
+      "sha256": "07CC83401AAB7B6F73273A13F3178440FE130BB1A91688F3EF3DD8EC5605AC85"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Models/DuoLobbyFrame.fbx.meta",
+      "bytes": 2784,
+      "sha256": "C7E642B0DD4EBEE6E0F8904C2A5F1FAB7A1A7E5BBFFC691A43D4DD1C5836FC60"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Models/DuoStateHalo.fbx",
+      "bytes": 17388,
+      "sha256": "51800010E9B2A240B82E18250F9250649DB0ED8517DD598C2EC87B783A44DFE1"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Models/DuoStateHalo.fbx.meta",
+      "bytes": 2784,
+      "sha256": "AA72D11B3E76B90462695BD782FCA1971356E2A038A9577EAB961D3817EE2320"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Models/DuoStatusBoard.fbx",
+      "bytes": 25692,
+      "sha256": "D3E8BB811FA314B06066E80478DCF76925BC2970CD4BB0E4BB0E5F1D628B5DFD"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Models/DuoStatusBoard.fbx.meta",
+      "bytes": 2784,
+      "sha256": "77FE9B397E5E58524690FC7A85FC64CB26CEB9AB5B51755D599DC38D384FF803"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Palette.json",
+      "bytes": 288,
+      "sha256": "A1AF5B0AAF11FEDABEA52C4D68E57B2A640A5BD3C20EC34403FDF40C7A086A16"
+    },
+    {
+      "path": "Assets/Port/MagneticRun/DuoArt/Palette.json.meta",
+      "bytes": 158,
+      "sha256": "2324DA70E953D664F80837CA70C2C13128F8EAE25F56FDE9484A579E40F1A4ED"
+    },
+    {
+      "path": "Tools/MagneticRun/DuoArt/build_duo_art.py",
+      "bytes": 5912,
+      "sha256": "C7C7A3A0869AAF2836D5AC47F184BAC1DD70C0A82D13AB772213204F880FB357"
+    },
+    {
+      "path": "Tools/MagneticRun/DuoArt/MagneticCoopArtReview.cs",
+      "bytes": 9844,
+      "sha256": "39AE2A44F8644907F7FA2039758AB4C54D89B72F12B92FAD006BD351230775F0"
+    },
+    {
+      "path": "Tools/MagneticRun/DuoArt/MagneticDuoArt.blend",
+      "bytes": 948708,
+      "sha256": "9E36E46E0F0B98094ADB3E3D0D72AD5260DBDAB351D3BB70D0A337FDBBC60BBE"
+    },
+    {
+      "path": "Tools/MagneticRun/DuoArt/mesh-statistics.json",
+      "bytes": 908,
+      "sha256": "236005327693E0BDD932305D83C64E6E04B2415C2C8737AABA02D2CE75A664BF"
+    },
+    {
+      "path": "Tools/MagneticRun/DuoArt/run_review.ps1",
+      "bytes": 1943,
+      "sha256": "E30B288728B50BC892E9FD74D104CA85A1C5CC91EB63FA1FAF19601078D1A187"
+    }
+  ]
+}

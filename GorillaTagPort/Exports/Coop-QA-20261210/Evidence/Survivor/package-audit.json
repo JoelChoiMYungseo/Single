@@ -1,0 +1,630 @@
+{
+  "version": "2.0.0-coop-qa",
+  "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Survivor-2.0.0-coop-qa\\SurvivorPort.zip",
+  "bytes": 1556159,
+  "sha256": "13807ae0c756668c8c3e4433769880c3e7a27ce5054399f16f0c7e73b9cca844",
+  "platforms": {
+    "SurvivorPort_win64": {
+      "bytes": 691710,
+      "sha256": "bd82c8392cc1542b900f2e5c2cf9b41cd35d9c2093d3930faea02c83cefbfeab",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "ArenaFloor",
+        "ArenaPost_0",
+        "ArenaPost_1",
+        "ArenaPost_2",
+        "ArenaPost_3",
+        "Backing",
+        "BottomRail",
+        "Clearing",
+        "DuoDefenderTutorial",
+        "DuoEntryBacking",
+        "DuoGuardLocation",
+        "DuoRescueTutorial",
+        "DuoStatusBacking",
+        "DuoStrikerTutorial",
+        "DuoWaveTutorial",
+        "EastGrove",
+        "Enemy_1",
+        "Enemy_2",
+        "Enemy_3",
+        "Enemy_4",
+        "Enemy_5",
+        "Enemy_6",
+        "Enemy_7",
+        "Enemy_8",
+        "Entry",
+        "EntryEnd",
+        "EntryInstruction",
+        "EntrySide",
+        "Ground",
+        "Grove",
+        "GuardRadius1_8",
+        "HandPanel",
+        "HandPanelLabel",
+        "Lanterns",
+        "MapRoot",
+        "NorthGrove",
+        "Panel",
+        "PortOrigin",
+        "Skybox",
+        "StartChevrons",
+        "SurvivorArenaArt",
+        "SurvivorDuoGuides",
+        "SurvivorPortContent",
+        "SurvivorRescue_1",
+        "SurvivorRescue_2",
+        "SurvivorStatus",
+        "TopRail",
+        "WestGrove"
+      ],
+      "texts": {
+        "DuoWaveTutorial": "PARTNER LEFT OR TRACKING LOST?\nWAIT, THEN BOTH RETURN TO ENTRY\nRESUME FROM THIS WAVE CHECKPOINT",
+        "DuoRescueTutorial": "RESCUE: GO TO THE GREEN CROSS\nWITHIN 2M, HOLD HANDS TOGETHER\nHOLD FOR 1.5 SECONDS TO REVIVE",
+        "SurvivorStatus": "TWO PLAYERS MUST ENTER TOGETHER\nBOTH RETURN TO GREEN START ZONE\nHOLD THERE TO START THIS WAVE",
+        "EntryInstruction": "TWO PLAYERS REQUIRED\nBOTH STAND IN GREEN ENTRY FOR 1S",
+        "HandPanelLabel": "BOTH SWIPE\nNEXT WAVE",
+        "DuoDefenderTutorial": "GUARD: STAND IN GREEN CIRCLE\nRAISE BOTH HANDS, KEEP THEM APART\nPARTNER STRIKES THE GOLD ENEMY",
+        "DuoGuardLocation": "GUARD CIRCLE\nHANDS UP AND APART\nEXPOSE NEARBY ENEMIES",
+        "DuoStrikerTutorial": "STRIKER: WAIT FOR GOLD ENEMY\nMOVE CLOSE, SWING YOUR RIGHT HAND\nROLES SWAP AFTER EACH WAVE"
+      },
+      "fonts": {
+        "DuoWaveTutorial": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "DuoRescueTutorial": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SurvivorStatus": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EntryInstruction": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "HandPanelLabel": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "DuoDefenderTutorial": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "DuoGuardLocation": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "DuoStrikerTutorial": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "materials": {
+        "SurvivorAccent": {
+          "shader": "GorillaTag/UberShader",
+          "pathID": 23,
+          "external": ""
+        },
+        "SurvivorGround": {
+          "shader": "GorillaTag/UberShader",
+          "pathID": 23,
+          "external": ""
+        },
+        "Board": {
+          "shader": "GorillaTag/UberShader",
+          "pathID": 23,
+          "external": ""
+        },
+        "DepthFont": {
+          "shader": "GUI/Depth Text Shader",
+          "pathID": 24,
+          "external": "",
+          "ztest": 4.0,
+          "zwrite": 0.0
+        },
+        "Frame": {
+          "shader": "GorillaTag/UberShader",
+          "pathID": 23,
+          "external": ""
+        },
+        "Guard": {
+          "shader": "GorillaTag/UberShader",
+          "pathID": 23,
+          "external": ""
+        },
+        "Strike": {
+          "shader": "GorillaTag/UberShader",
+          "pathID": 23,
+          "external": ""
+        },
+        "DuskPreview": {
+          "shader": "Skybox/Cubemap",
+          "pathID": 21,
+          "external": ""
+        },
+        "PaintedFacets": {
+          "shader": "GorillaTag/UberShader",
+          "pathID": 23,
+          "external": ""
+        },
+        "Bobbie/Outer": {
+          "shader": "Bobbie/Outer",
+          "pathID": 22,
+          "external": "archive:/BuildPlayer-SurvivorPort/BuildPlayer-SurvivorPort.sharedAssets"
+        }
+      },
+      "text_materials": {
+        "GuardRadius1_8": "Guard",
+        "ArenaPost_1": "SurvivorAccent",
+        "Enemy_5": "PaintedFacets",
+        "DuoWaveTutorial": "DepthFont",
+        "BottomRail": "Guard",
+        "TopRail": "Strike",
+        "DuoRescueTutorial": "DepthFont",
+        "SurvivorStatus": "DepthFont",
+        "Enemy_3": "PaintedFacets",
+        "EntryInstruction": "DepthFont",
+        "SurvivorRescue_1": "Guard",
+        "Panel": "Board",
+        "Enemy_7": "PaintedFacets",
+        "Enemy_1": "PaintedFacets",
+        "EntrySide": "Guard",
+        "HandPanelLabel": "DepthFont",
+        "SurvivorRescue_2": "Guard",
+        "Enemy_2": "PaintedFacets",
+        "Entry": "SurvivorGround",
+        "Skybox": "Bobbie/Outer",
+        "HandPanel": "Strike",
+        "ArenaPost_0": "SurvivorAccent",
+        "EntryEnd": "Guard",
+        "Enemy_6": "PaintedFacets",
+        "DuoDefenderTutorial": "DepthFont",
+        "ArenaPost_3": "SurvivorAccent",
+        "Enemy_8": "PaintedFacets",
+        "DuoGuardLocation": "DepthFont",
+        "Enemy_4": "PaintedFacets",
+        "ArenaFloor": "SurvivorGround",
+        "DuoStrikerTutorial": "DepthFont",
+        "ArenaPost_2": "SurvivorAccent",
+        "StartChevrons": "PaintedFacets",
+        "Lanterns": "PaintedFacets",
+        "NorthGrove": "PaintedFacets",
+        "Ground": "PaintedFacets",
+        "WestGrove": "PaintedFacets",
+        "EastGrove": "PaintedFacets"
+      },
+      "meshes": {
+        "WestGrove": {
+          "vertices": 23079,
+          "triangles": 10584
+        },
+        "HornedEnemy": {
+          "vertices": 924,
+          "triangles": 488
+        },
+        "EastGrove": {
+          "vertices": 23113,
+          "triangles": 10584
+        },
+        "StartChevrons": {
+          "vertices": 216,
+          "triangles": 108
+        },
+        "NorthGrove": {
+          "vertices": 27796,
+          "triangles": 12764
+        },
+        "SurvivorDuoGuardRing": {
+          "vertices": 256,
+          "triangles": 128
+        },
+        "SurvivorDuoRescueCross": {
+          "vertices": 1632,
+          "triangles": 816
+        },
+        "Ground": {
+          "vertices": 9924,
+          "triangles": 3900
+        },
+        "BoundaryLanterns": {
+          "vertices": 9738,
+          "triangles": 5104
+        }
+      },
+      "rescue_meshes": {
+        "SurvivorRescue_1": {
+          "name": "SurvivorDuoRescueCross",
+          "vertices": 1632,
+          "triangles": 816
+        },
+        "SurvivorRescue_2": {
+          "name": "SurvivorDuoRescueCross",
+          "vertices": 1632,
+          "triangles": 816
+        }
+      },
+      "key_positions": {
+        "SurvivorStatus": [
+          0.0,
+          2.549999952316284,
+          1.100000023841858
+        ],
+        "HandPanel": [
+          0.0,
+          1.399999976158142,
+          4.0
+        ],
+        "HandPanelLabel": [
+          0.0,
+          1.399999976158142,
+          4.090000152587891
+        ],
+        "SurvivorRescue_1": [
+          0.0,
+          -20.0,
+          0.0
+        ],
+        "SurvivorRescue_2": [
+          0.0,
+          -20.0,
+          0.0
+        ]
+      }
+    },
+    "SurvivorPort_android": {
+      "bytes": 852484,
+      "sha256": "246633b3d4f7bf35a893ece382e9e8bf8118e508f8bef35476e010d81cd8ad03",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "ArenaFloor",
+        "ArenaPost_0",
+        "ArenaPost_1",
+        "ArenaPost_2",
+        "ArenaPost_3",
+        "Backing",
+        "BottomRail",
+        "Clearing",
+        "DuoDefenderTutorial",
+        "DuoEntryBacking",
+        "DuoGuardLocation",
+        "DuoRescueTutorial",
+        "DuoStatusBacking",
+        "DuoStrikerTutorial",
+        "DuoWaveTutorial",
+        "EastGrove",
+        "Enemy_1",
+        "Enemy_2",
+        "Enemy_3",
+        "Enemy_4",
+        "Enemy_5",
+        "Enemy_6",
+        "Enemy_7",
+        "Enemy_8",
+        "Entry",
+        "EntryEnd",
+        "EntryInstruction",
+        "EntrySide",
+        "Ground",
+        "Grove",
+        "GuardRadius1_8",
+        "HandPanel",
+        "HandPanelLabel",
+        "Lanterns",
+        "MapRoot",
+        "NorthGrove",
+        "Panel",
+        "PortOrigin",
+        "Skybox",
+        "StartChevrons",
+        "SurvivorArenaArt",
+        "SurvivorDuoGuides",
+        "SurvivorPortContent",
+        "SurvivorRescue_1",
+        "SurvivorRescue_2",
+        "SurvivorStatus",
+        "TopRail",
+        "WestGrove"
+      ],
+      "texts": {
+        "DuoWaveTutorial": "PARTNER LEFT OR TRACKING LOST?\nWAIT, THEN BOTH RETURN TO ENTRY\nRESUME FROM THIS WAVE CHECKPOINT",
+        "DuoRescueTutorial": "RESCUE: GO TO THE GREEN CROSS\nWITHIN 2M, HOLD HANDS TOGETHER\nHOLD FOR 1.5 SECONDS TO REVIVE",
+        "SurvivorStatus": "TWO PLAYERS MUST ENTER TOGETHER\nBOTH RETURN TO GREEN START ZONE\nHOLD THERE TO START THIS WAVE",
+        "EntryInstruction": "TWO PLAYERS REQUIRED\nBOTH STAND IN GREEN ENTRY FOR 1S",
+        "HandPanelLabel": "BOTH SWIPE\nNEXT WAVE",
+        "DuoDefenderTutorial": "GUARD: STAND IN GREEN CIRCLE\nRAISE BOTH HANDS, KEEP THEM APART\nPARTNER STRIKES THE GOLD ENEMY",
+        "DuoGuardLocation": "GUARD CIRCLE\nHANDS UP AND APART\nEXPOSE NEARBY ENEMIES",
+        "DuoStrikerTutorial": "STRIKER: WAIT FOR GOLD ENEMY\nMOVE CLOSE, SWING YOUR RIGHT HAND\nROLES SWAP AFTER EACH WAVE"
+      },
+      "fonts": {
+        "DuoWaveTutorial": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "DuoRescueTutorial": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "SurvivorStatus": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EntryInstruction": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "HandPanelLabel": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "DuoDefenderTutorial": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "DuoGuardLocation": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "DuoStrikerTutorial": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "materials": {
+        "SurvivorAccent": {
+          "shader": "GorillaTag/UberShader",
+          "pathID": 23,
+          "external": ""
+        },
+        "SurvivorGround": {
+          "shader": "GorillaTag/UberShader",
+          "pathID": 23,
+          "external": ""
+        },
+        "Board": {
+          "shader": "GorillaTag/UberShader",
+          "pathID": 23,
+          "external": ""
+        },
+        "DepthFont": {
+          "shader": "GUI/Depth Text Shader",
+          "pathID": 24,
+          "external": "",
+          "ztest": 4.0,
+          "zwrite": 0.0
+        },
+        "Frame": {
+          "shader": "GorillaTag/UberShader",
+          "pathID": 23,
+          "external": ""
+        },
+        "Guard": {
+          "shader": "GorillaTag/UberShader",
+          "pathID": 23,
+          "external": ""
+        },
+        "Strike": {
+          "shader": "GorillaTag/UberShader",
+          "pathID": 23,
+          "external": ""
+        },
+        "DuskPreview": {
+          "shader": "Skybox/Cubemap",
+          "pathID": 21,
+          "external": ""
+        },
+        "PaintedFacets": {
+          "shader": "GorillaTag/UberShader",
+          "pathID": 23,
+          "external": ""
+        },
+        "Bobbie/Outer": {
+          "shader": "Bobbie/Outer",
+          "pathID": 22,
+          "external": "archive:/BuildPlayer-SurvivorPort/BuildPlayer-SurvivorPort.sharedAssets"
+        }
+      },
+      "text_materials": {
+        "GuardRadius1_8": "Guard",
+        "ArenaPost_1": "SurvivorAccent",
+        "Enemy_5": "PaintedFacets",
+        "DuoWaveTutorial": "DepthFont",
+        "BottomRail": "Guard",
+        "TopRail": "Strike",
+        "DuoRescueTutorial": "DepthFont",
+        "SurvivorStatus": "DepthFont",
+        "Enemy_3": "PaintedFacets",
+        "EntryInstruction": "DepthFont",
+        "SurvivorRescue_1": "Guard",
+        "Panel": "Board",
+        "Enemy_7": "PaintedFacets",
+        "Enemy_1": "PaintedFacets",
+        "EntrySide": "Guard",
+        "HandPanelLabel": "DepthFont",
+        "SurvivorRescue_2": "Guard",
+        "Enemy_2": "PaintedFacets",
+        "Entry": "SurvivorGround",
+        "Skybox": "Bobbie/Outer",
+        "HandPanel": "Strike",
+        "ArenaPost_0": "SurvivorAccent",
+        "EntryEnd": "Guard",
+        "Enemy_6": "PaintedFacets",
+        "DuoDefenderTutorial": "DepthFont",
+        "ArenaPost_3": "SurvivorAccent",
+        "Enemy_8": "PaintedFacets",
+        "DuoGuardLocation": "DepthFont",
+        "Enemy_4": "PaintedFacets",
+        "ArenaFloor": "SurvivorGround",
+        "DuoStrikerTutorial": "DepthFont",
+        "ArenaPost_2": "SurvivorAccent",
+        "StartChevrons": "PaintedFacets",
+        "Lanterns": "PaintedFacets",
+        "NorthGrove": "PaintedFacets",
+        "Ground": "PaintedFacets",
+        "WestGrove": "PaintedFacets",
+        "EastGrove": "PaintedFacets"
+      },
+      "meshes": {
+        "WestGrove": {
+          "vertices": 23079,
+          "triangles": 10584
+        },
+        "HornedEnemy": {
+          "vertices": 924,
+          "triangles": 488
+        },
+        "EastGrove": {
+          "vertices": 23113,
+          "triangles": 10584
+        },
+        "StartChevrons": {
+          "vertices": 216,
+          "triangles": 108
+        },
+        "NorthGrove": {
+          "vertices": 27796,
+          "triangles": 12764
+        },
+        "SurvivorDuoGuardRing": {
+          "vertices": 256,
+          "triangles": 128
+        },
+        "SurvivorDuoRescueCross": {
+          "vertices": 1632,
+          "triangles": 816
+        },
+        "Ground": {
+          "vertices": 9924,
+          "triangles": 3900
+        },
+        "BoundaryLanterns": {
+          "vertices": 9738,
+          "triangles": 5104
+        }
+      },
+      "rescue_meshes": {
+        "SurvivorRescue_1": {
+          "name": "SurvivorDuoRescueCross",
+          "vertices": 1632,
+          "triangles": 816
+        },
+        "SurvivorRescue_2": {
+          "name": "SurvivorDuoRescueCross",
+          "vertices": 1632,
+          "triangles": 816
+        }
+      },
+      "key_positions": {
+        "SurvivorStatus": [
+          0.0,
+          2.549999952316284,
+          1.100000023841858
+        ],
+        "HandPanel": [
+          0.0,
+          1.399999976158142,
+          4.0
+        ],
+        "HandPanelLabel": [
+          0.0,
+          1.399999976158142,
+          4.090000152587891
+        ],
+        "SurvivorRescue_1": [
+          0.0,
+          -20.0,
+          0.0
+        ],
+        "SurvivorRescue_2": [
+          0.0,
+          -20.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "custom_source_sha256": "4dfc2813e8b976e03dd6a5263e2eac5c3024c52607f33f1956cb7f411ff0f539",
+  "frozen_art": [
+    {
+      "path": "Assets/Editor/SurvivorArena/SurvivorDuoArt.cs",
+      "sha256": "f57314733744fb62ad6392810e44b8809d4b2661ed5d0b127b2b8e2abb74a6a7"
+    },
+    {
+      "path": "Assets/Port/SurvivorArena/DuoArt/Board.mat",
+      "sha256": "95383d19d217993113b3598e6ba7346c80c30b8782e628c4af037cd2bdaed493"
+    },
+    {
+      "path": "Assets/Port/SurvivorArena/DuoArt/Board.mat.meta",
+      "sha256": "f78506debd067d71078b8317ce0473cfc6dd8aa09acfa71d23f69c1207677f2c"
+    },
+    {
+      "path": "Assets/Port/SurvivorArena/DuoArt/DepthFont.mat",
+      "sha256": "0b58749e4442f289a3982367b12d58766dca3d6533d403de18752a9def1f614e"
+    },
+    {
+      "path": "Assets/Port/SurvivorArena/DuoArt/DepthFont.mat.meta",
+      "sha256": "88799136b4aaafd265cad82d1ebc08291343e370bf7c71d6825d35502f456882"
+    },
+    {
+      "path": "Assets/Port/SurvivorArena/DuoArt/Frame.mat",
+      "sha256": "bfecab6cda23be5c71359e1b843cc14d08692f8de6a211285d581f8c476b02df"
+    },
+    {
+      "path": "Assets/Port/SurvivorArena/DuoArt/Frame.mat.meta",
+      "sha256": "6defa07fd800f9b95566a7ef106209084326e0f3d28906f94dfdc6e8d2cf3e7f"
+    },
+    {
+      "path": "Assets/Port/SurvivorArena/DuoArt/Guard.mat",
+      "sha256": "45acad9b8f9ee7715ebe943fa28e4d9953a9bb8fb055a2f9ac07496f8736bc6d"
+    },
+    {
+      "path": "Assets/Port/SurvivorArena/DuoArt/Guard.mat.meta",
+      "sha256": "d8878574e4a0490d45fb2a536d60d1e23d2dcbca3f304fbc88aec4c754b861d7"
+    },
+    {
+      "path": "Assets/Port/SurvivorArena/DuoArt/GuardRing.asset",
+      "sha256": "2eace71cca4a729e5906f4206763fdedce7f3672e5d30a2351aa9dcb53f2fd5d"
+    },
+    {
+      "path": "Assets/Port/SurvivorArena/DuoArt/GuardRing.asset.meta",
+      "sha256": "97928fe9751002fba96ae8c79bd66d009f29f0f5b993d8d8435c3eac125b5ce0"
+    },
+    {
+      "path": "Assets/Port/SurvivorArena/DuoArt/RescueCross.asset",
+      "sha256": "9c0b26dcf7034a16eabd52b5cdb31f9acdf8ecfd8884bf118367e826ed08e1ca"
+    },
+    {
+      "path": "Assets/Port/SurvivorArena/DuoArt/RescueCross.asset.meta",
+      "sha256": "7562c587317625a90c08f7d451b60ace28194f0d8edb616e3e85a4c319b4dd03"
+    },
+    {
+      "path": "Assets/Port/SurvivorArena/DuoArt/Strike.mat",
+      "sha256": "d4f6a64bdcdd1fae8e2fa6a2a6c04016e6dc19b091c298e613bac51c3aac1c37"
+    },
+    {
+      "path": "Assets/Port/SurvivorArena/DuoArt/Strike.mat.meta",
+      "sha256": "88ba299b2f711df5736de1389cebeb3f83d4110553cc3e0e7f0edb3facaf8dba"
+    }
+  ],
+  "art_source_sha256": "f57314733744fb62ad6392810e44b8809d4b2661ed5d0b127b2b8e2abb74a6a7",
+  "platform_build_reports": {
+    "windows": {
+      "result": "Succeeded",
+      "errors": 0,
+      "warnings": 0,
+      "platform": "StandaloneWindows64",
+      "size": 694238,
+      "passed": true
+    },
+    "android": {
+      "result": "Succeeded",
+      "errors": 0,
+      "warnings": 0,
+      "platform": "Android",
+      "size": 855012,
+      "passed": true
+    }
+  }
+}

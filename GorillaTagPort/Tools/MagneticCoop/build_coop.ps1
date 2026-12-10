@@ -19,6 +19,10 @@ foreach ($file in @('HandHit.txt','MultiplayerCommon.txt')) {
 $art="$project/Assets/Port/MagneticRun/DuoArt"
 New-Item -ItemType Directory -Force -Path $art | Out-Null
 Get-ChildItem -LiteralPath "$repository/Assets/Port/MagneticRun/DuoArt" | Copy-Item -Destination $art -Recurse -Force
+if ($Action -eq 'BuildAndExport') {
+    & python (Join-Path $PSScriptRoot 'record_inputs.py') $project
+    if ($LASTEXITCODE -ne 0) { throw 'Final art or source input audit failed.' }
+}
 $temporary=Join-Path $project 'TempMagneticCoopSDK'
 New-Item -ItemType Directory -Force -Path $temporary | Out-Null
 $log=Join-Path $repository "Reports/Magnetic/Coop/Unity-$Action.log"

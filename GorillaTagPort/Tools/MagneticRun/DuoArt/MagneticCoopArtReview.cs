@@ -52,12 +52,12 @@ public static class MagneticCoopArtReview
         SetHud("SWAP ROLES | KEEP HOLDING YELLOW\nFIRST HOLDER CROSSES THE BRIDGE\nJOIN ON THE FAR GREEN PLATFORM");
         State("MC_Near_1","Latched");
         State("MC_Far_1","Held");
-        Frame("05-far-holder-swap",new Vector3(3.4f,1.47f,25.4f),new Vector3(-1.2f,1.45f,13),72);
+        Frame("05-far-holder-swap",new Vector3(3.4f,1.47f,25.4f),new Vector3(-.5f,2.1f,19),72);
         SetHud("CHECKPOINT RESTORED\nRETURN TO YOUR COLORED CONTROL\nTRY AGAIN TOGETHER");
         State("MC_Near_1","Paused");
         State("MC_Far_1","Paused");
         Frame("06-checkpoint-restored",new Vector3(0,1.47f,7.1f),new Vector3(0,2.8f,10),76);
-        SetHud("TOGETHER! ALL BRIDGES CLEAR\nBOTH ENTER THE REPLAY CIRCLES\nTO START AGAIN");
+        SetHud("TOGETHER! ALL BRIDGES CLEAR\nSTEP OUT, THEN BOTH RE-ENTER\nTHE GREEN REPLAY CIRCLES");
         Frame("07-joint-replay",new Vector3(0,1.47f,69),new Vector3(0,1.0f,73),74);
         string longest=new string('W',36);
         SetHud(longest+"\n"+longest+"\n"+longest);
@@ -67,26 +67,74 @@ public static class MagneticCoopArtReview
             if (!label.name.StartsWith("MC_",StringComparison.Ordinal) || !label.GetComponent<MeshRenderer>().enabled)
                 continue;
             Require(label.font,"Missing explicit font "+label.name);
+            Require(label.GetComponent<MeshRenderer>().sharedMaterial.shader.name=="GUI/Depth Text Shader",
+                "Label uses an overlay shader "+label.name);
             Require(label.text.All(c=>c=='\n' || c is >= ' ' and <= '~'),"Non-ASCII label "+label.name);
             Require(label.transform.lossyScale.x>0 && label.transform.lossyScale.y>0 && label.transform.lossyScale.z>0,
                 "Non-positive label scale.");
             Require(Mathf.Abs(Vector3.Dot(label.transform.forward,Vector3.forward))>.99f,"Unexpected label front direction.");
             var bounds=label.GetComponent<MeshRenderer>().bounds.size;
             float width=label.name=="MC_Status" ? 4.02f : label.name.StartsWith("MC_Role_",StringComparison.Ordinal) ? 2.45f :
-                label.name.StartsWith("MC_Status_",StringComparison.Ordinal) ? 5.05f :
+                label.name.StartsWith("MC_Status_",StringComparison.Ordinal) || label.name.StartsWith("MC_FarStatus_",StringComparison.Ordinal) ? 5.05f :
                 label.name.Contains("ReadyLabel") || label.name.Contains("ReplayLabel") ? 2.10f : 1.70f;
             Debug.Log($"[MagneticCoopArtReview] {label.name} size {bounds}, limit {width}");
             Require(bounds.x<=width && bounds.y<=1.07f,"Label clips its background "+label.name);
         }
+        DepthCheck();
         SetHud("WAITING FOR YOUR PARTNER\nCOOP REQUIRES TWO PLAYERS\nCHECKPOINT PROGRESS IS SAVED");
         AssetDatabase.SaveAssets();
         EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
-        Debug.Log("[MagneticCoopArtReview] PASS actual code builder, repeat Apply, preserved collider signatures, 3 real floor gaps, 8 eye-level state captures and text bounds.");
+        Debug.Log("[MagneticCoopArtReview] PASS actual code builder, repeat Apply, preserved collider signatures, 3 real floor gaps, 8 eye-level state captures, text bounds and depth occlusion.");
+    }
+
+    private static void DepthCheck()
+    {
+        Frame("09-depth-visible",new Vector3(0,3,3.5f),new Vector3(0,3,6.5f),60);
+        int visible=WhitePixels("09-depth-visible");
+        var block=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        try
+        {
+            block.name="Temporary depth verification blocker";
+            block.transform.position=new Vector3(0,3,6.2f);
+            block.transform.localScale=new Vector3(5,2,.12f);
+            block.GetComponent<MeshRenderer>().sharedMaterial=AssetDatabase.LoadAssetAtPath<Material>(MagneticCoopArt.Folder+"/Materials/Board.mat");
+            Frame("10-depth-occluded",new Vector3(0,3,3.5f),new Vector3(0,3,6.5f),60);
+            int hidden=WhitePixels("10-depth-occluded");
+            Debug.Log($"[MagneticCoopArtReview] Text depth pixels visible={visible} occluded={hidden}");
+            Require(visible>100 && hidden<visible*.02f,"Text remains visible through an opaque blocker.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(block);
+        }
+    }
+
+    private static int WhitePixels(string name)
+    {
+        var image=new Texture2D(2,2);
+        try
+        {
+            image.LoadImage(File.ReadAllBytes(Path.Combine(Output,name+".png")));
+            var pixels=image.GetPixels32();
+            int count=0;
+            for(int y=305;y<505;y++)
+                for(int x=520;x<920;x++)
+                {
+                    var pixel=pixels[y*image.width+x];
+                    if(pixel.r>230 && pixel.g>230 && pixel.b>230)
+                        count++;
+                }
+            return count;
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(image);
+        }
     }
 
     private static void SetHud(string text)
     {
-        foreach(string name in new[] {"MC_Status","MC_Status_1","MC_Status_2","MC_Status_3"})
+        foreach(string name in new[] {"MC_Status","MC_Status_1","MC_Status_2","MC_Status_3","MC_FarStatus_1","MC_FarStatus_2","MC_FarStatus_3"})
             GameObject.Find(name).GetComponent<TextMesh>().text=text;
     }
 

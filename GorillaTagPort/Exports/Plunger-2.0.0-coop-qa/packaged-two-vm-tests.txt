@@ -1,0 +1,12 @@
+test_duplicate_reverse_signal_loss_and_old_round_packets (__main__.CoopTests.test_duplicate_reverse_signal_loss_and_old_round_packets) ... ok
+test_holder_release_failure_and_both_swipe_recovery (__main__.CoopTests.test_holder_release_failure_and_both_swipe_recovery) ... ok
+test_late_launch_and_tracking_interruption (__main__.CoopTests.test_late_launch_and_tracking_interruption) ... ok
+test_lobby_pause_fall_and_input_budget (__main__.CoopTests.test_lobby_pause_fall_and_input_budget) ... ok
+test_partner_reentry_host_migration_and_checkpoint_preserved (__main__.CoopTests.test_partner_reentry_host_migration_and_checkpoint_preserved) ... ok
+test_solo_and_wrong_role_cannot_complete (__main__.CoopTests.test_solo_and_wrong_role_cannot_complete) ... ok
+test_three_joint_checkpoints_role_swap_and_joint_restart (__main__.CoopTests.test_three_joint_checkpoints_role_swap_and_joint_restart) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.700s
+
+OK

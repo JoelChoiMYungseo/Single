@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-09",
+  "version": "2.0.0-coop-qa",
+  "unity": "6000.1.9f1",
+  "builder": "PlungerCoopRelease.BuildScene",
+  "builder_method_matches_current": true,
+  "tested_builder_sha256": "3f85fc5d9c613f95f4597c44944e8bc90c808bbf09d9f120745651ebeb36ef46",
+  "current_builder_sha256": "8fe2c600f6dd637887788cbb1fe939341b47cebfb4ba7a22e9ba805985ae2c29",
+  "builder_difference": "Only export BuildReport preservation was added by code owner after this art run. BuildScene matches exactly.",
+  "art_api": [
+    "PlungerLaunchArt.Apply(content)",
+    "PlungerCoopArt.Apply(content)"
+  ],
+  "unity_exit_code": 0,
+  "preview_type": "Unity editor camera, 1.67m eye height; runtime text supplied for visual QA",
+  "status_contract": "3 lines, 36 ASCII characters, explicit LegacyRuntime font with depth-tested SDK text shader",
+  "checks": {
+    "status_36_W_width_m": 2.84,
+    "hud_lower_edge_m": 1.825,
+    "eye_height_m": 1.67,
+    "panel_resume_width_m": 0.54,
+    "panel_restart_width_m": 0.58,
+    "panel_height_m": 0.21,
+    "marker_transforms_and_colliders": "preserved",
+    "repeat_apply": "passed",
+    "ascii_glyphs_and_positive_scale": "passed"
+  },
+  "final_sdk_and_zip": "code-owner handoff",
+  "quest_two_headset_play": "pending",
+  "source_sha256": {
+    "Assets/Editor/PlungerLaunch/PlungerLaunchArt.cs": "1a9bd4dfff51916d29734f0f0f10a09e46909c76581d7e0790a9f32f1422e16c",
+    "Assets/Editor/PlungerLaunch/PlungerCoopArt.cs": "fb0546040d0f68254292c8420d25a3831effc2be5c4044822b1fe060f0749db2",
+    "Tools/PlungerLaunch/PlungerArtReview.cs": "3684ae6815ffbad4d03addbea36a14ce7def7ae9d2a96fc22b22d85c786aab2d",
+    "Assets/Port/ArtModels/PlungerLaunch/FixedSocket.fbx": "0497d21e2600ee566063b0c2ba4547f9e59c89aa53793b6d51c0f92159c58bfc",
+    "Assets/Port/ArtModels/PlungerLaunch/MaintenanceTunnel.fbx": "adbcf2e356637a8c247e2e6851a8abbe6e8c2e31c0a92baf819ab0cae6391726",
+    "Assets/Port/ArtMeshes/PlungerCoopHoldHand.asset": "a3bfe5b113261ba7908c4fe74423bfb73fba023abf70e13251f37e04e20c0432",
+    "Assets/Port/Materials/PlungerDepthText.mat": "dbb80ccc8eca3771e1b1763eec9fbcaf0914634fb6b08e6af56d929091a53c61",
+    "Assets/Port/Materials/PlungerCoopInk.mat": "2ec6f9544bc2362320c9b219301faff069f8536c2d9263939621c15f5dcf559f",
+    "Assets/Port/Materials/PlungerCoopHoldBlue.mat": "0b5bd0058ab06594d455515981bcd57a68a88160fafe4f99b566ffe23906b462",
+    "Assets/Port/Materials/PlungerCoopDockGreen.mat": "48be10524a3aeb5df33448beb5556f018056bf11023181c14ed33ee031875ffd",
+    "Assets/Port/Materials/PlungerCoopLaunchOrange.mat": "ae6c15ac652e363627e62360d9513584dce777d2d25ab8351c25019e0cd6d535",
+    "Assets/Port/Materials/PlungerCoopDormantSocket.mat": "b931428e411d2793615a4d5e709d993672ea593210be7f5cbe4c1ce0db18a439",
+    "Assets/Port/Materials/PlungerSignInk.mat": "6d505d6d7f37a95ec493770c4926ad6f82b993c2c8217d0c9e26e56ad47b7243",
+    "Assets/Port/Materials/PlungerSignGreen.mat": "9d0c40028c587cb57375d618350a43fb36af0de2545a865b07156d3f33b98a17"
+  }
+}

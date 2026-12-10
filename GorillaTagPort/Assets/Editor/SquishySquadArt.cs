@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -130,7 +131,10 @@ internal static class SquishySquadArt
             {
                 Transform marker = content.Find(prefix + slot);
                 if (marker && marker.TryGetComponent(out MeshRenderer renderer))
-                    renderer.sharedMaterial = color;
+                {
+                    if (prefix == "SquishyPanel_") Skin(marker, "CoopTouchPanel", color);
+                    else renderer.sharedMaterial = color;
+                }
             }
             Transform role = content.Find("SquishyRole_" + slot);
             if (!role) continue; // Gameplay builder creates these markers before the final Apply.
@@ -179,10 +183,30 @@ internal static class SquishySquadArt
         Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         if (!font) throw new InvalidOperationException("Missing built-in Latin font for Squishy signs.");
         text.font = font;
-        label.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+        label.GetComponent<MeshRenderer>().sharedMaterial = DepthFont(font);
         foreach (char character in text.text)
             if (!char.IsWhiteSpace(character) && (character > 126 || !font.HasCharacter(character)))
                 throw new InvalidOperationException("Unsupported Squishy sign character " + (int)character);
+    }
+
+    private static Material DepthFont(Font font)
+    {
+        const string path = Folder + "/CoopDepthFont.mat";
+        var shader = Shader.Find("GUI/Depth Text Shader");
+        if (!shader) throw new InvalidOperationException("Missing SDK depth-tested text shader.");
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (!material)
+        {
+            material = new Material(shader) { name = "SquishyCoopDepthFont" };
+            AssetDatabase.CreateAsset(material, path);
+        }
+        font.RequestCharactersInTexture(
+            new string(Enumerable.Range(32, 95).Select(code => (char)code).ToArray()), 48);
+        material.mainTexture = font.material.mainTexture;
+        material.SetColor("_Color", Color.white);
+        material.renderQueue = 3000;
+        EditorUtility.SetDirty(material);
+        return material;
     }
 
     private static Transform Require(Transform parent, string name)

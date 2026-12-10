@@ -20,6 +20,7 @@ public static class SquishyCoopArtVerify
         Directory.CreateDirectory(Output);
         var scene = EditorSceneManager.OpenScene("Assets/Scenes/SquishyPort.unity");
         Transform content = GameObject.Find("SquishyPortContent").transform;
+        SquishyCoopMarkers.Build(content);
         foreach (string name in new[] { "Ally", "SquishyReady_1", "SquishyReady_2", "SquishyPanel_1",
                   "SquishyPanel_2","SquishyRole_1","SquishyRole_2","SquishyShield" })
             if (!content.Find(name)) throw new InvalidOperationException("Run the actual code-owned marker builder first: " + name);
@@ -37,6 +38,17 @@ public static class SquishyCoopArtVerify
             Transform marker=content.Find(item.Key);
             if (item.Value != (marker.localPosition,marker.localRotation,marker.localScale))
                 throw new InvalidOperationException("Art changed interaction marker transform: "+item.Key);
+        }
+        foreach (int slot in new[] { 1, 2 })
+        {
+            float x = slot == 1 ? -1.3f : 1.3f;
+            Transform ready = content.Find("SquishyReady_" + slot);
+            Transform panel = content.Find("SquishyPanel_" + slot);
+            if (ready.localPosition != new Vector3(x,.02f,4) ||
+                ready.localScale != new Vector3(1.3f,.04f,1.6f) ||
+                panel.localPosition != new Vector3(x,1.1f,4) ||
+                panel.localScale != new Vector3(.5f,.5f,.08f))
+                throw new InvalidOperationException("Code ready/panel marker contract differs for slot " + slot);
         }
         Transform ally = content.Find("Ally");
         if (ally.localScale != Vector3.one*.5f || ally.localRotation != Quaternion.identity)
@@ -118,10 +130,11 @@ public static class SquishyCoopArtVerify
             new[]{"09-team-clear-replay","TEAM WON ALL THREE ROUNDS\nBOTH READY TO PLAY AGAIN"},
             new[]{"10-sync-recovery","SYNCING SHARED CHECKPOINT\nPLEASE WAIT"},
             new[]{"11-missing-object","MAP OBJECT MISSING\nSquishyPanel_2\nSAVE LOG AND REJOIN"},
-            new[]{"12-current-jobs","ROUND 2 - YOU CHARGE\nPARTNER CARRIES AND THROWS\nTOUCH A YELLOW CHEEK THEN PULL"}
+            new[]{"12-current-jobs","CARRIER PICKS UP THE PINK BODY\nPARTNER GETS READY TO CHARGE"}
         };
         foreach(var message in messages)
         {
+            SetRoles(role1,role2,true,false);
             state.text=message[1];
             CheckText(state.transform,.89f,4.31f,.94f,1.86f,3,36);
             report.Add(message[0]+"="+message[1].Replace("\n"," / "));
@@ -129,8 +142,38 @@ public static class SquishyCoopArtVerify
         }
         foreach(var role in new[]{role1,role2})
             CheckText(role.transform,role.transform.position.x-.80f,role.transform.position.x+.80f,.22f,.88f,3,20);
+        foreach(var label in root.GetComponentsInChildren<TextMesh>(true))
+        {
+            if(label.name=="HandPanelLabel") continue; // Hidden legacy panel is code-owned.
+            var material=label.GetComponent<Renderer>().sharedMaterial;
+            if(material.shader.name!="GUI/Depth Text Shader"||material.renderQueue!=3000)
+                throw new InvalidOperationException("Text lacks depth-tested material: "+label.name);
+        }
+        string shaderPath=AssetDatabase.GetAssetPath(role1.GetComponent<Renderer>().sharedMaterial.shader);
+        string shaderCode=File.ReadAllText(shaderPath);
+        if(!shaderCode.Contains("ZTest LEqual")||!shaderCode.Contains("ZWrite Off"))
+            throw new InvalidOperationException("Unexpected SDK text depth state.");
+        var roleRenderers=new[]{role1.GetComponent<Renderer>(),role2.GetComponent<Renderer>()};
+        Vector3 backEye=new(0,1.1f,6), backTarget=new(0,.55f,4);
+        byte[] back=Shot("13-role-panels-from-back",backEye,backTarget);
+        foreach(var renderer in roleRenderers) renderer.enabled=false;
+        byte[] backHidden=Shot("back-control",backEye,backTarget,false);
+        if(!back.SequenceEqual(backHidden))
+            throw new InvalidOperationException("Role text leaks through opaque panel backs.");
+        foreach(var renderer in roleRenderers) renderer.enabled=true;
+        Vector3 frontEye=new(0,1.62f,1.7f), frontTarget=new(0,.8f,4);
+        byte[] front=Shot("14-role-panels-front",frontEye,frontTarget);
+        foreach(var renderer in roleRenderers) renderer.enabled=false;
+        byte[] frontHidden=Shot("front-control",frontEye,frontTarget,false);
+        if(front.SequenceEqual(frontHidden))
+            throw new InvalidOperationException("Role text invisible from the panel fronts.");
+        foreach(var renderer in roleRenderers) renderer.enabled=true;
+        report.Add("Depth material="+shaderPath+", queue3000, ZTest LEqual, ZWrite Off.");
+        report.Add("Role text plane z3.965; backing front z3.98; front clearance .015m.");
+        report.Add("Actual rendered role ON/OFF comparison: identical behind, different in front.");
         File.WriteAllLines(Output+"/visual-check.txt",report);
-        Debug.Log("[SquishyCoopArt] Twelve 1.62m editor captures, co-op text/glyph/front/panel checks passed.");
+        Debug.Log("[SquishyCoopArt] Twelve 1.62m state captures plus two role-depth views passed. " +
+                  "Text/glyph/bounds and rendered front/back occlusion verified.");
     }
 
     private static void SetRoles(TextMesh a,TextMesh b,bool swapped,bool paused)
@@ -155,7 +198,8 @@ public static class SquishyCoopArtVerify
 
     private static string[] CollisionInventory(Transform root)=>root.GetComponentsInChildren<Collider>(true)
         .Select(c=>c.name+"/"+c.GetType().Name+"/"+c.transform.position+"/"+c.transform.lossyScale+
-            "/"+(c is BoxCollider box?box.size.ToString():"-")).OrderBy(x=>x).ToArray();
+            "/enabled="+c.enabled+"/trigger="+c.isTrigger+"/layer="+c.gameObject.layer+
+            "/"+(c is BoxCollider box?box.center+" "+box.size:"-")).OrderBy(x=>x).ToArray();
 
     private static void Guard()
     {
@@ -163,7 +207,7 @@ public static class SquishyCoopArtVerify
             throw new InvalidOperationException("Use dedicated SquishyArtCoopVerify and Unity6000.1.9f1.");
     }
 
-    private static void Shot(string name,Vector3 eye,Vector3 look)
+    private static byte[] Shot(string name,Vector3 eye,Vector3 look,bool saveImage=true)
     {
         var rig=new GameObject("CoopArtCamera");
         var camera=rig.AddComponent<Camera>();
@@ -180,7 +224,9 @@ public static class SquishyCoopArtVerify
             if(!RenderPipeline.SupportsRenderRequest(camera,request)) throw new InvalidOperationException("URP capture unavailable");
             RenderPipeline.SubmitRenderRequest(camera,request);
             RenderTexture.active=buffer; image.ReadPixels(new Rect(0,0,1280,720),0,0); image.Apply();
-            File.WriteAllBytes(Output+"/media/"+name+".png",image.EncodeToPNG());
+            byte[] bytes=image.EncodeToPNG();
+            if(saveImage) File.WriteAllBytes(Output+"/media/"+name+".png",bytes);
+            return bytes;
         }
         finally
         {

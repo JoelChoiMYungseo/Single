@@ -1,0 +1,11 @@
+{
+    "platform": "Android",
+    "result": "Succeeded",
+    "outputPath": "C:/Users/USER/Single/MagneticCoopVerify/TempMagneticCoopSDK/Another Axiom/GorillaTagCustomMapExample",
+    "observedAt": "Fresh editor reload of captured native Android.buildreport",
+    "bundleSHA256": "dad3d3b24548434335f0a09526a476714c6f83eba06de7bdb607f25e40e91ba0",
+    "resultValue": 1,
+    "errors": 0,
+    "warnings": 0,
+    "bytes": 86631
+}

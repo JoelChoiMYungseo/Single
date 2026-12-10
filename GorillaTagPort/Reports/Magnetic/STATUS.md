@@ -1,3 +1,60 @@
+# Magnetic Run 2.0.0-coop-qa
+
+2026-12-10. **로컬 패키지 준비 완료 / release-ready**. 두 사람의 역할분담이 필수인 독립 협동 맵이다. Quest 두 대 실기기 플레이는 미검증이며 외부 업로드는 총괄 담당이다.
+
+## 최종 인계
+
+- ZIP — C:/Users/USER/Single/GorillaTagPort/Exports/Magnetic-2.0.0-coop-qa/MagneticPort.zip
+- 크기 — 161,971 bytes
+- SHA256 — 2757c089de2e87315d475abc7e6ceed335cf822913e91f42c297f6fdea82b21a
+- CUSTOM 원문 SHA256 — 54bf036c617805418767a996ec28d7eaaf6e4f956be07ee52aa8d28486a26802
+- maxPlayers=2, CUSTOM=7, Windows/Android 번들 및 package.json.
+- 최종 아트 — ART_HANDOFF.json be3a9a35b8621ed71a6c0079cd4ee8e9b462db89c74c072e4352edf04233df07. 인계49파일과 코드 빌더·게임/공통 룰의 원본/검증 복사본 해시를 build-inputs.json에 기록했다.
+- Exports/Magnetic-2.0.0-coop-qa/README.md, package-audit.json, release-manifest.json을 최종 기준으로 사용한다.
+
+## 게임 동작
+
+두 명이 색 원에 진입해 함께 시작한다. A가 청록 손판을 유지하는 동안 B가 실제 열린 다리를 건너 노랑 잠금을 푼다. B가 반대편 손판을 유지하면 A가 건너 합류한다. 3구간의 최초 고정 역할은 슬롯1→2→1이며 두 사람 모두 고정·통과를 수행한다. 마지막에는 둘이 출구에 도착해야 공동 성공한다. 재시작은 둘이 초록 원 밖으로 나왔다 다시 진입한다. 개인 순위나 PvP 판정이 없다.
+
+손판은 손0.65m/몸1.8m 이내, 최초 고정0.6초/반대 잠금0.4초/반대 고정0.6초, 해제 유예0.45초다. 실패는 직전 반구간으로 복구하고 잠금 성공 뒤에는 건너간 동료의 위치·성공을 보존한다. 한 명일 때 파트너 대기이며 협동 완료가 불가하다. 이탈·재접속·교체/권한 이양은 숫자 슬롯ID와 원자 snapshot으로 복구한다.
+
+## 완료 근거
+
+1. 최종 ZIP의 package.json에서 추출한 실제 원문으로 독립2VM 손/몸 입력 테스트5개 PASS. 세 구간 역할교대·상호기여 필수·공동출구/공동재시작·1인완료금지·낙하/유지해제/손추적·반구간복구·파트너이탈/복귀/교체·낮은ID권한 인수·중복/지연/유실·잘못된 재시도 거절을 검증했다. packaged-2vm-tests.log.
+2. 같은 최종 추출 원문의 공식 luau-compile.exe 종료0. luau-compile.log.
+3. Unity6000.1.9f1 SDK Validation 메시지0, 세 다리의 실제 닫힌 gap/열린 collider, 반복 Art.Apply의 collider 보존과 공식 Windows/Android Export 종료0. Reports/Magnetic/Coop/Unity-BuildAndExport.log.
+4. 두 Native BuildReport 원본을 SDK의 각 BuildAssetBundles 반환 직후 각각 캡처하고 별도 새 에디터에서 재로드해 PASS. Windows StandaloneWindows64 및 Android 각각 Succeeded(1), errors0/warnings0, 보고서의 bundleSHA256이 ZIP 해당 번들과 정확히 일치한다. Unity-InspectBuildReport.log 및 Windows.buildreport/Android.buildreport와 두 JSON.
+5. SDK 로그에는 두 플랫폼 모두 Build Finished, Result: Failure 표기가 남아 있다. 판독 대상은 해당 SDK 호출이 반환한 뒤의 실제 저장 Native BuildReport와 그 새 에디터 재판독이며, 두 플랫폼 모두 성공이다. 이 차이를 숨기지 않고 원본 로그/보고서를 보존했다.
+6. 두 UnityFS 번들을 실제 파싱해 CUSTOM 원문·2인 설정·필수 마커/상태halo/다리 Mesh와 Collider·LegacyRuntime 내장폰트 참조·DuoDepthText 재질을 확인했다. ZIP CRC와 exact source 모두 PASS. package-audit.json.
+7. 아트 담당의 실제 빌더/반복Apply/3개 바닥틈/3x36폭/10장 시야·상태·깊이 캡처 PASS. GUI/Depth Text Shader로 뒤 글자 비침을 수정했고 가림 픽셀6161→0을 확인했다. Reports/Magnetic/DuoArt/Unity-ArtReview.log, ART_HANDOFF.json, media. 캡처는 에디터 재현이다.
+
+## 소유 파일과 재생성
+
+- Assets/Port/MagneticCoop/BridgeRules.txt, MagneticCoop.txt, Sources.json.
+- Assets/Editor/MagneticCoop/MagneticCoopBuilder.cs, MagneticCoopRelease.cs.
+- Tools/MagneticCoop/build_coop.ps1, record_inputs.py, check_release.py, finish_release.py.
+- Tests/Magnetic/test_coop.py. 원본이나 최종ZIP 추출원문을 환경변수 MAGNETIC_COOP_SOURCE로 지정해 같은 입력 검증을 한다.
+- 아트 API는 Assets/Editor/MagneticCoopArt.cs의 MagneticCoopArt.Apply(content), 자산은 Assets/Port/MagneticRun/DuoArt다.
+- 전용 MagneticCoopVerify 및 TempMagneticCoopSDK를 사용한다. 정확한 명령은 최종Exports README에 있다. UnityPy의 기본 Font/Material 자원 판독을 위해 check_release.py/finish_release.py의 CWD는 Unity6000.1.9f1/Editor/Data/Resources로 지정한다.
+
+## 제한과 완료 범위
+
+Quest 두 대의 실제 손 접촉 감각·양안 시야·네트워크 지연·프레임 성능·플레이 시간은 미검증이다. 로컬 필수 검증과 ZIP 준비는 완료했다. SDK onEvent는 인증된 sender 인자를 제공하지 않아 수정되지 않은 클라이언트 방을 전제로 하며 권한 변경 때 마지막 커밋 뒤 진행은 롤백될 수 있다. 기존 솔로/경쟁/보류 캠페인 작업과 공통Net·다른게임 파일은 이번 작업에서 변경하지 않았다. mod.io 업로드 및 Git 커밋/푸시는 수행하지 않았다.
+
+## 중단·복구 기록
+
+초기 자체 릴리스 검사기의 BuildReport 숫자형 불일치를 수정했다. 최초 전체자산 import 중 시스템 중단 로그를 보존하고, 동일 pinned Magnetic 검증 프로젝트의 완료 cache를 전용 복사본에서 읽기 재사용해 복구했다. 최종 수행에서 모두 통과했다. 이전 기록은 아래에 보존한다.
+
+## 이전 작업 기록
+
+# Magnetic Run 2인 협동판 — 2026-12-09 재개
+
+저장된 협동 소스와 실제2VM 테스트5개를 재실행해 PASS했다. 최초 SDK 실행은 전용 새 Library import 후 릴리스 검증기의 BuildReport.totalErrors/Warnings 형식(int)과 필드(uint) 불일치로 중단했다. 코드 소유 필드를 int로 고쳐 재실행 중이다. 게임 규칙·2VM 정상경로는 통과 상태다.
+
+최종 협동 아트는 그래픽 담당이 실제 마커 빌더/반복Apply/3개 gap/내장 폰트/3x36폭/8장 시야 캡처를 통과했다. 반대면 글자 투과 문제를 발견해 공식 GUI/Depth Text Shader 기반 텍스트 재질로 보완한 최종 pixel 검증 중이다. 최종 아트 hash 확정 후 정확한 복사본으로 Export하며 이전 임시 결과를 완료판으로 인계하지 않는다.
+
+Windows/Android의 SDK BuildAssetBundles 반환 직후 각각 native BuildReport를 캡처하고, 별도 새 에디터에서 저장된 report를 다시 판독하도록 릴리스 검사기를 보완했다. 각 report의 bundle SHA256과 ZIP 실제 번들 hash를 대조한다. 아직 최종 ZIP/감사json이 없으므로 **release-ready 아님**. Quest 두 대는 미검증이다.
+
 # Magnetic Run 2인 협동판
 
 2026-12-03. 사용자 최우선 정정으로 두 사람의 상호 기여가 필수인 독립 협동 맵을 구현한다. 이전 솔로1.3.2 작업과 2~4인 경쟁 소스는 보존하며 이번 릴리스에서 제외한다.

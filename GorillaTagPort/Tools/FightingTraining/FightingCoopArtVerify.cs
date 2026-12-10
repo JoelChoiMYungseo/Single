@@ -8,11 +8,43 @@ using Object = UnityEngine.Object;
 
 internal static class FightingCoopArtVerify
 {
+    public static void InspectRelease()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/FightingPort.unity");
+        var content = GameObject.Find("FightingPortContent").transform;
+        var guide = content.Find("FightingCoopGuide");
+        Require(guide != null && content.Find("FightingSoloGuide") == null, "Expected cooperative release guide");
+        Require(guide.GetComponentsInChildren<Collider>(true).Length == 0, "Guide introduced a collider");
+        Require(content.Find("Opponent").localPosition == new Vector3(0, 1, 10), "Dummy contract differs");
+        Require(content.Find("Opponent").GetComponentsInChildren<Collider>(true).Length == 0, "Dummy collision differs");
+        foreach (var text in content.GetComponentsInChildren<TextMesh>(true))
+        {
+            Require(text.font != null && text.font.name == "LegacyRuntime", "Unexpected font: " + text.name);
+            Require(text.GetComponent<Renderer>().sharedMaterial.shader.name == "GUI/Depth Text Shader", "Text must respect depth: " + text.name);
+            Require(text.transform.lossyScale.x > 0 && text.transform.lossyScale.y > 0 && text.transform.lossyScale.z > 0, "Negative text scale");
+            Require(text.name.EndsWith("StartLabel") || Vector3.Dot(text.transform.forward, Vector3.forward) > .99f, "Wrong text direction");
+            foreach (char character in text.text.Where(c => c != '\n'))
+                Require(character < 128 && text.font.HasCharacter(character), "Unsupported release glyph");
+            CheckWidth(text, text.name == "HandPanelLabel" ? 12 : 36);
+        }
+        var status = content.Find("FightingStatus").GetComponent<TextMesh>();
+        var entry = content.Find("EntryInstruction").GetComponent<TextMesh>();
+        Require(status.text.Contains("TWO PLAYERS") && entry.text.Contains("TOGETHER"), "Cooperative entry wording differs");
+        Require(!content.Find("HandPanel").GetComponent<Renderer>().enabled &&
+            !content.Find("HandPanelLabel").GetComponent<Renderer>().enabled, "Result panel should start hidden");
+        Capture("release-entry", new Vector3(0, 1.62f, .75f), new Vector3(0, 1.72f, 7));
+        Capture("release-player-a", new Vector3(-.9f, 1.62f, 8.7f), new Vector3(0, 2.05f, 10.8f));
+        Capture("release-player-b", new Vector3(.9f, 1.62f, 8.7f), new Vector3(0, 2.05f, 10.8f));
+        Capture("release-start-rings", new Vector3(0, 1.62f, 6.7f), new Vector3(0, .03f, 8.7f));
+        Debug.Log("[FightingCoopArt] RELEASE PASS actual saved builder scene, cooperative entry, default font, glyphs, direction, positive scale, width, collider-free guides, dummy contract, hidden result panel.");
+    }
+
     public static void Run()
     {
         EditorSceneManager.OpenScene("Assets/Scenes/FightingPort.unity");
         var content = GameObject.Find("FightingPortContent").transform;
-        var originalTransforms = content.GetComponentsInChildren<Transform>(true)
+        string[] interactionNames = { "PortOrigin", "Opponent", "HandPanel", "HandPanelLabel", "FightingStatus", "EntryInstruction", "EntryArrows", "Entry", "ArenaFloor" };
+        var originalTransforms = content.GetComponentsInChildren<Transform>(true).Where(t => interactionNames.Contains(t.name))
             .Select(t => (transform: t, matrix: t.localToWorldMatrix)).ToArray();
         var colliders = content.GetComponentsInChildren<Collider>(true).Select(c => c.GetInstanceID()).OrderBy(id => id).ToArray();
         FightingTrainingCoopArt.Apply(content);
@@ -27,6 +59,7 @@ internal static class FightingCoopArtVerify
         var panel = content.Find("HandPanelLabel").GetComponent<TextMesh>();
         foreach (var text in content.GetComponentsInChildren<TextMesh>(true))
         {
+            Require(text.GetComponent<Renderer>().sharedMaterial.shader.name == "GUI/Depth Text Shader", "Text must respect depth: " + text.name);
             Require(text.transform.lossyScale.x > 0 && text.transform.lossyScale.y > 0 && text.transform.lossyScale.z > 0, "Negative text scale");
             Require(text.name.EndsWith("StartLabel") || Vector3.Dot(text.transform.forward, Vector3.forward) > .99f, "Text facing wrong way: " + text.name);
             foreach (char character in text.text.Where(c => c != '\n'))
@@ -47,6 +80,8 @@ internal static class FightingCoopArtVerify
         status.text = "SHARED CHECKPOINT 2/3\nBOTH SWIPE YOUR READY PLATE\nTHEN SWAP BLOCK / COUNTER ROLES";
         Capture("11-checkpoint", new Vector3(-.9f, 1.55f, 8.7f), new Vector3(0, 3.45f, 13.3f));
         var plate = content.Find("HandPanel");
+        plate.GetComponent<Renderer>().enabled = true;
+        panel.GetComponent<Renderer>().enabled = true;
         plate.position = new Vector3(0, 1.4f, 9.2f);
         panel.transform.position = plate.position + new Vector3(0, 0, -.09f);
         panel.text = "SWIPE TO\nREADY";

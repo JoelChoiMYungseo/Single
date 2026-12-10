@@ -34,7 +34,7 @@ public static class SamuraiCoopArt
         {
             var status = arena.Find("DojoBoard_" + i + "/SamuraiStatus_" + i);
             if (status == null) throw new InvalidOperationException("Missing SamuraiStatus_" + i);
-            StyleText(status.GetComponent<TextMesh>(), textMaterial, .55f);
+            StyleText(status.GetComponent<TextMesh>(), textMaterial, .85f);
             var backing = status.parent.Find("BoardBacking");
             if (backing == null) throw new InvalidOperationException("Missing status backing " + i);
             backing.localScale = new Vector3(6.25f,1.48f,.12f);
@@ -43,7 +43,7 @@ public static class SamuraiCoopArt
 
         Board(root, "SamuraiSwordGuide", new Vector3(-4.10f,1.67f,1.45f), -68,
             new Vector2(3.35f,1.23f),
-            "TWO PLAYERS - ONE TEAM\nGOLD SHIELD THEN CYAN CORE\nSWAP ROLES BETWEEN WAVES", wood, gold, textMaterial, .043f);
+            "TWO PLAYERS - ONE TEAM\nGOLD SHIELD THEN CYAN CORE\nSWAP ROLES BETWEEN WAVES", wood, gold, textMaterial, .037f);
         Board(root, "SamuraiCoopGuide", new Vector3(7.05f,1.90f,7.17f), 180,
             new Vector2(5.8f,1.50f),
             "GOLD: BREAK THE SHIELD\nCYAN: CUT THE EXPOSED CORE\nSWAP ROLES AFTER EACH WAVE", wood, gold, textMaterial, .057f);
@@ -51,7 +51,7 @@ public static class SamuraiCoopArt
         var help = MakeText(arena, "SamuraiHelp",
             "WAITING FOR YOUR PARTNER\nTWO PLAYERS NEED TO BE READY\nSHARED CHECKPOINT AND RETRY",
             new Vector3(-7.05f,1.90f,7.30f), Quaternion.Euler(0,180,0), .062f, textMaterial);
-        StyleText(help, textMaterial, .55f);
+        StyleText(help, textMaterial, .85f);
         Backing(root, "SamuraiHelpBacking", new Vector3(-7.05f,1.90f,7.20f),
             Quaternion.Euler(0,180,0), new Vector2(6.25f,1.48f), wood, gold);
 
@@ -71,11 +71,6 @@ public static class SamuraiCoopArt
             StateVisual(arena,"SamuraiCoopShield_"+i,"CoopShield");
             StateVisual(arena,"SamuraiCoopCore_"+i,"CoopCore");
         }
-        // Permanent backings sit behind the code-owned moving labels at z7.52.
-        Box(root, "PowerLabelBacking", new Vector3(-3.7f,1.4f,7.43f), new Vector3(3.06f,.63f,.08f), wood);
-        Box(root, "ReachLabelBacking", new Vector3(3.7f,1.4f,7.43f), new Vector3(3.06f,.63f,.08f), wood);
-        Box(root, "PowerLabelAccent", new Vector3(-3.7f,1.10f,7.49f), new Vector3(3.06f,.045f,.02f), amber);
-        Box(root, "ReachLabelAccent", new Vector3(3.7f,1.10f,7.49f), new Vector3(3.06f,.045f,.02f), cyan);
         foreach (string key in new[] { "Power", "Reach" })
         {
             var label = arena.Find("Samurai" + key + "Label");

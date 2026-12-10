@@ -44,6 +44,54 @@ public static class SamuraiCoopRelease
             throw new InvalidOperationException("Final native asset-bundle build report failed.");
     }
 
+    [Serializable]
+    private sealed class PlatformEvidence
+    {
+        public string platform;
+        public string result;
+        public int errors;
+        public int warnings;
+        public string scene;
+        public string bundle;
+        public string source;
+    }
+
+    [Serializable]
+    private sealed class PlatformEvidenceList { public PlatformEvidence[] reports; }
+
+    public static void AuditNativePlatforms()
+    {
+        if(Path.GetFileName(Project)!="SamuraiCoopVerify" || Application.unityVersion!="6000.1.9f1")
+            throw new InvalidOperationException("Use the isolated pinned editor.");
+        EditorSceneManager.OpenScene(ScenePath);
+        var content=GameObject.Find("SamuraiCoopArt");
+        if(!content) throw new InvalidOperationException("Missing final cooperative art.");
+        var script=AssetDatabase.LoadAssetAtPath<TextAsset>(ScriptPath);
+        if(!script || script.text!=ComposeSource()) throw new InvalidOperationException("Final source differs.");
+        var evidence=new List<PlatformEvidence>();
+        foreach(var platform in new[]{BuildTarget.StandaloneWindows64,BuildTarget.Android})
+        {
+            string directory=Path.Combine(Project,"TempSamuraiCoopSDK","NativePlatformAudit",platform.ToString());
+            Directory.CreateDirectory(directory);
+            string bundle=platform==BuildTarget.Android ? "samurai_android_audit" : "samurai_windows_audit";
+            var builds=new[]{new AssetBundleBuild{assetBundleName=bundle,assetNames=new[]{ScenePath}}};
+            var manifest=BuildPipeline.BuildAssetBundles(directory,builds,BuildAssetBundleOptions.ChunkBasedCompression,platform);
+            var report=BuildReport.GetLatestReport();
+            if(!manifest || report==null) throw new InvalidOperationException("Missing native platform report "+platform);
+            var summary=report.summary;
+            evidence.Add(new PlatformEvidence{
+                platform=platform.ToString(),result=summary.result.ToString(),errors=(int)summary.totalErrors,
+                warnings=(int)summary.totalWarnings,scene=ScenePath,bundle=Path.Combine(directory,bundle),
+                source="Independent native bundle build of the final saved cooperative scene; SDK ZIP audited separately."
+            });
+            if(summary.result!=BuildResult.Succeeded || summary.totalErrors!=0)
+                throw new InvalidOperationException("Native platform audit failed "+platform);
+            Debug.Log("[Samurai Coop] NATIVE PLATFORM PASS "+platform+" errors="+summary.totalErrors+" warnings="+summary.totalWarnings);
+        }
+        File.WriteAllText(Path.Combine(Output,"native-platform-reports.json"),
+            JsonUtility.ToJson(new PlatformEvidenceList{reports=evidence.ToArray()},true));
+    }
+
     public static string ComposeSource()
     {
         return File.ReadAllText(Path.Combine(Application.dataPath,"Port/HandHit.txt")) + "\n" +

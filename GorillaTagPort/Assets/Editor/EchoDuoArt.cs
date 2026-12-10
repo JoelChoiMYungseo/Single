@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -21,7 +22,7 @@ public static class EchoDuoArt
         var runnerColor = Material("DuoRunnerAmber", new Color32(255, 184, 73, 255));
 
         UpdateText(cave.Find("EntryTitle"), "ECHO / TWO TO ESCAPE");
-        UpdateText(content.Find("EntryInstruction"), "TWO PLAYERS / SHARED CHECKPOINTS");
+        UpdateText(content.Find("EntryInstruction"), "PULSES ATTRACT THE HUNTER");
         foreach (string obsolete in new[] { "EchoEntryGuide", "EchoRecoveryGuide" })
         {
             var label = cave.Find(obsolete);
@@ -34,7 +35,7 @@ public static class EchoDuoArt
         content.Find("EntryInstruction").localPosition = new Vector3(0, 3.95f, 5.3f);
         content.Find("EchoStatus").localPosition = new Vector3(0, 3.05f, 5.3f);
 
-        Panel(content.Find("EchoStatus"), "EchoStatusBacking", new Vector2(3.8f, 1.02f), backing);
+        Panel(content.Find("EchoStatus"), "EchoStatusBacking", new Vector2(3.8f, .72f), backing);
         for (int slot = 1; slot <= 2; slot++)
         {
             var role = Require(content, "EchoRole" + slot);
@@ -44,10 +45,10 @@ public static class EchoDuoArt
             label.anchor = TextAnchor.MiddleCenter;
             label.characterSize = 1;
             label.lineSpacing = 1.12f;
-            role.localPosition = new Vector3(slot == 1 ? -2.15f : 2.15f, 1.65f, 5.55f);
+            role.localPosition = new Vector3(slot == 1 ? -2.15f : 2.15f, 2.05f, 5.55f);
             role.localScale = Vector3.one * .024f;
             SetFont(label);
-            Panel(role, "EchoRoleBacking", new Vector2(3.4f, 1.02f), backing);
+            Panel(role, "EchoRoleBacking", new Vector2(3.4f, .72f), backing);
         }
 
         for (int stage = 1; stage <= 3; stage++)
@@ -61,7 +62,7 @@ public static class EchoDuoArt
             if (stage > 1)
                 Label(presentation, "EchoCallerSign_" + stage,
                     new Vector3(caller.localPosition.x, 2.7f, caller.localPosition.z + .75f),
-                    "S" + stage + " / CALLER\nSTAND ON CYAN / PULSE\nRIGHT HAND REVEALS THE WAY", callerColor, backing);
+                    "S" + stage + " / CALLER\nRIGHT HAND: PULSE IN CYAN\nPULSES ALSO ATTRACT THE HUNTER", callerColor, backing);
             Label(presentation, "EchoSwitchSign_" + stage,
                 new Vector3(safety.localPosition.x, 2.25f, safety.localPosition.z + .35f),
                 "S" + stage + " / RUNNER\nAMBER SAFETY SWITCH\nTOUCH WITH EITHER HAND", runnerColor, backing);
@@ -105,7 +106,20 @@ public static class EchoDuoArt
     private static void SetFont(TextMesh text)
     {
         text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.GetComponent<Renderer>().sharedMaterial = text.font.material;
+        text.fontSize = 48;
+        text.font.RequestCharactersInTexture(new string(Enumerable.Range(32, 95).Select(i => (char)i).ToArray()), 48);
+        const string path = Folder + "/EchoDuoDepthText.mat";
+        var shader = Shader.Find("GUI/Depth Text Shader");
+        if (shader == null) throw new InvalidOperationException("SDK depth text shader is missing.");
+        var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (material == null)
+        {
+            material = new Material(shader) { name = "EchoDuoDepthText" };
+            AssetDatabase.CreateAsset(material, path);
+        }
+        material.mainTexture = text.font.material.mainTexture;
+        text.GetComponent<Renderer>().sharedMaterial = material;
+        EditorUtility.SetDirty(material);
     }
 
     private static void Label(Transform parent, string name, Vector3 position, string message,

@@ -130,6 +130,14 @@ public static class PlungerCoopRelease
     private static void CaptureReport(string message,string stack,LogType type)
     {
         if (message.Contains("Build Finished")) SaveReport("observed");
+        if (message.Contains("Building Android Asset bundle")) PreserveNativeReport("StandaloneWindows64");
+        if (message.Contains("Creating package.json file")) PreserveNativeReport("Android");
+    }
+    private static void PreserveNativeReport(string platform)
+    {
+        SaveReport("completed-"+platform);
+        string path=Path.Combine(Project,"Library/LastBuild.buildreport");
+        if (File.Exists(path)) File.Copy(path,Path.Combine(Output,"native-"+platform+".buildreport"),true);
     }
     private static void SaveReport(string suffix)
     {

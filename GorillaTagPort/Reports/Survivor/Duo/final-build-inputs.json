@@ -1,0 +1,37 @@
+[
+  {
+    "path": "Assets/Port/HandHit.txt",
+    "sha256": "7d1409cbd257660f00154eb3a2142ebf3d8e26c4e50d7a6b57fe8d622658aa6c",
+    "verification_copy_exact": true
+  },
+  {
+    "path": "Assets/Port/MultiplayerCommon.txt",
+    "sha256": "3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a",
+    "verification_copy_exact": true
+  },
+  {
+    "path": "Assets/Port/SurvivorDuo/SurvivorDuo.txt",
+    "sha256": "a5100f1efaf6b1db0de1d8844af968710ecd4a59f2f7f19499fa5aec716cec28",
+    "verification_copy_exact": true
+  },
+  {
+    "path": "Assets/Editor/SurvivorDuo/SurvivorDuoRelease.cs",
+    "sha256": "0c9675c2fb8ac7b9adb69acfd1fdd8fe2d56578f940c336e8a744224a4db8e7e",
+    "verification_copy_exact": true
+  },
+  {
+    "path": "Assets/Editor/SurvivorArena/SurvivorDuoArt.cs",
+    "sha256": "f57314733744fb62ad6392810e44b8809d4b2661ed5d0b127b2b8e2abb74a6a7",
+    "verification_copy_exact": true
+  },
+  {
+    "path": "Assets/Editor/SurvivorArena/SurvivorArenaArt.cs",
+    "sha256": "f523b3edacdc857e4c59e3741c19160a4c54d9945eff9749e459464feae88ad1",
+    "verification_copy_exact": true
+  },
+  {
+    "path": "Assets/Shaders/3DText_WithCulling.shader",
+    "sha256": "94f195ae1b54e7a6563e53d7e807ca30f3bc34de0fd70e3e937134376ac3ad8c",
+    "verification_copy_exact": true
+  }
+]

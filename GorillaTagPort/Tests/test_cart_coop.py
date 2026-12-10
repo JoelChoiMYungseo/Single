@@ -2,6 +2,9 @@
 from pathlib import Path
 import importlib.util
 import math
+import os
+from zipfile import ZipFile
+import json
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -9,6 +12,9 @@ spec=importlib.util.spec_from_file_location('cart_network_fixture',ROOT/'Tests/t
 fixture=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fixture)
 fixture.SOURCE='\n'.join((ROOT/'Assets/Port'/f).read_text(encoding='utf-8-sig') for f in ('HandHit.txt','MultiplayerCommon.txt','CartCoop/CartCoop.txt'))+'\nlocal Cart=Coop'
+if os.environ.get('CART_COOP_PACKAGE'):
+    with ZipFile(os.environ['CART_COOP_PACKAGE']) as archive:
+        fixture.SOURCE=json.loads(archive.read('package.json'))['customGamemodeScript']+'\nlocal Cart=Coop'
 fixture.MOCK+=r'''
 function create(name,x,y,z)
  local o={position=Vec3.new(100+x,y,200+z),visible=true,collision=true,text=''}
@@ -170,7 +176,10 @@ class CooperativeTests(unittest.TestCase):
     def test_fall_timeout_and_partner_return_keep_checkpoint(self):
         room=Room(2); room.join(); room.ready_pair(); room.open_route(); room.carry()
         room.ready_pair()
-        room.move(room.driver(),0,-4,25); room.step(4)
+        room.move(room.driver(),0,-4,25); room.step(.6)
+        self.assertEqual(room.view().phase,5)
+        self.assertTrue(all(position[1]>0 for position in room.world.values()))
+        room.step(3.4)
         self.assertEqual(room.view().phase,1)
         self.assertEqual(room.view().done,1)
         room.ready_pair(); room.step(79)

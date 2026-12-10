@@ -1,0 +1,1869 @@
+{
+  "version": "1.4.0-coop-qa",
+  "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Samurai-1.4.0-coop-qa\\SamuraiPort.zip",
+  "bytes": 999776,
+  "sha256": "2d843870adc1e6633f4ba9fd0f790bb0a60dc7d64a13d738c1166f50dc2e0564",
+  "platforms": {
+    "SamuraiPort_win64": {
+      "bytes": 481949,
+      "sha256": "cedbcd196d42d7ed94757c405622b1fb638ed04df383d3374a8fa31e6efa833c",
+      "names": [
+        "AccessDoorPlaceholder",
+        "Bamboo",
+        "BambooDark",
+        "BambooJoint",
+        "BambooLight",
+        "BoardBacking",
+        "Border",
+        "Brass",
+        "Courtyard",
+        "DojoBoard_1",
+        "DojoBoard_2",
+        "DojoBoard_3",
+        "DojoBoard_4",
+        "DojoBoard_5",
+        "Entry",
+        "GateWing",
+        "LeafLight",
+        "Leaves",
+        "MapRoot",
+        "Paper",
+        "PortOrigin",
+        "ReadyCircle_1",
+        "ReadyCircle_2",
+        "RearSill",
+        "RearWall",
+        "RoofEdge",
+        "RoofRib",
+        "RoofShadow",
+        "RoofSlate",
+        "SamuraiApproach",
+        "SamuraiApproachEdging",
+        "SamuraiCoopArt",
+        "SamuraiCoopBlade_1",
+        "SamuraiCoopBlade_2",
+        "SamuraiCoopCore_1",
+        "SamuraiCoopCore_2",
+        "SamuraiCoopCore_3",
+        "SamuraiCoopGuide",
+        "SamuraiCoopGuideBacking",
+        "SamuraiCoopReadyLabel_1",
+        "SamuraiCoopReadyLabel_2",
+        "SamuraiCoopShield_1",
+        "SamuraiCoopShield_2",
+        "SamuraiCoopShield_3",
+        "SamuraiCourtyardInlay",
+        "SamuraiDojoPlaster",
+        "SamuraiDojoTrim",
+        "SamuraiDojoWindows",
+        "SamuraiEntrancePosts",
+        "SamuraiEntranceRoof",
+        "SamuraiEntryArrows",
+        "SamuraiGardenBeds",
+        "SamuraiGardenStones",
+        "SamuraiGrove",
+        "SamuraiHelp",
+        "SamuraiHelpBacking",
+        "SamuraiMoon",
+        "SamuraiPortContent",
+        "SamuraiPowerLabel",
+        "SamuraiPowerPad",
+        "SamuraiReachLabel",
+        "SamuraiReachPad",
+        "SamuraiRearPosts",
+        "SamuraiRearRoof",
+        "SamuraiSpirit_1",
+        "SamuraiSpirit_10",
+        "SamuraiSpirit_2",
+        "SamuraiSpirit_3",
+        "SamuraiSpirit_4",
+        "SamuraiSpirit_5",
+        "SamuraiSpirit_6",
+        "SamuraiSpirit_7",
+        "SamuraiSpirit_8",
+        "SamuraiSpirit_9",
+        "SamuraiStatus_1",
+        "SamuraiStatus_2",
+        "SamuraiStatus_3",
+        "SamuraiStatus_4",
+        "SamuraiStatus_5",
+        "SamuraiSwordGuide",
+        "SamuraiSwordGuideBacking",
+        "SamuraiUpperRoof",
+        "SideWall",
+        "Sill",
+        "Skybox",
+        "Timber",
+        "Vermilion",
+        "VermilionLight",
+        "Wood"
+      ],
+      "renderers": {
+        "RearSill": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiLacquer",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Vermilion": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiVermilion",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "RoofShadow": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiRoofShadow",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "RoofRib": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiRoofRib",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiStatus_5": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "Brass": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiBrass",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiPowerPad": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiPower",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopGuide": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "Leaves": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiBambooLeaf",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "BoardBacking": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SignWood",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "ReadyCircle_1": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "PowerGold",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "GateWing": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiStone",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Paper": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiLanternPaper",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Wood": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SignWood",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCourtyardInlay": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiParchment",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "RoofEdge": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiRoofEdge",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopCore_1": {
+          "enabled": false,
+          "materials": [
+            {
+              "material": "CoopCore",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "RoofSlate": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiRoofSlate",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Border": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SignGold",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "VermilionLight": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiVermilionLight",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopBlade_2": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiSteel",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiStatus_4": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiEntryArrows": {
+          "enabled": false,
+          "materials": [
+            {
+              "material": "SamuraiArrow",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiApproachEdging": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiApproachEdging",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiDojoTrim": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiDojoTrim",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "ReadyCircle_2": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "ReachBlue",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopBlade_1": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiSteel",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiSpirit_5": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiWisp",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Sill": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiLacquer",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Timber": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiTimberBeam",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiSpirit_7": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiWisp",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiMoon": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiMoon",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiSpirit_1": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiWisp",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiReachLabel": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiSwordGuide": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiSpirit_3": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiWisp",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Entry": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiCourtyard",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiSpirit_4": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiWisp",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopReadyLabel_1": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SideWall": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiStone",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiSpirit_2": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiWisp",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "RearWall": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiStone",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiReachPad": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiReach",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Courtyard": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiCourtyard",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopShield_3": {
+          "enabled": false,
+          "materials": [
+            {
+              "material": "CoopShield",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiSpirit_9": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiOni",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "BambooDark": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiBambooDark",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Bamboo": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiBambooStem",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopCore_3": {
+          "enabled": false,
+          "materials": [
+            {
+              "material": "CoopCore",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiPowerLabel": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiSpirit_8": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiOni",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiGardenStones": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiGardenStone",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "LeafLight": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiBambooLeafLight",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiGardenBeds": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiGardenEarth",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiHelp": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiCoopShield_2": {
+          "enabled": false,
+          "materials": [
+            {
+              "material": "CoopShield",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "BambooJoint": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiBambooJoint",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopShield_1": {
+          "enabled": false,
+          "materials": [
+            {
+              "material": "CoopShield",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "BambooLight": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiBambooLight",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiStatus_3": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiStatus_2": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiDojoPlaster": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiDojoPlaster",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiDojoWindows": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiDojoWindow",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiStatus_1": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiCoopReadyLabel_2": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiCoopCore_2": {
+          "enabled": false,
+          "materials": [
+            {
+              "material": "CoopCore",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiApproach": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiApproachStone",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiSpirit_10": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiOni",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Skybox": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "Bobbie/Outer",
+              "shader": "Bobbie/Outer"
+            }
+          ]
+        },
+        "SamuraiSpirit_6": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiWisp",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        }
+      },
+      "text_fonts": {
+        "SamuraiStatus_5": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.8500000238418579
+        },
+        "SamuraiCoopGuide": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 1.0
+        },
+        "SamuraiStatus_4": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.8500000238418579
+        },
+        "SamuraiReachLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.7200000286102295
+        },
+        "SamuraiSwordGuide": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 1.0
+        },
+        "SamuraiCoopReadyLabel_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 1.0
+        },
+        "SamuraiPowerLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.7200000286102295
+        },
+        "SamuraiHelp": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.8500000238418579
+        },
+        "SamuraiStatus_3": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.8500000238418579
+        },
+        "SamuraiStatus_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.8500000238418579
+        },
+        "SamuraiStatus_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.8500000238418579
+        },
+        "SamuraiCoopReadyLabel_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 1.0
+        }
+      },
+      "texts": [
+        "",
+        "GOLD: BREAK THE SHIELD\nCYAN: CUT THE EXPOSED CORE\nSWAP ROLES AFTER EACH WAVE",
+        "",
+        "+32 cm REACH",
+        "TWO PLAYERS - ONE TEAM\nGOLD SHIELD THEN CYAN CORE\nSWAP ROLES BETWEEN WAVES",
+        "PLAYER 1\nREADY",
+        "+1 POWER",
+        "WAIT FOR YOUR PARTNER\nGOLD SHIELD THEN BLUE CORE\nSWAP ROLES BETWEEN WAVES",
+        "",
+        "",
+        "SAMURAI BAMBOO CO-OP\nBOTH ENTER READY CIRCLES",
+        "PLAYER 2\nREADY"
+      ],
+      "meshes": {
+        "CoopCore": {
+          "vertices": 80,
+          "triangles": 32
+        },
+        "CoopShield": {
+          "vertices": 816,
+          "triangles": 480
+        },
+        "SamuraiApproach": {
+          "vertices": 312,
+          "triangles": 156
+        },
+        "SamuraiApproachEdging": {
+          "vertices": 480,
+          "triangles": 240
+        },
+        "SamuraiCourtyardInlay": {
+          "vertices": 480,
+          "triangles": 240
+        },
+        "SamuraiDojoTrim": {
+          "vertices": 1560,
+          "triangles": 780
+        },
+        "SamuraiDojoWindows": {
+          "vertices": 120,
+          "triangles": 60
+        },
+        "SamuraiEntryArrows": {
+          "vertices": 144,
+          "triangles": 72
+        },
+        "SamuraiGardenBeds": {
+          "vertices": 48,
+          "triangles": 24
+        },
+        "SamuraiGardenStones": {
+          "vertices": 2040,
+          "triangles": 680
+        },
+        "SamuraiOni": {
+          "vertices": 716,
+          "triangles": 340
+        },
+        "SamuraiPowerCircle": {
+          "vertices": 88,
+          "triangles": 80
+        },
+        "SamuraiReachCircle": {
+          "vertices": 88,
+          "triangles": 80
+        },
+        "SamuraiWaveBlade": {
+          "vertices": 224,
+          "triangles": 184
+        },
+        "SamuraiWisp": {
+          "vertices": 508,
+          "triangles": 220
+        },
+        "ReadyRing": {
+          "vertices": 96,
+          "triangles": 96
+        },
+        "Combined Mesh (root: scene) 3": {
+          "vertices": 16656,
+          "triangles": 9310
+        },
+        "Combined Mesh (root: scene) 2": {
+          "vertices": 8068,
+          "triangles": 4660
+        },
+        "Combined Mesh (root: scene) 4": {
+          "vertices": 10744,
+          "triangles": 7160
+        },
+        "Combined Mesh (root: scene)": {
+          "vertices": 35496,
+          "triangles": 11988
+        },
+        "Combined Mesh (root: scene) 6": {
+          "vertices": 5414,
+          "triangles": 4298
+        },
+        "Combined Mesh (root: scene) 5": {
+          "vertices": 928,
+          "triangles": 500
+        }
+      }
+    },
+    "SamuraiPort_android": {
+      "bytes": 505142,
+      "sha256": "3b66ff8046973d123ff888c59ca79edaddca01020437659a14e5d7c5aa3f2077",
+      "names": [
+        "AccessDoorPlaceholder",
+        "Bamboo",
+        "BambooDark",
+        "BambooJoint",
+        "BambooLight",
+        "BoardBacking",
+        "Border",
+        "Brass",
+        "Courtyard",
+        "DojoBoard_1",
+        "DojoBoard_2",
+        "DojoBoard_3",
+        "DojoBoard_4",
+        "DojoBoard_5",
+        "Entry",
+        "GateWing",
+        "LeafLight",
+        "Leaves",
+        "MapRoot",
+        "Paper",
+        "PortOrigin",
+        "ReadyCircle_1",
+        "ReadyCircle_2",
+        "RearSill",
+        "RearWall",
+        "RoofEdge",
+        "RoofRib",
+        "RoofShadow",
+        "RoofSlate",
+        "SamuraiApproach",
+        "SamuraiApproachEdging",
+        "SamuraiCoopArt",
+        "SamuraiCoopBlade_1",
+        "SamuraiCoopBlade_2",
+        "SamuraiCoopCore_1",
+        "SamuraiCoopCore_2",
+        "SamuraiCoopCore_3",
+        "SamuraiCoopGuide",
+        "SamuraiCoopGuideBacking",
+        "SamuraiCoopReadyLabel_1",
+        "SamuraiCoopReadyLabel_2",
+        "SamuraiCoopShield_1",
+        "SamuraiCoopShield_2",
+        "SamuraiCoopShield_3",
+        "SamuraiCourtyardInlay",
+        "SamuraiDojoPlaster",
+        "SamuraiDojoTrim",
+        "SamuraiDojoWindows",
+        "SamuraiEntrancePosts",
+        "SamuraiEntranceRoof",
+        "SamuraiEntryArrows",
+        "SamuraiGardenBeds",
+        "SamuraiGardenStones",
+        "SamuraiGrove",
+        "SamuraiHelp",
+        "SamuraiHelpBacking",
+        "SamuraiMoon",
+        "SamuraiPortContent",
+        "SamuraiPowerLabel",
+        "SamuraiPowerPad",
+        "SamuraiReachLabel",
+        "SamuraiReachPad",
+        "SamuraiRearPosts",
+        "SamuraiRearRoof",
+        "SamuraiSpirit_1",
+        "SamuraiSpirit_10",
+        "SamuraiSpirit_2",
+        "SamuraiSpirit_3",
+        "SamuraiSpirit_4",
+        "SamuraiSpirit_5",
+        "SamuraiSpirit_6",
+        "SamuraiSpirit_7",
+        "SamuraiSpirit_8",
+        "SamuraiSpirit_9",
+        "SamuraiStatus_1",
+        "SamuraiStatus_2",
+        "SamuraiStatus_3",
+        "SamuraiStatus_4",
+        "SamuraiStatus_5",
+        "SamuraiSwordGuide",
+        "SamuraiSwordGuideBacking",
+        "SamuraiUpperRoof",
+        "SideWall",
+        "Sill",
+        "Skybox",
+        "Timber",
+        "Vermilion",
+        "VermilionLight",
+        "Wood"
+      ],
+      "renderers": {
+        "RearSill": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiLacquer",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Vermilion": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiVermilion",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "RoofShadow": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiRoofShadow",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "RoofRib": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiRoofRib",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiStatus_5": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "Brass": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiBrass",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiPowerPad": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiPower",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopGuide": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "Leaves": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiBambooLeaf",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "BoardBacking": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SignWood",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "ReadyCircle_1": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "PowerGold",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "GateWing": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiStone",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Paper": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiLanternPaper",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Wood": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SignWood",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCourtyardInlay": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiParchment",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "RoofEdge": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiRoofEdge",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopCore_1": {
+          "enabled": false,
+          "materials": [
+            {
+              "material": "CoopCore",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "RoofSlate": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiRoofSlate",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Border": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SignGold",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "VermilionLight": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiVermilionLight",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopBlade_2": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiSteel",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiStatus_4": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiEntryArrows": {
+          "enabled": false,
+          "materials": [
+            {
+              "material": "SamuraiArrow",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiApproachEdging": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiApproachEdging",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiDojoTrim": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiDojoTrim",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "ReadyCircle_2": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "ReachBlue",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopBlade_1": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiSteel",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiSpirit_5": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiWisp",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Sill": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiLacquer",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Timber": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiTimberBeam",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiSpirit_7": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiWisp",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiMoon": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiMoon",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiSpirit_1": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiWisp",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiReachLabel": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiSwordGuide": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiSpirit_3": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiWisp",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Entry": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiCourtyard",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiSpirit_4": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiWisp",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopReadyLabel_1": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SideWall": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiStone",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiSpirit_2": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiWisp",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "RearWall": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiStone",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiReachPad": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiReach",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Courtyard": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiCourtyard",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopShield_3": {
+          "enabled": false,
+          "materials": [
+            {
+              "material": "CoopShield",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiSpirit_9": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiOni",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "BambooDark": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiBambooDark",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Bamboo": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiBambooStem",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopCore_3": {
+          "enabled": false,
+          "materials": [
+            {
+              "material": "CoopCore",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiPowerLabel": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiSpirit_8": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiOni",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiGardenStones": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiGardenStone",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "LeafLight": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiBambooLeafLight",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiGardenBeds": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiGardenEarth",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiHelp": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiCoopShield_2": {
+          "enabled": false,
+          "materials": [
+            {
+              "material": "CoopShield",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "BambooJoint": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiBambooJoint",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiCoopShield_1": {
+          "enabled": false,
+          "materials": [
+            {
+              "material": "CoopShield",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "BambooLight": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiBambooLight",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiStatus_3": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiStatus_2": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiDojoPlaster": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiDojoPlaster",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiDojoWindows": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiDojoWindow",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiStatus_1": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiCoopReadyLabel_2": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "GuidanceText",
+              "shader": "GUI/Depth Text Shader"
+            }
+          ]
+        },
+        "SamuraiCoopCore_2": {
+          "enabled": false,
+          "materials": [
+            {
+              "material": "CoopCore",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiApproach": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiApproachStone",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "SamuraiSpirit_10": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiOni",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        },
+        "Skybox": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "Bobbie/Outer",
+              "shader": "Bobbie/Outer"
+            }
+          ]
+        },
+        "SamuraiSpirit_6": {
+          "enabled": true,
+          "materials": [
+            {
+              "material": "SamuraiWisp",
+              "shader": "GorillaTag/UberShader"
+            }
+          ]
+        }
+      },
+      "text_fonts": {
+        "SamuraiStatus_5": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.8500000238418579
+        },
+        "SamuraiCoopGuide": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 1.0
+        },
+        "SamuraiStatus_4": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.8500000238418579
+        },
+        "SamuraiReachLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.7200000286102295
+        },
+        "SamuraiSwordGuide": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 1.0
+        },
+        "SamuraiCoopReadyLabel_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 1.0
+        },
+        "SamuraiPowerLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.7200000286102295
+        },
+        "SamuraiHelp": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.8500000238418579
+        },
+        "SamuraiStatus_3": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.8500000238418579
+        },
+        "SamuraiStatus_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.8500000238418579
+        },
+        "SamuraiStatus_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 0.8500000238418579
+        },
+        "SamuraiCoopReadyLabel_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources",
+          "character_size": 1.0
+        }
+      },
+      "texts": [
+        "",
+        "GOLD: BREAK THE SHIELD\nCYAN: CUT THE EXPOSED CORE\nSWAP ROLES AFTER EACH WAVE",
+        "",
+        "+32 cm REACH",
+        "TWO PLAYERS - ONE TEAM\nGOLD SHIELD THEN CYAN CORE\nSWAP ROLES BETWEEN WAVES",
+        "PLAYER 1\nREADY",
+        "+1 POWER",
+        "WAIT FOR YOUR PARTNER\nGOLD SHIELD THEN BLUE CORE\nSWAP ROLES BETWEEN WAVES",
+        "",
+        "",
+        "SAMURAI BAMBOO CO-OP\nBOTH ENTER READY CIRCLES",
+        "PLAYER 2\nREADY"
+      ],
+      "meshes": {
+        "RoofShadow": {
+          "vertices": 618,
+          "triangles": 460
+        },
+        "Timber": {
+          "vertices": 552,
+          "triangles": 276
+        },
+        "Brass": {
+          "vertices": 192,
+          "triangles": 96
+        },
+        "CoopCore": {
+          "vertices": 80,
+          "triangles": 32
+        },
+        "CoopShield": {
+          "vertices": 816,
+          "triangles": 480
+        },
+        "BambooLight": {
+          "vertices": 2982,
+          "triangles": 2322
+        },
+        "VermilionLight": {
+          "vertices": 120,
+          "triangles": 60
+        },
+        "BambooDark": {
+          "vertices": 5294,
+          "triangles": 4238
+        },
+        "BambooJoint": {
+          "vertices": 12816,
+          "triangles": 6408
+        },
+        "SamuraiApproach": {
+          "vertices": 312,
+          "triangles": 156
+        },
+        "SamuraiApproachEdging": {
+          "vertices": 480,
+          "triangles": 240
+        },
+        "SamuraiCourtyardInlay": {
+          "vertices": 480,
+          "triangles": 240
+        },
+        "SamuraiDojoPlaster": {
+          "vertices": 840,
+          "triangles": 420
+        },
+        "SamuraiDojoTrim": {
+          "vertices": 1560,
+          "triangles": 780
+        },
+        "SamuraiDojoWindows": {
+          "vertices": 120,
+          "triangles": 60
+        },
+        "SamuraiEntryArrows": {
+          "vertices": 144,
+          "triangles": 72
+        },
+        "SamuraiGardenBeds": {
+          "vertices": 48,
+          "triangles": 24
+        },
+        "SamuraiGardenStones": {
+          "vertices": 2040,
+          "triangles": 680
+        },
+        "SamuraiMoon": {
+          "vertices": 88,
+          "triangles": 80
+        },
+        "SamuraiOni": {
+          "vertices": 716,
+          "triangles": 340
+        },
+        "SamuraiPowerCircle": {
+          "vertices": 88,
+          "triangles": 80
+        },
+        "SamuraiReachCircle": {
+          "vertices": 88,
+          "triangles": 80
+        },
+        "SamuraiWaveBlade": {
+          "vertices": 224,
+          "triangles": 184
+        },
+        "SamuraiWisp": {
+          "vertices": 508,
+          "triangles": 220
+        },
+        "ReadyRing": {
+          "vertices": 96,
+          "triangles": 96
+        },
+        "Leaves": {
+          "vertices": 27048,
+          "triangles": 9016
+        },
+        "Paper": {
+          "vertices": 48,
+          "triangles": 24
+        },
+        "Vermilion": {
+          "vertices": 72,
+          "triangles": 36
+        },
+        "LeafLight": {
+          "vertices": 7512,
+          "triangles": 2504
+        },
+        "Bamboo": {
+          "vertices": 10142,
+          "triangles": 6772
+        },
+        "RoofRib": {
+          "vertices": 48,
+          "triangles": 24
+        },
+        "RoofSlate": {
+          "vertices": 530,
+          "triangles": 352
+        },
+        "RoofEdge": {
+          "vertices": 336,
+          "triangles": 168
+        }
+      }
+    }
+  },
+  "art_sources": {
+    "Assets/Editor/SamuraiArt/SamuraiCoopArt.cs": "b21e4b924cca9ebba5e0feab33392a89db79d5cf0d7b18617a3669de5983bb2e",
+    "Assets/Port/SamuraiArt/CoopShield.fbx": "e90dae4944f9f5b261e0a3a8ad914fc51a718699b6cda9ea1d23708f0265936a",
+    "Assets/Port/SamuraiArt/CoopCore.fbx": "dc9aeff8b928d550fbf509be00b5ca6e49c31810b3c435dd44c86e866b4a1878"
+  },
+  "source_sha256": "3d0b281b91d1ec47d7f4a772d826379f12796eeb450b0cae36b46cfc7d2d4d0e",
+  "maxPlayers": 2
+}

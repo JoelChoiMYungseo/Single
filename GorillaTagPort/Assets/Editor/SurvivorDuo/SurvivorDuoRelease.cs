@@ -44,6 +44,29 @@ public static class SurvivorDuoRelease
             throw new InvalidOperationException("Final native asset-bundle build report failed.");
     }
 
+    private static bool windowsReportPassed, androidReportPassed;
+
+    private static void CapturePlatformReport(string message, string stack, LogType type)
+    {
+        // The pinned SDK logs these after the previous synchronous BuildAssetBundles returns.
+        if (message != "Building Android Asset bundle..." && message != "Creating package.json file...") return;
+        bool windows = message == "Building Android Asset bundle...";
+        var report = BuildReport.GetLatestReport();
+        if (report == null) return;
+        var summary = report.summary;
+        bool passed = summary.result == BuildResult.Succeeded && summary.totalErrors == 0 &&
+            summary.platform == (windows ? BuildTarget.StandaloneWindows64 : BuildTarget.Android);
+        if (windows) windowsReportPassed = passed;
+        else androidReportPassed = passed;
+        string platform = windows ? "windows" : "android";
+        File.WriteAllText(Path.Combine(Output, "build-report-" + platform + ".json"),
+            "{\"result\":\"" + summary.result + "\",\"errors\":" + summary.totalErrors +
+            ",\"warnings\":" + summary.totalWarnings + ",\"platform\":\"" + summary.platform +
+            "\",\"size\":" + summary.totalSize + ",\"passed\":" + (passed ? "true" : "false") + "}");
+        Debug.Log("[Survivor Duo] PLATFORM REPORT " + platform + " result=" + summary.result +
+            " errors=" + summary.totalErrors + " actual=" + summary.platform);
+    }
+
     public static void BuildAndExport()
     {
         if (!Application.isBatchMode || Application.unityVersion != "6000.1.9f1" ||
@@ -78,7 +101,12 @@ public static class SurvivorDuoRelease
             if ((bool)Call(validator, "HasErrors")) throw new InvalidOperationException(ValidationMessages(validator));
             string errors = (string)Call(exporter, "GetFormattedExportErrors");
             if (!string.IsNullOrWhiteSpace(errors)) throw new InvalidOperationException(errors);
-            Call(exporter, "PackageMap", Path.Combine(Output, "SurvivorPort.zip"));
+            windowsReportPassed = androidReportPassed = false;
+            Application.logMessageReceived += CapturePlatformReport;
+            try { Call(exporter, "PackageMap", Path.Combine(Output, "SurvivorPort.zip")); }
+            finally { Application.logMessageReceived -= CapturePlatformReport; }
+            if (!windowsReportPassed || !androidReportPassed)
+                throw new InvalidOperationException("A platform build report failed or was not captured. Inspect build-report JSON files.");
             Debug.Log("[Survivor Duo] EXPORT COMPLETE " + Output);
         }
         finally

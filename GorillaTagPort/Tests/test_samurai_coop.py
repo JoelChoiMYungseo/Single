@@ -82,6 +82,8 @@ def run():
     assert e.guard==before
     while e.guard>0:swing(r,o.test.duo()[b],e,True)
     assert e.exposed>0
+    assert not o.g.objects.SamuraiSpirit_1.visible
+    assert o.g.objects.SamuraiCoopCore_1.visible
     hp=e.hp
     swing(r,o.test.duo()[b],e,False)
     assert e.hp==hp

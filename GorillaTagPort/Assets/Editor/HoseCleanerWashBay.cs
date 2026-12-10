@@ -80,13 +80,15 @@ internal static class HoseCleanerWashBay
 
         Transform status = RequiredChild(content, "HoseCleanerStatus");
         FormatText(status, .029f, Color.white);
-        Backing(hallInstance, "HoseStatusBacking", status.localPosition, new(4.25f,.72f,.10f));
+        status.GetComponent<TextMesh>().anchor=TextAnchor.LowerCenter;
+        Backing(hallInstance, "HoseStatusBacking", status.localPosition+Vector3.up*.20f, new(4.25f,.60f,.10f));
         Sign(hallInstance, "HoseCleanerWashTitle", "HOSE CLEANER",
-            status.localPosition + new Vector3(0,.62f,0), .070f, Colors["White"]);
+            status.localPosition + new Vector3(0,.78f,0), .060f, Colors["White"]);
         Transform start = RequiredChild(content, "EntryInstruction");
         FormatText(start, .041f, Colors["Jade"]);
         Backing(hallInstance, "HoseStartBacking", start.localPosition, new(3.9f,.30f,.10f));
         bool cooperative = content.Find("HoseReady_1") != null;
+        if(cooperative) start.GetComponent<TextMesh>().text="BOTH ENTER READY ZONES";
         Guide(hallInstance, "HoseRightHandGuide", cooperative
             ? "ONE PLAYER HOLDS THE PUMP\nPARTNER SWEEPS RIGHT HAND\nSWAP ROLES AT THE NEXT PLATE"
             : "RIGHT HAND SWEEP\nAIM AT ROUND PLATES\nPAUSE TO REFILL",
@@ -115,7 +117,7 @@ internal static class HoseCleanerWashBay
         foreach(TextMesh label in content.GetComponentsInChildren<TextMesh>(true))
         {
             label.font=font;
-            label.GetComponent<Renderer>().sharedMaterial=font.material;
+            label.GetComponent<Renderer>().sharedMaterial=FontMaterial(font);
         }
     }
 
@@ -137,9 +139,8 @@ internal static class HoseCleanerWashBay
             Transform pump=RequiredChild(content,"HosePump_"+i);
             SkinModel(pump,"HoseSupplyPump",Vector3.zero);
             Vector3 at=pump.localPosition;
-            Guide(art,"HosePumpGuide_"+i,"PUMP "+(i+1)+" / 5\nHOLD A HAND ON THE GRIP\nYOUR PARTNER CLEANS THE PLATE",
-                at+new Vector3(0,.76f,-.06f),new(2.55f,.72f,.10f));
-            Sign(art,"HosePumpTouch_"+i,"HOLD HERE",at+new Vector3(0,-.30f,-.35f),.025f,Colors["Amber"]);
+            Guide(art,"HosePumpGuide_"+i,"PUMP "+(i+1)+" / 5\nHOLD HAND HERE",
+                at+new Vector3(0,-.50f,-.35f),new(1.15f,.34f,.08f),.018f);
             Transform target=RequiredChild(content,"DirtTarget_"+i);
             Vector3 tag=target.localPosition+new Vector3(0,-.72f,-.23f);
             Backing(art,"HosePlateTagBacking_"+i,tag,new(1.4f,.20f,.08f));
@@ -148,12 +149,10 @@ internal static class HoseCleanerWashBay
             if(station!=null)
             {
                 FormatText(station,.029f,Colors["White"]);
-                Backing(art,"HoseStationStatus_"+i+"Backing",station.localPosition,new(4.25f,.72f,.10f));
+                station.GetComponent<TextMesh>().anchor=TextAnchor.LowerCenter;
+                Backing(art,"HoseStationStatus_"+i+"Backing",station.localPosition+Vector3.up*.20f,new(4.25f,.60f,.10f));
             }
         }
-        Sign(art,"HoseRoleSwap","NEW PLATE = SWAP PUMP / SPRAY",
-            new(0,2.95f,14.6f),.060f,Colors["Amber"]);
-        Backing(art,"HoseRoleSwapBacking",new(0,2.95f,14.6f),new(5.4f,.38f,.10f));
     }
 
     private static void SkinModel(Transform marker,string modelName,Vector3 offset)
@@ -196,7 +195,24 @@ internal static class HoseCleanerWashBay
         label.anchor = TextAnchor.MiddleCenter;
         label.alignment = TextAlignment.Center;
         label.color = color;
-        marker.GetComponent<Renderer>().sharedMaterial = label.font.material;
+        marker.GetComponent<Renderer>().sharedMaterial = FontMaterial(label.font);
+    }
+
+    private static Material FontMaterial(Font font)
+    {
+        const string path=Folder+"/HoseDepthText.mat";
+        Material material=AssetDatabase.LoadAssetAtPath<Material>(path);
+        Shader shader=Shader.Find("GUI/Depth Text Shader");
+        if(shader==null) throw new InvalidOperationException("The official SDK depth text shader is missing.");
+        if(material==null)
+        {
+            material=new Material(shader) {name="HoseDepthText"};
+            AssetDatabase.CreateAsset(material,path);
+        }
+        font.RequestCharactersInTexture(new string(Enumerable.Range(32,95).Select(i=>(char)i).ToArray()),48);
+        material.mainTexture=font.material.mainTexture;
+        EditorUtility.SetDirty(material);
+        return material;
     }
 
     private static void Sign(Transform parent, string name, string value, Vector3 at, float size, Color color)
@@ -212,10 +228,10 @@ internal static class HoseCleanerWashBay
         Object.DestroyImmediate(board.GetComponent<Collider>());
     }
 
-    private static void Guide(Transform parent, string name, string value, Vector3 at, Vector3 size)
+    private static void Guide(Transform parent, string name, string value, Vector3 at, Vector3 size,float fontSize=.028f)
     {
         Backing(parent,name+"Backing",at,size);
-        Sign(parent,name,value,at,.028f,Colors["White"]);
+        Sign(parent,name,value,at,fontSize,Colors["White"]);
     }
 
     private static void StyleResultPanel(Transform content)

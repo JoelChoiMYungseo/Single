@@ -1,0 +1,157 @@
+{
+  "frozen_source_matches_manifest": true,
+  "files": [
+    {
+      "path": "Assets/Port/CartDownhill/Editor/CartCoopArt.cs",
+      "source_sha256": "26c73ec12ee46c8be1c49a059d6a54576a3d0fa40c111b83a5fea878030b6a72",
+      "verification_sha256": "26c73ec12ee46c8be1c49a059d6a54576a3d0fa40c111b83a5fea878030b6a72"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Editor/CartCoopArt.cs.meta",
+      "source_sha256": "b6be81b47bc3628e285fbd59d5087539d731c2d992442ab25423581a18e2f087",
+      "verification_sha256": "b6be81b47bc3628e285fbd59d5087539d731c2d992442ab25423581a18e2f087"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Shaders.meta",
+      "source_sha256": "f134a548b2029b3f562d9f2fd6768e9bf583e0ee6b64b627bcbbb6b3cd811c9c",
+      "verification_sha256": "f134a548b2029b3f562d9f2fd6768e9bf583e0ee6b64b627bcbbb6b3cd811c9c"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes.meta",
+      "source_sha256": "88b5819a24bb0c067fcf48146f37c2de126c76df2b92065436fd1c031c8f095a",
+      "verification_sha256": "88b5819a24bb0c067fcf48146f37c2de126c76df2b92065436fd1c031c8f095a"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Models/CartDownhill.fbx",
+      "source_sha256": "8c5dddf5987c272ba20a5de08b039e289c473357c16fd41e7d46fcf48f11f67f",
+      "verification_sha256": "8c5dddf5987c272ba20a5de08b039e289c473357c16fd41e7d46fcf48f11f67f"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Models/CartDownhill.fbx.meta",
+      "source_sha256": "f0867dc075f5da332a77ff95ae1502bc7146eeb820141c9b2ae862d9cfae8c4f",
+      "verification_sha256": "f0867dc075f5da332a77ff95ae1502bc7146eeb820141c9b2ae862d9cfae8c4f"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Shaders/CartCoopDepthText.shader",
+      "source_sha256": "d924fe0390f3508b1c1501af8b40c1cb32fe9e792dff7ab4cba37e01f1dbf047",
+      "verification_sha256": "d924fe0390f3508b1c1501af8b40c1cb32fe9e792dff7ab4cba37e01f1dbf047"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Shaders/CartCoopDepthText.shader.meta",
+      "source_sha256": "14f1c686cc21ce6084c7bb4f2e9ae15e9bd2196f1ce6aee3e36ada77801a8e7a",
+      "verification_sha256": "14f1c686cc21ce6084c7bb4f2e9ae15e9bd2196f1ce6aee3e36ada77801a8e7a"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopBarrier.asset",
+      "source_sha256": "b812cbc784d0b3d5bee1ac922e1bb55e718eed1e963157b4e494253b410ccce7",
+      "verification_sha256": "b812cbc784d0b3d5bee1ac922e1bb55e718eed1e963157b4e494253b410ccce7"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopBarrier.asset.meta",
+      "source_sha256": "9c3d731016a136965f80dd1a68f7915afba667a97ab265af8e804d99e95913c2",
+      "verification_sha256": "9c3d731016a136965f80dd1a68f7915afba667a97ab265af8e804d99e95913c2"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopReadyPanel.asset",
+      "source_sha256": "76ee081e583af82512bd3dc65aa1a590e7db6476694a68394d8c9aa6d520f7a2",
+      "verification_sha256": "76ee081e583af82512bd3dc65aa1a590e7db6476694a68394d8c9aa6d520f7a2"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopReadyPanel.asset.meta",
+      "source_sha256": "b679b1adc2fe2f7b6a0767386b35810f17d649857bddcc200dea22d0c4425880",
+      "verification_sha256": "b679b1adc2fe2f7b6a0767386b35810f17d649857bddcc200dea22d0c4425880"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopReplayPanel.asset",
+      "source_sha256": "44534c9d87f16001f7d2411e2bb5b272b7cd3b65ddc0ea5230c1262ee15e6bb3",
+      "verification_sha256": "44534c9d87f16001f7d2411e2bb5b272b7cd3b65ddc0ea5230c1262ee15e6bb3"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopReplayPanel.asset.meta",
+      "source_sha256": "6aa5c8ab6f38a9265b07a729101c40c5cb9e7bfb56883399e268d84f41f6204b",
+      "verification_sha256": "6aa5c8ab6f38a9265b07a729101c40c5cb9e7bfb56883399e268d84f41f6204b"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopRouteSwitch.asset",
+      "source_sha256": "a5c168176d7a1539c55eb2285977cf559759768dab50224e4995692b6ed5bd48",
+      "verification_sha256": "a5c168176d7a1539c55eb2285977cf559759768dab50224e4995692b6ed5bd48"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopRouteSwitch.asset.meta",
+      "source_sha256": "48d331dc0c1431870d8bc8441f73c175370fa03724a69eeda277e77dcb583e72",
+      "verification_sha256": "48d331dc0c1431870d8bc8441f73c175370fa03724a69eeda277e77dcb583e72"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopSharedCargo.asset",
+      "source_sha256": "14adaae8ad3429803fecac891a7f37b0df2e4eb62214989121cec50c44f8473b",
+      "verification_sha256": "14adaae8ad3429803fecac891a7f37b0df2e4eb62214989121cec50c44f8473b"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/CoopMeshes/CoopSharedCargo.asset.meta",
+      "source_sha256": "8c0c7c03fc6a3daf532f1a9e8126c8c33565957b7f53bcd00cf4041a6046be96",
+      "verification_sha256": "8c0c7c03fc6a3daf532f1a9e8126c8c33565957b7f53bcd00cf4041a6046be96"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopDepthText.mat",
+      "source_sha256": "fd6b7191835a9da5e257d635e3dbb55e8f6a2c67988e156bc685d556a5033244",
+      "verification_sha256": "fd6b7191835a9da5e257d635e3dbb55e8f6a2c67988e156bc685d556a5033244"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopDepthText.mat.meta",
+      "source_sha256": "648805c141d147f8ca72ce7d06cf354b9ab2d4da34872e94db437463ee628ebf",
+      "verification_sha256": "648805c141d147f8ca72ce7d06cf354b9ab2d4da34872e94db437463ee628ebf"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopFaceColors.mat",
+      "source_sha256": "6fc9ad9216cbc4ee2e0fb7b51c8f2370e67352c7519e4959dd2a83b16d68a3bf",
+      "verification_sha256": "6fc9ad9216cbc4ee2e0fb7b51c8f2370e67352c7519e4959dd2a83b16d68a3bf"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopFaceColors.mat.meta",
+      "source_sha256": "c969a47bb46748980bde7d4d2ae03427346f375aa43077214423bdd88280f0fb",
+      "verification_sha256": "c969a47bb46748980bde7d4d2ae03427346f375aa43077214423bdd88280f0fb"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopOpenerCyan.mat",
+      "source_sha256": "7076eba7b992c146148db2c653b5c33fe482e30537545ff8703c79b755f886a5",
+      "verification_sha256": "7076eba7b992c146148db2c653b5c33fe482e30537545ff8703c79b755f886a5"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopOpenerCyan.mat.meta",
+      "source_sha256": "e51bb3f9fe702841ade4a1c5f3db9aea3b654d8476a493b0644d58bb5ff8ad13",
+      "verification_sha256": "e51bb3f9fe702841ade4a1c5f3db9aea3b654d8476a493b0644d58bb5ff8ad13"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopRunnerGold.mat",
+      "source_sha256": "3318d85ffca22010d689cebd9f99d18d82f094ad0ba28ba1a8e67ca5c98a1f36",
+      "verification_sha256": "3318d85ffca22010d689cebd9f99d18d82f094ad0ba28ba1a8e67ca5c98a1f36"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopRunnerGold.mat.meta",
+      "source_sha256": "592dda663826fbecf07d88edee010193414df04fbabd3382409ad597b9f213cc",
+      "verification_sha256": "592dda663826fbecf07d88edee010193414df04fbabd3382409ad597b9f213cc"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopSignDark.mat",
+      "source_sha256": "136861effd019e1620da05a7493f06de75a92e4503306f1d51aba3a384e545ce",
+      "verification_sha256": "136861effd019e1620da05a7493f06de75a92e4503306f1d51aba3a384e545ce"
+    },
+    {
+      "path": "Assets/Port/CartDownhill/Materials/CoopSignDark.mat.meta",
+      "source_sha256": "20f43cdfbc0f70be8c9bd25d87791369e45c51bf05f4f0658ba882847aa45564",
+      "verification_sha256": "20f43cdfbc0f70be8c9bd25d87791369e45c51bf05f4f0658ba882847aa45564"
+    },
+    {
+      "path": "Tools/CartDownhill/CartCoopArtVerify.cs",
+      "source_sha256": "db07d6585a565794928c8dd67671d1e89cdf632f08edceae1186344b0adc4744",
+      "verification_sha256": null
+    },
+    {
+      "path": "Tools/CartDownhill/verify_coop_art.ps1",
+      "source_sha256": "f21a4a43851edf3843c452023c3125d942616f66e7b3a434976bfd13b766f500",
+      "verification_sha256": null
+    }
+  ],
+  "runtime_assets_match_frozen_art": true,
+  "verification_tools_note": "Tools/ files are art-team verification inputs and are not runtime assets used by the SDK export."
+}

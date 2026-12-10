@@ -12,6 +12,18 @@ def audit(path):
         for name in ('HandHit.txt','MultiplayerCommon.txt','SamuraiCoop/SamuraiCoop.txt'))
     result={'version':'1.4.0-coop-qa','path':str(path.resolve()),'bytes':path.stat().st_size,
         'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'platforms':{}}
+    art_files={
+        'Assets/Editor/SamuraiArt/SamuraiCoopArt.cs':'Assets/Editor/SamuraiCoopArt.cs',
+        'Assets/Port/SamuraiArt/CoopShield.fbx':'Assets/Port/SamuraiArt/CoopShield.fbx',
+        'Assets/Port/SamuraiArt/CoopCore.fbx':'Assets/Port/SamuraiArt/CoopCore.fbx',
+    }
+    result['art_sources']={}
+    for source_file,verified_file in art_files.items():
+        original=ROOT/source_file
+        verified=ROOT.parent/'SamuraiCoopVerify'/verified_file
+        digest=hashlib.sha256(original.read_bytes()).hexdigest()
+        assert hashlib.sha256(verified.read_bytes()).hexdigest()==digest,source_file+' differs from export project'
+        result['art_sources'][source_file]=digest
     with ZipFile(path) as archive:
         assert archive.testzip() is None
         assert sorted(archive.namelist())==sorted(['SamuraiPort_win64','SamuraiPort_android','package.json'])
@@ -45,11 +57,17 @@ def audit(path):
                     t=obj.read();owner=t.m_GameObject.read().m_Name
                     external=''
                     if t.m_Font.m_FileID>0:external=obj.assets_file.externals[t.m_Font.m_FileID-1].path
-                    fonts[owner]={'fileID':t.m_Font.m_FileID,'pathID':t.m_Font.m_PathID,'external':external}
+                    fonts[owner]={'fileID':t.m_Font.m_FileID,'pathID':t.m_Font.m_PathID,'external':external,'character_size':t.m_CharacterSize}
                     texts.append(t.m_Text)
                 elif obj.type.name=='MeshRenderer':
                     value=obj.read()
-                    renderers[value.m_GameObject.read().m_Name]=bool(value.m_Enabled)
+                    materials=[]
+                    for material in value.m_Materials:
+                        if material.m_PathID:
+                            data=material.read()
+                            shader=data.m_Shader.read().m_ParsedForm.m_Name
+                            materials.append({'material':data.m_Name,'shader':shader})
+                    renderers[value.m_GameObject.read().m_Name]={'enabled':bool(value.m_Enabled),'materials':materials}
             required={'PortOrigin','SamuraiCoopArt','SamuraiHelp','SamuraiCoopBlade_1','SamuraiCoopBlade_2',
                 'SamuraiCoopReadyLabel_1','SamuraiCoopReadyLabel_2'}
             required|={f'SamuraiStatus_{i}' for i in range(1,6)}
@@ -60,13 +78,17 @@ def audit(path):
             for name in ('SamuraiHelp','SamuraiStatus_1','SamuraiStatus_2','SamuraiCoopReadyLabel_1','SamuraiCoopReadyLabel_2'):
                 f=fonts[name]
                 assert f['pathID']!=0 and 'unity default resources' in f['external'],(platform,name,f)
+            for name in ('SamuraiHelp','SamuraiStatus_1','SamuraiStatus_2','SamuraiCoopReadyLabel_1','SamuraiCoopReadyLabel_2'):
+                assert all(m['shader']=='GUI/Depth Text Shader' for m in renderers[name]['materials']),(name,renderers[name])
+            for name in ('SamuraiHelp','SamuraiStatus_1','SamuraiStatus_2'):
+                assert fonts[name]['character_size']>=.8,(platform,name,'pre-fix small text remains',fonts[name])
             for name in ('CoopShield','CoopCore'):
                 assert any(name in key and value['triangles']>20 for key,value in meshes.items()),(name,meshes.keys())
             combined='\n'.join(texts)
-            for phrase in ('TWO PLAYERS','BREAK THE SHIELD','CUT THE EXPOSED CORE','ENTER TO READY'):
+            for phrase in ('TWO PLAYERS','BREAK THE SHIELD','CUT THE EXPOSED CORE','BOTH ENTER READY CIRCLES'):
                 assert phrase in combined,(platform,phrase,texts)
             result['platforms'][platform]={'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),
-                'names':sorted(names),'text_fonts':fonts,'texts':texts,'meshes':meshes}
+                'names':sorted(names),'renderers':renderers,'text_fonts':fonts,'texts':texts,'meshes':meshes}
     (path.parent/'package-audit.json').write_text(json.dumps(result,indent=2,ensure_ascii=False),encoding='utf-8')
     return {k:v for k,v in result.items() if k!='platforms'}
 

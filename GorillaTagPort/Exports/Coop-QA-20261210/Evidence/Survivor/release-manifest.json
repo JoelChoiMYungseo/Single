@@ -1,0 +1,60 @@
+{
+  "game": "Survivor Arena",
+  "version": "2.0.0-coop-qa",
+  "status": "release-ready-local",
+  "local_package_ready": true,
+  "maxPlayers": 2,
+  "custom_game_mode": 7,
+  "zip": {
+    "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Survivor-2.0.0-coop-qa\\SurvivorPort.zip",
+    "bytes": 1556159,
+    "sha256": "13807ae0c756668c8c3e4433769880c3e7a27ce5054399f16f0c7e73b9cca844"
+  },
+  "custom_source_sha256": "4dfc2813e8b976e03dd6a5263e2eac5c3024c52607f33f1956cb7f411ff0f539",
+  "art_source_sha256": "f57314733744fb62ad6392810e44b8809d4b2661ed5d0b127b2b8e2abb74a6a7",
+  "rescue_mesh_asset_sha256": "9c0b26dcf7034a16eabd52b5cdb31f9acdf8ecfd8884bf118367e826ed08e1ca",
+  "platform_build_reports": {
+    "windows": {
+      "result": "Succeeded",
+      "errors": 0,
+      "warnings": 0,
+      "platform": "StandaloneWindows64",
+      "size": 694238,
+      "passed": true
+    },
+    "android": {
+      "result": "Succeeded",
+      "errors": 0,
+      "warnings": 0,
+      "platform": "Android",
+      "size": 855012,
+      "passed": true
+    }
+  },
+  "checks": {
+    "zip_crc": true,
+    "exact_packaged_source": true,
+    "two_vm_packaged_input_tests": 6,
+    "official_luau_compile_exit_code": 0,
+    "unity_version": "6000.1.9f1",
+    "sdk_validation_messages": 0,
+    "unity_export_exit_code": 0,
+    "windows_android_unityfs_parsed": true,
+    "font_depth_material_and_required_objects": true,
+    "frozen_art_source_and_copied_generated_assets_match": true
+  },
+  "evidence": {
+    "audit": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Survivor-2.0.0-coop-qa\\package-audit.json",
+    "packaged_tests": "C:\\Users\\USER\\Single\\GorillaTagPort\\Reports\\Survivor\\Duo\\packaged-tests.log",
+    "sdk_export": "C:\\Users\\USER\\Single\\GorillaTagPort\\Reports\\Survivor\\Duo\\sdk-export.log",
+    "build_inputs": "C:\\Users\\USER\\Single\\GorillaTagPort\\Reports\\Survivor\\Duo\\final-build-inputs.json",
+    "art_review": "C:\\Users\\USER\\Single\\GorillaTagPort\\Reports\\Survivor\\ART_REVIEW.md"
+  },
+  "quest_two_headset_verified": false,
+  "external_uploaded": false,
+  "remaining_limits": [
+    "Two real Quest headsets have not been tested.",
+    "Authority migration resumes the latest complete snapshot."
+  ],
+  "build_log_note": "Unity prints Build Finished, Result: Failure for both bundle builds. Reports captured immediately after each synchronous SDK BuildAssetBundles return identify StandaloneWindows64 and Android as Succeeded with zero errors/warnings."
+}

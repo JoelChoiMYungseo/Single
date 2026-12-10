@@ -1,0 +1,14 @@
+GestureGuide=2 PLAYER CO-OP  2.0.0-coop-qa
+CoopStep1=1  BOTH PLAYERS GET READY / Step into your marked zones
+CoopStep2=2  CARRIER PICKS UP / Partner pulls a yellow cheek
+CoopStep3=3  PARTNER CHARGE LASTS 12s / Carrier throws into green
+CoopStep4=4  CLEAR TOGETHER / Both confirm NEXT - swap roles
+07-checkpoint-restored=CHECKPOINT RESTORED / PICK UP YOUR FRIEND AGAIN
+08-shared-progress=SHARED BATTLE 2/4 / FRIEND FIGHTS AUTOMATICALLY
+09-team-clear-replay=TEAM WON ALL THREE ROUNDS / BOTH READY TO PLAY AGAIN
+10-sync-recovery=SYNCING SHARED CHECKPOINT / PLEASE WAIT
+11-missing-object=MAP OBJECT MISSING / SquishyPanel_2 / SAVE LOG AND REJOIN
+12-current-jobs=CARRIER PICKS UP THE PINK BODY / PARTNER GETS READY TO CHARGE
+Depth material=Assets/Shaders/3DText_WithCulling.shader, queue3000, ZTest LEqual, ZWrite Off.
+Role text plane z3.965; backing front z3.98; front clearance .015m.
+Actual rendered role ON/OFF comparison: identical behind, different in front.

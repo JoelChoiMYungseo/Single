@@ -21,6 +21,9 @@ public static class FightingCoopRelease
         public int errors;
         public int warnings;
         public string platform;
+        public int resultValue;
+        public string started;
+        public string ended;
     }
     private const string ScenePath = "Assets/Scenes/FightingPort.unity";
     private const string SourcePath = "Assets/Port/FightingCoop/FightingCoop.txt";
@@ -38,17 +41,49 @@ public static class FightingCoopRelease
     {
         if (Path.GetFileName(Project) != "FightingCoopVerify" || Application.unityVersion != "6000.1.9f1")
             throw new InvalidOperationException("Use the isolated pinned editor.");
+        foreach (string platform in new[] { "StandaloneWindows64", "Android" })
+        {
+            string path = Path.Combine(Output, "native-" + platform + ".buildreport");
+            if (!File.Exists(path)) throw new FileNotFoundException("Missing platform-native report", path);
+            var loaded = UnityEditorInternal.InternalEditorUtility.LoadSerializedFileAndForget(path);
+            BuildReport native = null;
+            foreach (var item in loaded) if (item is BuildReport current) native = current;
+            if (!native || native.summary.platform.ToString() != platform)
+                throw new InvalidOperationException("Incorrect report platform " + platform);
+            SaveSummary(native.summary, "native-build-report-" + platform + "-reloaded.json");
+            if (native.summary.result != BuildResult.Succeeded || native.summary.totalErrors != 0)
+                throw new InvalidOperationException("Native report failed for " + platform);
+        }
         Debug.Log("[Fighting Coop] BuildResult.Succeeded numeric=" + (int)BuildResult.Succeeded);
         var report = BuildReport.GetLatestReport();
         if (report == null) throw new InvalidOperationException("Missing final build report.");
         var summary = report.summary;
         Debug.Log("[Fighting Coop] FINAL BUILD REPORT result=" + summary.result + " errors=" + summary.totalErrors +
             " warnings=" + summary.totalWarnings + " platform=" + summary.platform + " size=" + summary.totalSize);
-        File.WriteAllText(Path.Combine(Output, "native-build-report.json"),
-            JsonUtility.ToJson(new NativeBuildSummary { result = summary.result.ToString(),
-                errors = summary.totalErrors, warnings = summary.totalWarnings, platform = summary.platform.ToString() }, true));
+        SaveSummary(summary, "native-build-report.json");
         if (summary.result != BuildResult.Succeeded || summary.totalErrors != 0)
             throw new InvalidOperationException("Final native asset-bundle build report failed.");
+    }
+
+    private static void SaveSummary(BuildSummary summary, string name)
+    {
+        File.WriteAllText(Path.Combine(Output, name), JsonUtility.ToJson(new NativeBuildSummary {
+            result = summary.result.ToString(), resultValue = (int)summary.result,
+            errors = summary.totalErrors, warnings = summary.totalWarnings, platform = summary.platform.ToString(),
+            started = summary.buildStartedAt.ToUniversalTime().ToString("O"),
+            ended = summary.buildEndedAt.ToUniversalTime().ToString("O") }, true));
+    }
+
+    private static void CapturePlatformReport(string message, string stack, LogType type)
+    {
+        string platform = message.Contains("Building Android Asset bundle") ? "StandaloneWindows64" :
+            (message.Contains("Creating package.json file") ? "Android" : null);
+        if (platform == null) return;
+        var report = BuildReport.GetLatestReport();
+        if (report == null || report.summary.platform.ToString() != platform) return;
+        SaveSummary(report.summary, "native-build-report-" + platform + "-observed.json");
+        string path = Path.Combine(Project, "Library/LastBuild.buildreport");
+        if (File.Exists(path)) File.Copy(path, Path.Combine(Output, "native-" + platform + ".buildreport"), true);
     }
 
     public static void BuildAndExport()
@@ -100,6 +135,7 @@ public static class FightingCoopRelease
         var status = GameObject.Find("FightingStatus").GetComponent<TextMesh>();
         status.text = "TWO PLAYERS - ONE TEAM\nENTER THE GREEN AREA TO JOIN\nBLOCK THEN PARTNER COUNTER";
         GameObject.Find("EntryInstruction").GetComponent<TextMesh>().text = "TWO PLAYERS - ENTER TOGETHER\nAPPROACH THE BLUE DUMMY\nBOTH HANDS TO BLOCK / THEN PUNCH";
+        GameObject.Find("HandPanelLabel").GetComponent<TextMesh>().text = "SWIPE TO\nREADY";
         GameObject.Find("HandPanel").GetComponent<MeshRenderer>().enabled = false;
         GameObject.Find("HandPanelLabel").GetComponent<MeshRenderer>().enabled = false;
         EditorSceneManager.MarkSceneDirty(scene);
@@ -114,6 +150,7 @@ public static class FightingCoopRelease
             throw new InvalidOperationException(ValidationMessages(validator));
         Debug.Log("[Fighting Coop] SDK VALIDATION PASS " + ValidationMessages(validator));
         var exporter = SdkType("MapExporter");
+        Application.logMessageReceived += CapturePlatformReport;
         try
         {
             Call(exporter, "CreateMissingProjectFolders");
@@ -128,6 +165,7 @@ public static class FightingCoopRelease
         }
         finally
         {
+            Application.logMessageReceived -= CapturePlatformReport;
             SdkType("SceneChecker").GetField("disabled", Static).SetValue(null, false);
             EditorSceneManager.OpenScene(ScenePath);
         }

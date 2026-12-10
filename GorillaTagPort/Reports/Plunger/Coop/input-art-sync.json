@@ -1,0 +1,47 @@
+[
+  {
+    "path": "Assets/Port/ArtMeshes/PlungerCoopHoldHand.asset",
+    "source_sha256": "a3bfe5b113261ba7908c4fe74423bfb73fba023abf70e13251f37e04e20c0432",
+    "copy_sha256": "a3bfe5b113261ba7908c4fe74423bfb73fba023abf70e13251f37e04e20c0432"
+  },
+  {
+    "path": "Assets/Port/Materials/PlungerDepthText.mat",
+    "source_sha256": "dbb80ccc8eca3771e1b1763eec9fbcaf0914634fb6b08e6af56d929091a53c61",
+    "copy_sha256": "dbb80ccc8eca3771e1b1763eec9fbcaf0914634fb6b08e6af56d929091a53c61"
+  },
+  {
+    "path": "Assets/Port/Materials/PlungerCoopInk.mat",
+    "source_sha256": "2ec6f9544bc2362320c9b219301faff069f8536c2d9263939621c15f5dcf559f",
+    "copy_sha256": "2ec6f9544bc2362320c9b219301faff069f8536c2d9263939621c15f5dcf559f"
+  },
+  {
+    "path": "Assets/Port/Materials/PlungerCoopHoldBlue.mat",
+    "source_sha256": "0b5bd0058ab06594d455515981bcd57a68a88160fafe4f99b566ffe23906b462",
+    "copy_sha256": "0b5bd0058ab06594d455515981bcd57a68a88160fafe4f99b566ffe23906b462"
+  },
+  {
+    "path": "Assets/Port/Materials/PlungerCoopDockGreen.mat",
+    "source_sha256": "48be10524a3aeb5df33448beb5556f018056bf11023181c14ed33ee031875ffd",
+    "copy_sha256": "48be10524a3aeb5df33448beb5556f018056bf11023181c14ed33ee031875ffd"
+  },
+  {
+    "path": "Assets/Port/Materials/PlungerCoopLaunchOrange.mat",
+    "source_sha256": "ae6c15ac652e363627e62360d9513584dce777d2d25ab8351c25019e0cd6d535",
+    "copy_sha256": "ae6c15ac652e363627e62360d9513584dce777d2d25ab8351c25019e0cd6d535"
+  },
+  {
+    "path": "Assets/Port/Materials/PlungerCoopDormantSocket.mat",
+    "source_sha256": "b931428e411d2793615a4d5e709d993672ea593210be7f5cbe4c1ce0db18a439",
+    "copy_sha256": "b931428e411d2793615a4d5e709d993672ea593210be7f5cbe4c1ce0db18a439"
+  },
+  {
+    "path": "Assets/Port/Materials/PlungerSignInk.mat",
+    "source_sha256": "6d505d6d7f37a95ec493770c4926ad6f82b993c2c8217d0c9e26e56ad47b7243",
+    "copy_sha256": "6d505d6d7f37a95ec493770c4926ad6f82b993c2c8217d0c9e26e56ad47b7243"
+  },
+  {
+    "path": "Assets/Port/Materials/PlungerSignGreen.mat",
+    "source_sha256": "9d0c40028c587cb57375d618350a43fb36af0de2545a865b07156d3f33b98a17",
+    "copy_sha256": "9d0c40028c587cb57375d618350a43fb36af0de2545a865b07156d3f33b98a17"
+  }
+]

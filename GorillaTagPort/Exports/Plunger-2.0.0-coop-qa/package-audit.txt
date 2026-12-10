@@ -1,0 +1,95 @@
+{
+  "version": "2.0.0-coop-qa",
+  "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Plunger-2.0.0-coop-qa\\PlungerPort.zip",
+  "bytes": 220155,
+  "sha256": "5a192f7f75b4d4545edff66258ffb503e34ae1e443702b964de0d6324b8e83a9",
+  "quest_two_devices": "unverified",
+  "maxPlayers": 2,
+  "custom_source_sha256": "b66ed2609f10dd3c2c67d78a4c7dc25f494fb86e254e663f31447c50f8df3753",
+  "native_build_reports": {
+    "StandaloneWindows64": {
+      "file": "native-StandaloneWindows64.buildreport",
+      "sha256": "e5659161742d06432a471ded7fa2df0c890c6bcf3799936021d6271062d3ff9c",
+      "summary": {
+        "buildStartTime": {
+          "ticks": 639325001740738447
+        },
+        "buildGUID": {
+          "data[0]": 0,
+          "data[1]": 0,
+          "data[2]": 0,
+          "data[3]": 0
+        },
+        "platformName": "Win64",
+        "platformGroupName": "Standalone",
+        "subtarget": 2,
+        "options": 0,
+        "assetBundleOptions": 0,
+        "outputPath": "C:/Users/USER/Single/PlungerCoopVerify/TempPlungerCoopSDK/Another Axiom/GorillaTagCustomMapExample",
+        "crc": 398329281,
+        "totalSize": 97919,
+        "totalTimeTicks": 67981687,
+        "totalErrors": 0,
+        "totalWarnings": 0,
+        "buildType": 2,
+        "buildResult": 1,
+        "multiProcessEnabled": false
+      },
+      "public_api_report": {
+        "platform": "StandaloneWindows64",
+        "result": "Succeeded",
+        "errors": 0,
+        "warnings": 0,
+        "bytes": 97919
+      },
+      "serialized_build_target": 19,
+      "interpretation": "Native Win64/Standalone maps to public StandaloneWindows64 and serialized BuildTarget19. Android maps to BuildTarget13. BuildResult.Succeeded is numeric1."
+    },
+    "Android": {
+      "file": "native-Android.buildreport",
+      "sha256": "bcbc03394b0ac869c6b748578956d3ebdd4c1c7de42370a1406ba7a2301a873e",
+      "summary": {
+        "buildStartTime": {
+          "ticks": 639325001808988527
+        },
+        "buildGUID": {
+          "data[0]": 0,
+          "data[1]": 0,
+          "data[2]": 0,
+          "data[3]": 0
+        },
+        "platformName": "Android",
+        "platformGroupName": "Android",
+        "subtarget": 0,
+        "options": 0,
+        "assetBundleOptions": 0,
+        "outputPath": "C:/Users/USER/Single/PlungerCoopVerify/TempPlungerCoopSDK/Another Axiom/GorillaTagCustomMapExample",
+        "crc": 2610519731,
+        "totalSize": 115649,
+        "totalTimeTicks": 352716948,
+        "totalErrors": 0,
+        "totalWarnings": 0,
+        "buildType": 2,
+        "buildResult": 1,
+        "multiProcessEnabled": false
+      },
+      "public_api_report": {
+        "platform": "Android",
+        "result": "Succeeded",
+        "errors": 0,
+        "warnings": 0,
+        "bytes": 115649
+      },
+      "serialized_build_target": 13,
+      "interpretation": "Native Win64/Standalone maps to public StandaloneWindows64 and serialized BuildTarget19. Android maps to BuildTarget13. BuildResult.Succeeded is numeric1."
+    }
+  },
+  "sdk_validation_messages": 0,
+  "sdk_export_log": {
+    "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Reports\\Plunger\\coop-sdk-export.log",
+    "sha256": "944059a23e87b88615f4211e29b76950d2af4cd8f73bb7efb561e04b2d05f593",
+    "build_finished_failure_lines": 2,
+    "interpretation": "SDK console summaries differ from both persisted native reports and public API reports. Both native reports have buildResult1, zero errors and zero warnings."
+  }
+}
+PASS exact cooperative source, maxPlayers2, both UnityFS bundles, mandatory nodes, fonts, depth shader and final art

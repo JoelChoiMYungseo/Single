@@ -20,6 +20,8 @@ public static class HoseCleanerCoopArtReview
         "PARTNER NEEDED - PROGRESS SAVED\nTWO PEOPLE MUST WORK TOGETHER",
         "TEAM RETRY - CHECKPOINT SAVED\nRETURNING BOTH TO CURRENT PLATE",
         "ALL FIVE PLATES CLEAN\nBOTH ENTER THE GREEN EXIT",
+        "YOU SPRAY - SUPPLY IS OFF\nPARTNER MUST HOLD THE PUMP GRIP\nTHEN SWEEP AT THE BROWN PLATE",
+        "YOU SPRAY - STOP MOVING YOUR HAND\nPARTNER KEEPS HOLDING THE PUMP\nWAIT FOR THE WATER TO REFILL",
         "SCRIPT ERROR\nSAVE QUEST LOG - REJOIN ROOM"
     };
 
@@ -54,6 +56,8 @@ public static class HoseCleanerCoopArtReview
             Check(text.text.All(c=>c=='\n'||(c>=32&&c<=126)),"Non-ASCII "+text.name);
             Check(text.text.All(c=>c=='\n'||font.HasCharacter(c)),"Unsupported font glyph "+text.name);
             Check(text.font==font,"Wrong font "+text.name);
+            Check(text.GetComponent<Renderer>().sharedMaterial.shader.name=="GUI/Depth Text Shader",
+                "Text ignores world depth "+text.name);
             Check(text.transform.lossyScale.x>0 && text.transform.lossyScale.y>0 && text.transform.lossyScale.z>0,
                 "Negative text scale "+text.name);
         }
@@ -173,6 +177,9 @@ public static class HoseCleanerCoopArtReview
         Bounds letters=text.GetComponent<Renderer>().bounds,bg=board.bounds;
         Check(letters.size.x<bg.size.x-.02f && letters.size.y<bg.size.y-.02f,
             $"Clipped {text.name}: letters {letters.size} board {bg.size}");
+        Check(letters.min.x>=bg.min.x && letters.max.x<=bg.max.x &&
+            letters.min.y>=bg.min.y && letters.max.y<=bg.max.y,
+            $"Offset text {text.name}: letters {letters} board {bg}");
     }
     private static void Check(bool valid,string message){if(!valid)throw new InvalidOperationException("[HoseCoopArt] "+message);}
     private static void Capture(string name,Vector3 position,Vector3 lookAt)
@@ -186,7 +193,10 @@ public static class HoseCleanerCoopArtReview
         RenderTexture previous=RenderTexture.active;
         try
         {
-            camera.targetTexture=target;camera.Render();RenderTexture.active=target;
+            camera.targetTexture=target;
+            camera.Render();
+            camera.Render();
+            RenderTexture.active=target;
             pixels.ReadPixels(new Rect(0,0,1440,900),0,0);pixels.Apply();
             File.WriteAllBytes(Path.Combine(Output,name+".png"),pixels.EncodeToPNG());
         }

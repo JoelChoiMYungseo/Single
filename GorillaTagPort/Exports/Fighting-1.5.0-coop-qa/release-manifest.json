@@ -1,0 +1,46 @@
+{
+  "version": "1.5.0-coop-qa",
+  "game": "Fighting Training",
+  "maxPlayers": 2,
+  "releaseReady": true,
+  "status": "local package ready; two-Quest playtest pending",
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Fighting-1.5.0-coop-qa\\FightingPort.zip",
+  "bytes": 599043,
+  "sha256": "7890dc1589a3a27101d9b52b18c43a83b248dc7d8f7f066f8fcdfe0581c84acf",
+  "source_sha256": "0b6d9580d69ec68f72a5b96c11022e9c928d68d3dabca0cd7d38bc08bcd51242",
+  "art_sha256": "d6dce3c6c5981f4255aaab250538272e462ef1d5fa30dac28a726b46a19ff050",
+  "source_files": {
+    "Assets/Port/HandHit.txt": "7d1409cbd257660f00154eb3a2142ebf3d8e26c4e50d7a6b57fe8d622658aa6c",
+    "Assets/Port/MultiplayerCommon.txt": "3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a",
+    "Assets/Port/FightingCoop/FightingCoop.txt": "f76147da9f31e139e94c139b2392e4d1da61853bfe3e709571f3d071514eb8ad",
+    "Assets/Editor/FightingCoop/FightingCoopRelease.cs": "f098dceb0cd9816cf2522b1d1415dd1539da6420517db09928bd0a3765ccbf4c",
+    "Assets/Editor/FightingTraining/FightingTrainingCoopArt.cs": "d6dce3c6c5981f4255aaab250538272e462ef1d5fa30dac28a726b46a19ff050",
+    "Assets/Port/FightingTraining/CoopDepthFont.mat": "a9c5c78cdb5c67faaebb460ba08d359e92ab9764b9ed6fbd152b97855d5362ac"
+  },
+  "checks": {
+    "twoVMActualInputTests": 4,
+    "packagedSourceTests": "passed",
+    "officialLuauCompile": "passed",
+    "sdkValidation": "no SDK validation messages",
+    "windowsBundle": "parsed and verified",
+    "androidBundle": "parsed and verified",
+    "depthFont": "GUI/Depth Text Shader; ZTest LEqual(4)",
+    "nativeBuildReports": "both platforms reloaded Succeeded(1), errors0 warnings0",
+    "finalSavedSceneArtReview": "InspectRelease PASS, exit0, code/art scene hash matched"
+  },
+  "questTwoHeadsetsTested": false,
+  "externalUploadPerformed": false,
+  "sdkLogDiscrepancy": "Both SDK Build Finished lines say Failure. Archived platform-native reports reloaded independently both report Succeeded(1) with zero errors/warnings.",
+  "completedDate": "2026-12-10",
+  "art_scene_sha256": "a71075dff579beb3f855643b600bc6f4bec3809439c068952c2fc684fdea0f03",
+  "evidence": {
+    "packageAudit": "package-audit.json",
+    "nativeWindows": "native-build-report-StandaloneWindows64-reloaded.json",
+    "nativeAndroid": "native-build-report-Android-reloaded.json",
+    "twoVMTests": "../../Reports/Fighting/Coop/packaged-input-tests.log",
+    "luauCompile": "../../Reports/Fighting/Coop/packaged-luau-compile.log",
+    "sdkExport": "../../Reports/Fighting/coop-sdk-export.log",
+    "nativeReportReload": "../../Reports/Fighting/coop-native-report.log",
+    "artReview": "../../Reports/Fighting/Art/Final-20261210/manifest.json"
+  }
+}

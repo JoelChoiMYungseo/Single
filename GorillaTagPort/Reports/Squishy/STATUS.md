@@ -1,20 +1,40 @@
-# Squishy Squad 2인 역할분담 협동
+# Squishy Squad 필수2인 역할분담 협동
 
-2026-12-03. 사용자 최우선 방향을 정정했다. 기존1.3.2-solo-qa는 보존 기록이며 현 릴리스·Export·업로드 대상에서 제외한다. 상세 이력은 SOLO-ARCHIVE-1.3.2.md에 보존했다.
+2026-12-10. **release-ready**. 확정아트와 실제공유마커빌더를 합류한 독립2인협동맵의 필수로컬검증을 마쳤다. 실제 Quest2대 플레이는 미검증이다. 외부업로드·Git커밋/푸시는 총괄 담당이다.
 
-## 구현 기준과 소유 경로
+## 최종 산출물
 
-- 각 게임은 독립 맵이다. 스퀴시는 두 명 슬롯과 공유 아군·전장·라운드를 갖는다. 한 명이 친구를 들고 파트너가 볼을 당겨 강화해야 전장 방어막이 풀리고 유효한 투척/자동전투가 진행된다. 같은 사람의 강화·던지기는 인정하지 않는다.
-- 세 구간에서 운반/투척과 강화 역할을1→2→1 슬롯 순으로 교대한다. 각 구간은 공동 적 목표를 갖고 실패는 현재 구간 체크포인트에서 복구한다. 둘 다 보이는 준비/다음 패널에 손을 대거나 구역에 몸으로 들어가야 시작·다음·재플레이한다.
-- 한 명이면 PARTNER NEEDED로 진행을 멈춘다. 이탈 중 시뮬레이션을 보류하고 재접속/새 참가자 때 해당 구간을 복구한다. 보유자 이탈·추적 소실·친구 분실도 안전하게 받침대로 복귀한다.
-- 기술 기준은 기존 Assets/Port/MultiplayerCommon.txt(수정 금지), 기존 SquishyRun의 전장·AI와 CoopAdventure/Friend의 별도 운반자/강화자 모델이다. 새 소스 Assets/Port/SquishyCoop/, 빌더 Assets/Editor/SquishyCoop/, 버전2.0.0-coop-qa, 출력 Exports/Squishy-2.0.0-coop-qa/로 분리한다. maxPlayers=2다.
-- 실제 독립2VM에서 SDK손·몸 좌표만으로 준비→집기→파트너강화→투척→공동전투→양측 다음승인→역할교대→3구간·재시작을 검증한다. 정상 흐름에 상태 직접 주입이나 단독 강제완료는 사용하지 않는다. 거절·실패·파트너대기/복귀·중도입장·권한이양·중복/지연/유실·로그 예산도 검사한다.
-- 폰트/아트는 짝 그래픽 채팅과 합류하며 협동 안내·역할·현재할일·파트너대기 상태를 명확히 한다. Luau compile, Unity6000.1.9f1 SDK/Windows·Android Export와 두 번들/원문/정원2 감사 후 인계한다. 실제 Quest2대 검증은 별도로 남긴다.
+- 버전2.0.0-coop-qa, maxPlayers2, CUSTOM7.
+- ZIP 절대경로 C:/Users/USER/Single/GorillaTagPort/Exports/Squishy-2.0.0-coop-qa/SquishyPort.zip
+- 크기1044201바이트.
+- SHA-256 564da73a73b1e92269e4c1d73d2affb0f1f79c9d8fe1bdd7330e5b9bb1e0b538
+- CUSTOM소스SHA-256 ecb7ec9fce47dec221356f5979b7ff106343805c7954fcbf7dc08d9ad80094a7
+- Exports/Squishy-2.0.0-coop-qa/README.md, package-audit.json, release-manifest.json, native-build-reports.json이 최종 근거다.
+- 기존1.3.2솔로는보존하며현릴리스대상에서제외했다. 솔로실행기는차단되어있고기록은SOLO-ARCHIVE-1.3.2.md에있다. 기존4인공유판/보류캠페인은현패키지에합성되지않는다.
 
-현재 단계는 구현 시작이며 새 협동 ZIP은 아직 없다. 공통 모듈에 필요한 변경이 발견되면 재현과 함께 총괄에 보고한다.
+## 구현과 실제2인 루프
 
-## 2026-12-03 확정 접촉·아트 계약
+Assets/Port/SquishyCoop/FriendModel.txt와Game.txt는 두참가자의역할을분리한다. 운반자가오른손으로몸통을잡고다른파트너가노랑볼을당겨12초강화한뒤운반자가던져야공동전투가진행된다. 자기강화·오역할집기·무강화투척은거절한다. 라운드운반슬롯1→2→1로교대하며적3/4/5마리를함께완료한다. 시작/다음/재플레이는두슬롯모두의준비구역/손패널승인이필요하다. 한명만있으면PARTNER NEEDED로대기한다. 이탈시진행을정지하고재접속/교체시현재라운드체크포인트를복구한다. 낙하·추적소실·전장밖투척·친구분실복구와원인별제한로그도포함한다.
 
-Ally 초기 root(0,1,7), scale(.5,.5,.5), held root=운반자 오른손, 고정identity회전이다. 몸통 root반경.35m는 지정운반자만 승인한다. 파트너 볼앵커는 root기준 실제미터(±.155,.0075,-.245), 메시local(±.31,.015,-.49)다. 접촉반경.18m 후 추가.28m 당겨12초 강화하며 본인강화는 거부한다.
+실제접촉은Ally root(0,1,7),scale.5/identity,heldroot=운반자오른손이다. 몸통집기반경.35m,파트너볼root미터(±.155,.0075,-.245),접촉.18m→추가.28m당김/12초강화다. 전장abs(x)≤9,z9~27,y.4를사용한다. 준비바닥(±1.3,.02,4)/손패널(±1.3,1.1,4),몸구역중심(±1.3,1.2,4)half(.65,2,.8),손반경.4다. 역할판3줄x20ASCII/큰HUD3줄x36ASCII를사용한다.
 
-SquishyReady_1/2 바닥표식 map(±1.3,.02,4), SquishyPanel_1/2 손표식 map(±1.3,1.1,4)를 사용한다. 몸진입중심은(±1.3,1.2,4), half(.65,2,.8), 손반경.4다. 두 슬롯 모두 준비/다음/재플레이 승인해야 진행한다. SquishyRole_1/2 역할판과 SquishyStatus(3줄/36ASCII), 시각전용 SquishyShield(0,1.4,9)를 사용한다. 역할판의 시각위치는 아트가 읽히는 곳으로 정한다. 운반슬롯1/2/1, 상대강화이며 착지범위 abs(x)≤9,z9~27,y.4를 유지한다. 버전2.0.0-coop-qa, 정원2다.
+## 소유 소스와 재생성
+
+- Assets/Port/SquishyCoop/Sources.json이HandHit→build2.0.0→기존MultiplayerCommon→FriendModel→Game 순서를정한다. 공통Net소스는수정하지않았다.
+- Assets/Editor/SquishyCoop/SquishyCoopMarkers.cs의Build(content)를최종릴리스/아트검증이공유한다. Ready/Panel/Role/Shield를생성하며Collider없이실제SDK손/몸좌표로판정한다.
+- Assets/Editor/SquishyCoop/SquishyCoopRelease.cs의BuildAndExport, Tools/SquishySquad/build_coop.ps1을사용한다. 전용SquishyVerify/TempSquishyCoopSDK와Unity6000.1.9f1을사용한다.
+- 최신SquishySquadArt.Apply, 열린CoopTouchPanel, 노랑앞볼, 역할판/파트너대기·회복안내, CoopDepthFont·SDKdepth셰이더를동기화했다. 아트기록은ArtCoop/STATUS.md와frozen-art-hashes.json이다.
+
+## 완료 검증
+
+1. python Tests/test_squishy_coop.py — 실제독립VM/SDK손몸입력5시험통과. 상태직접주입없이양자준비·파트너필수기여·3라운드·역할교대·공동재시작을완주했다. 단독/자기강화/오역할거절,밖착지/추적/낙하,파트너이탈/교체·권한이양·정지·체크포인트,중복/지연/유실·로비재접속을검증했다. coop-tests-2.0.0.log.
+2. 최종ZIP실제추출소스로동일5시험재실행통과. coop-packaged-tests-2.0.0.log. 공식luau-compile.exe도exit0이며추출본은 C:/Users/USER/Single/.codex/luau-runtime-check/Squishy-2.0.0-coop-packaged.luau다.
+3. 최종아트동기화후총괄이본인소유build_coop.ps1을실행해SDK검증메시지0·두플랫폼Export·Unity종료0을확인했다. 제소유스크립트/마커/SDK복사본과동일하며 coop-sdk-export-2.0.0.log에기록했다. 첫컴파일시int/uint DTO오류는int로수정후해결됐다.
+4. Windows/Android모두개별nativeBuildReport Succeeded/오류0/경고0을SDK PackageMap전에캡처했고보고된각번들SHA가최종ZIP내동일플랫폼의바이트SHA와일치한다. 로그의BuildFinishedFailure표기는그최종보고서/동일바이트와대조했다. native-build-reports.json과package-audit.json.
+5. python Tools/SquishySquad/check_coop_release.py Exports/Squishy-2.0.0-coop-qa/SquishyPort.zip — CRC/정확원문/정원2/CUSTOM/두UnityFS번들/필수오브젝트/튜토리얼·폰트·depth재질·glyphatlas/새열린손패널/노랑볼검사모두통과. coop-package-audit-2.0.0.log.
+6. 초기감사기의정점수증가하한은색/위치를바꿔재사용한정상메시를거절했다. 동결메시전체위치·색·삼각인덱스일치와각실제볼앵커주변노랑정점312개·표면거리검사로교정했다. 최종두번들의Ally6700정점/3072삼각형이동결아트와정확히같다.
+7. 동결아트64파일의원본/실제빌드복사본SHA가모두일치한다. manifest SHA 2cb23049e1673e8ba51fb691c29630cfccb0f1d7e62c4acc57e56d47ac3e134e. 최종아트검증은실제Markers.Build→Apply2회,폰트/앵커/충돌체보존,12상태+2깊이뷰확인을통과했다. ArtCoop/에로그/캡처를보존한다.
+
+## 남은 범위
+
+실제Quest2대의CUSTOM입장·협동조작감·연결지연·양안시인성·프레임성능은미검증이다. 이보고는로컬패키지준비완료이며실기기플레이완료로표시하지않는다. 외부업로드와Git커밋/푸시는수행하지않았다.

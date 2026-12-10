@@ -14,6 +14,9 @@ local authoritySince=0
 local preview=nil
 local objects={}
 local fault=nil
+local required={"Ally","SquishyStatus","SquishyReady_1","SquishyReady_2","SquishyPanel_1","SquishyPanel_2",
+    "SquishyRole_1","SquishyRole_2","SquishyShield"}
+for i=1,8 do table.insert(required,"Enemy_"..i) end
 local function log(event,detail,limited)
     if limited then traceLimited("SquishyCoop",event,detail,5) else trace("SquishyCoop",event,detail) end
 end
@@ -240,6 +243,8 @@ local function simulate(dt,raw)
         if p.tracking and p.right then
             if not p.canCarry and friend.mode==0 and (p.right-friend.position):length()<.35 then
                 log("ROLE_REJECT","player="..p.id.." required_carrier="..Coop.duo[carrierSlot()],true)
+            elseif p.canCarry and friend.mode==0 and (p.right-friend.position):length()>=.35 then
+                log("PICKUP_WAIT","distance="..string.format("%.2f",(p.right-friend.position):length()).." required<.35",true)
             end
             if p.id==friend.ownerID and p.left and (p.left-friend.position):length()<.3 then
                 log("SELF_BUFF_REJECT","partner_must_pull player="..p.id,true)
@@ -276,7 +281,7 @@ local function render()
     if fault then status="MAP OBJECT MISSING\n"..fault.."\nSAVE LOG AND REJOIN"
     elseif not net.ready then status="SYNCING SHARED CHECKPOINT\nPLEASE WAIT"
     elseif Coop.paused then status="PARTNER NEEDED\nTWO PLAYERS MUST JOIN\nPROGRESS IS SAVED"
-    elseif Coop.phase==0 then status="BOTH ENTER YOUR READY CIRCLES\nOR TOUCH YOUR READY PANELS"
+    elseif Coop.phase==0 then status="BOTH ENTER YOUR READY ZONES\nOR TOUCH YOUR READY PANELS"
     elseif Coop.phase==2 or Coop.phase==3 then status=Coop.phase==3 and "TEAM WON ALL THREE ROUNDS\nBOTH READY TO PLAY AGAIN" or "TEAM ROUND CLEAR - SWAP ROLES\nBOTH READY FOR NEXT ROUND"
     elseif Coop.retry>0 then status="CHECKPOINT RESTORED\nPICK UP YOUR FRIEND AGAIN"
     elseif Coop.combat==1 then status="SHARED BATTLE "..score().."/"..(2+Coop.level).."\nFRIEND FIGHTS AUTOMATICALLY"
@@ -320,7 +325,7 @@ function tick()
     if not origin then local marker=find("PortOrigin"); if marker then origin=marker.position end end
     if not origin then fault="PortOrigin"; render(); return end
     if not fault then
-        for _,name in ipairs({"Ally","SquishyStatus","SquishyReady_1","SquishyReady_2","SquishyPanel_1","SquishyPanel_2"}) do
+        for _,name in ipairs(required) do
             if not find(name) then fault=name; log("OBJECT_MISSING",name); break end
         end
     end
@@ -342,5 +347,5 @@ function tick()
     end
     render()
 end
-installDiagnostics("SquishyCoop",function() return "phase="..Coop.phase.." level="..Coop.level.." paused="..tostring(Coop.paused).." owner="..friend.ownerID.." buffer="..friend.bufferID end)
-reportBoot("SquishyCoop")
+installDiagnostics("Squishy",function() return "coop phase="..Coop.phase.." level="..Coop.level.." paused="..tostring(Coop.paused).." owner="..friend.ownerID.." buffer="..friend.bufferID end)
+reportBoot("Squishy")

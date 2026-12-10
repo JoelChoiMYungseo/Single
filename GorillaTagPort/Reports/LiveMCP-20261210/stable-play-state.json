@@ -1,0 +1,27 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1796904266139794600,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\": true, \"message\": \"Code executed successfully.\", \"data\": {\"result\": {\"playing\": true, \"frame\": 20765, \"time\": 33.1168556, \"scene\": \"Assets/Scenes/START GameHub.unity\", \"cameras\": 1}, \"compiler\": \"codedom\"}}"
+      }
+    ],
+    "structuredContent": {
+      "success": true,
+      "message": "Code executed successfully.",
+      "data": {
+        "result": {
+          "playing": true,
+          "frame": 20765,
+          "time": 33.1168556,
+          "scene": "Assets/Scenes/START GameHub.unity",
+          "cameras": 1
+        },
+        "compiler": "codedom"
+      }
+    },
+    "isError": false
+  }
+}

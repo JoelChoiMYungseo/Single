@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-10",
+  "version": "2.0.0-duo-qa",
+  "scope": "Echo two-player art",
+  "unity": "6000.1.9f1",
+  "target": "Android",
+  "checks_passed": 88,
+  "exit_code": 0,
+  "unity_process": "exited",
+  "apply_order": [
+    "EchoEscapeArt.Apply(content)",
+    "EchoDuoRelease.BuildInteractions(content)",
+    "EchoDuoArt.Apply(content)"
+  ],
+  "files": {
+    "Assets/Editor/EchoDuoArt.cs": "ea823ee39585bc8bb22f14d9f499594d1491476dabf6a2c883b960964a8e7420",
+    "Assets/Editor/EchoEscapeArt.cs": "075dbec6da1d22e425c5b11f0b0f97b528ac60b488cca11fac96bfd1af63d8e3",
+    "Assets/Editor/EchoDuo/EchoDuoRelease.cs": "c8f0f5d0d9c10a6c70e214f9407ef56e4031531bf0fb1e15486bed46a1b80698",
+    "Tools/EchoEscape/EchoDuoArtVerify.cs": "01e431c13de8fda92f18a9d85eb4f5fda9f6b617842851ba5e20d4c595123a64",
+    "Assets/Port/EchoEscape/InstructionBacking.mat": "c7509053e4d38e9f0c01e756f6088f739d011beb54cc4260aa95f2e9cb0ed17b",
+    "Assets/Port/EchoEscape/InstructionBacking.mat.meta": "769fffefe98575bb8adba8f7d46de045c7bc9aa9e67481a02be268daada3174d",
+    "Assets/Port/EchoEscape/DuoBoard.mat": "08a39d3a4c9cbb3d5fdb2a2d3325601590e4a06b743265436801324825e5b9f0",
+    "Assets/Port/EchoEscape/DuoBoard.mat.meta": "7b0e112143188349cabda18d27dde4679049a998b496c8df291312ccf9118799",
+    "Assets/Port/EchoEscape/DuoCallerCyan.mat": "b4ced2ac4a6b63274ce073120190f5c704dd774c62938f7b341092b6860ebcbe",
+    "Assets/Port/EchoEscape/DuoCallerCyan.mat.meta": "ded3393d338d33354f3583725eab9b20a0f0eb6e6ae17780a83ceb7b2ffc5949",
+    "Assets/Port/EchoEscape/DuoRunnerAmber.mat": "e3dc54a28ec175463ab89566731dbbc2e20cca9cf304a5a96ad3f1f60659b1f8",
+    "Assets/Port/EchoEscape/DuoRunnerAmber.mat.meta": "40199b9300b390748190d048d26ba67b936ea9bb0c1a57be1c22bc3dc6b079ae",
+    "Assets/Port/EchoEscape/DuoCallerRing.asset": "70f45fb3098954474224acad6ed1b5b9e9d86db3cb1e105522ba73dbebdc62d3",
+    "Assets/Port/EchoEscape/DuoCallerRing.asset.meta": "a2ba0b1bdc1025ae4065233d60c9d479a787f253c6ddce6fe9cdd70d4e1fa7e7",
+    "Assets/Port/EchoEscape/EchoDuoDepthText.mat": "f3769745a804ad31b59bad90e9e0ad5c6d1387e20366aa6e7398b00342718117",
+    "Assets/Port/EchoEscape/EchoDuoDepthText.mat.meta": "2d1e13d19937a5067c03b8ab9e443c4be51f1a1056b33c871e086ba2cabd5eeb"
+  },
+  "evidence": {
+    "media\\caller-1.png": "2b7133c5aad4517ac380c3ae0c8c4b536d3790fa56d7fe3f386a0e8c23cb4bcd",
+    "media\\caller-2.png": "3b4d5b2f060e3d061bcd07772527a90cb13dc47055844b3fadc1eaf830235e36",
+    "media\\caller-3.png": "1b60243df0b8c9a1f1a911a25b7cacf1419bfb909398049c3f70d94404087a82",
+    "media\\consent.png": "a44c870309c4d5206bc0c3280135b6cbbe5be9b1eeef57a00bf1b389f193963e",
+    "media\\depth-occluded.png": "c186ee7d99a4f9d1392a61efc823073d0b9439a7d0fb9f4129a4a60f0f14bcba",
+    "media\\entry.png": "cc5450c02913cfff36c61f1d7a6ce3b45d9fd5f010a47aff9f43898aebef130c",
+    "media\\exit.png": "c1b354a628fd3acbaecd2caf931114f7ecdbb744629d7ce4fbfc4811860cf49e",
+    "media\\handover.png": "ffb86e882ee2d0c043a9f4e939a7da01f42ba76a6937b636386812ce45227f37",
+    "media\\recovery.png": "4c2e4c055b19c268a295305807de63affdd305b0b39fee857ed92c9929e471e6",
+    "media\\role-1.png": "1a045094f8f8ec2c0f184012b39777258d39cdab7b9d363bc11e132544664875",
+    "media\\role-2.png": "22ba0c4e9f9f8c152269a0d4070aa24b2a6250cf310932b02903ef28b202792a",
+    "media\\switch-1.png": "28b7d1ded5203db2f8669020426bf52962c328b94cdda8c35cb07b79855f014b",
+    "media\\switch-2.png": "7fa80fcde362898f33950cf39c33f10df48dcf621581c62f06e37ce97ca7f6bd",
+    "media\\switch-3.png": "0eb8d72813787d411fafd11550a69c139b4e0c2de4a64f06ef09c9829fb1befb",
+    "media\\waiting.png": "df5c4fcfed4a418bb941c6a2387066e514b192a1953cb5347b3034d2ae933361",
+    "verification.log": "d91efdd05156e5cc5bb314cd112efdcb222c0e8f42198951a04489c52257c028"
+  },
+  "validated_builder_sha256": "562238ded112981f6eb2cbe5af1801dceabf03981a4148867b9b28896e25a0c1",
+  "current_BuildInteractions_matches_validated": true
+}

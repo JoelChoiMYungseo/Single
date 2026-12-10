@@ -57,7 +57,13 @@ public static class CartCoopRelease
             Require(!(bool)Call(validator, "HasErrors"), ValidationMessages(validator));
             string errors = (string)Call(exporter, "GetFormattedExportErrors");
             Require(string.IsNullOrWhiteSpace(errors), errors);
-            Call(exporter, "PackageMap", Path.Combine(Output, "CartPort.zip"));
+            Application.logMessageReceived += CaptureNativeReport;
+            try
+            {
+                Call(exporter, "PackageMap", Path.Combine(Output, "CartPort.zip"));
+                SaveNativeReport();
+            }
+            finally { Application.logMessageReceived -= CaptureNativeReport; }
             Require(File.Exists(Path.Combine(Output, "CartPort.zip")), "Missing ZIP.");
             Debug.Log("[Cart Coop] EXPORT COMPLETE " + Output);
         }
@@ -234,6 +240,25 @@ public static class CartCoopRelease
         File.WriteAllText(Path.Combine(Output, "native-build-report.json"), json);
         Debug.Log("[Cart Coop] FINAL BUILD REPORT " + json);
         Require(s.result == BuildResult.Succeeded && s.totalErrors == 0, "Final native BuildReport failed.");
+    }
+
+    private static void CaptureNativeReport(string message, string stack, LogType type)
+    {
+        // The pinned SDK emits these after the preceding BuildAssetBundles call returns.
+        // "Build Finished" itself is still inside that call and can expose an older report.
+        if (message == "Building Android Asset bundle..." || message == "Creating package.json file...") SaveNativeReport();
+    }
+
+    private static void SaveNativeReport()
+    {
+        var report = BuildReport.GetLatestReport();
+        if (report == null) return;
+        var summary = report.summary;
+        if (summary.platform != BuildTarget.Android && summary.platform != BuildTarget.StandaloneWindows64) return;
+        string json = "{\"result\":\"" + summary.result + "\",\"platform\":\"" + summary.platform +
+            "\",\"errors\":" + summary.totalErrors + ",\"warnings\":" + summary.totalWarnings +
+            ",\"bytes\":" + summary.totalSize + ",\"guid\":\"" + summary.guid + "\"}";
+        File.WriteAllText(Path.Combine(Output, "native-build-report-" + summary.platform + ".json"), json);
     }
 
     private static string ValidationMessages(Type validator)

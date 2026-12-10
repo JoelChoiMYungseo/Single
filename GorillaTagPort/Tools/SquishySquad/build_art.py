@@ -262,6 +262,15 @@ def coop_shield():
             "lemon", steps=8, rings=5)
 
 
+def coop_touch_panel():
+    # Open hand target avoids covering the tutorial behind it. Gameplay keeps the same marker/size.
+    group = "CoopTouchPanel"
+    for x in (-.47, .47):
+        tile(group, "Panel side", (x, 0, 0), (.035, .975, .8), .009, "white")
+    for y in (-.47, .47):
+        tile(group, "Panel edge", (0, y, 0), (.975, .035, .8), .009, "white")
+
+
 def export_group(group, objects):
     bpy.ops.object.select_all(action="DESELECT")
     for obj in objects:
@@ -315,6 +324,7 @@ def main():
     characters()
     arena_post()
     coop_shield()
+    coop_touch_panel()
     source = bpy.context.collection
     for group, objects in groups.items():
         collection = bpy.data.collections.new(group)

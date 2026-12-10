@@ -1,0 +1,13 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1796903983273926200,
+  "result": {
+    "contents": [
+      {
+        "uri": "mcpforunity://tests",
+        "mimeType": "text/plain",
+        "text": "{\"success\": true, \"message\": \"Retrieved 2 of 2 tests (cursor 0)\", \"error\": null, \"data\": {\"items\": [{\"name\": \"My project\", \"full_name\": \"My project\", \"mode\": \"EditMode\"}, {\"name\": \"My project\", \"full_name\": \"My project\", \"mode\": \"PlayMode\"}], \"cursor\": 0, \"nextCursor\": null, \"totalCount\": 2, \"pageSize\": 50, \"hasMore\": false}, \"hint\": null}"
+      }
+    ]
+  }
+}

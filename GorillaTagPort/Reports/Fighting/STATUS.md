@@ -1,32 +1,48 @@
-# Fighting 독립판 1.3.2-qa 진행
+# Fighting Training 1.5.0-coop-qa
 
-2026-11-27 코드 작업 착수. 기존 1.4 멀티 작업은 FightingRun/FightingDuel과 11월19일 기록으로 보존한다. 현재 릴리스 작업은 실제 1.3.1-qa 배포 ZIP의 1인 더미훈련을 기준으로 분리한다.
+2026-12-10. **로컬 패키지 준비 완료 · release-ready**. 최신 협동 아트와 실제 2인 전투 규칙을 합친 ZIP의 필수 검증을 마쳤다. Quest 두 대의 실제 플레이·성능은 미검증이다. 외부 업로드는 총괄 담당이다.
 
-- 기준 ZIP — Exports/1.3.1-qa/FightingPort.zip. maxPlayers1, CUSTOM7, SHA256 b2659d9494dc095ac49bb540a3fb64e6ee5a1933fb5009867eebe24d1062d904.
-- 코드 소유 — Assets/Port/FightingSolo/FightingSolo.txt, Assets/Editor/FightingSolo/FightingSoloRelease.cs, Tests/test_fighting_solo.py, Tools/FightingTraining의 전용 빌드/감사.
-- 검증 경로 — FightingSoloVerify, TempFightingSoloSDK, Exports/Fighting-1.3.2-qa. 다른 맵/캠페인/기존 멀티 소스는 변경하지 않는다.
-- 다음 행동 — 실제 배포 규칙의 3단계 훈련을 튜토리얼/거절/추적/정체/복구 로그와 함께 분리하고 실제 손 입력 mock으로 검증한다. 그래픽 담당과 HUD3줄36자/입구/결과 손판 계약을 공유했다.
-- 현재 상태 — 구현 진행 중. 신규 SDK/번들/Quest 검증 미실행.
+## 최종 파일
 
-## 2026-12-03 협동 방향 정정 · 그래픽
+- ZIP — C:/Users/USER/Single/GorillaTagPort/Exports/Fighting-1.5.0-coop-qa/FightingPort.zip
+- 크기 — 599,043 bytes
+- SHA256 — 7890dc1589a3a27101d9b52b18c43a83b248dc7d8f7f066f8fcdfe0581c84acf
+- 실제 CUSTOM 소스 SHA256 — 0b6d9580d69ec68f72a5b96c11022e9c928d68d3dabca0cd7d38bc08bcd51242
+- maxPlayers2, CUSTOM7, 단일 FightingPort 씬. Windows/Android 실제 UnityFS 번들을 포함한다.
+- CoopArt SHA256 — d6dce3c6c5981f4255aaab250538272e462ef1d5fa30dac28a726b46a19ff050
+- 최종 코드·아트 검사 씬 SHA256 — a71075dff579beb3f855643b600bc6f4bec3809439c068952c2fc684fdea0f03
+- 기계 판정 — 출력 폴더 release-manifest.json의 releaseReady=true와 package-audit.json.
 
-사용자 정정으로 Fighting의 최종 목표는 두 명이 방어·패링과 카운터 타격을 나누는 공동 더미전이다. 1.3.2 솔로 가이드 작업은 보존하며 현재 릴리스 아트에서 제외한다. 현재 구현·검증 계획은 ART_REVIEW.md와 Art/STATUS.md에 기록했다. 코드의 확정 접촉계약을 받은 뒤 협동 역할·교대·대기·복구 표식을 적용한다.
+## 실제 협동 규칙
 
-## 2026-12-03 방향 정정
+한 명이 예고된 고/중단을 양손으로 방어해 약점을 열면 파트너만 빠른 펀치로 카운터할 수 있다. 방어자 자신의 타격과 닫힌 약점 타격은 거절한다. 매 성공 뒤 두 역할을 바꾸고, 3연계타격마다 공동 체크포인트를 저장해 총3구간·9연계타격으로 클리어한다. 구간 수와 체력4는 이번 구현의 훈련 규칙으로 정했다.
 
-사용자 최우선 목표는 두 사람이 역할을 나누는 협동이다. 1.3.2 solo와 기존 PvP 소스는 보존하며 이번 릴리스에서 제외한다. 새 버전은 1.5.0-coop-qa, maxPlayers2, 독립 FightingPort 맵이다.
+양손을 앞으로 내미는 실제 전진 패링은 약점3초, 유지 방어는2.5초다. 고단은 SDK bodyPosition 기준 손 높이+.25~.8m, 중단은-.45~+.1m이며 두 손이 몸 앞1.05m 이내여야 한다. 타격은 SDK 손 궤적과 몸 이동을 분리해 속도1.5m/s 초과·14m/s 미만으로 판정한다. 실제 위치는 공식 Players에서 읽고 포즈 스트림을 별도로 보내지 않는다.
 
-- 기준 기술 — 공식 SDK Players 손/몸 위치, 기존 MultiplayerCommon의 권한자/숫자ID/snapshot/우선 신호. 공통 모듈 수정 없음.
-- 실제 루프 — 한 명이 고단/중단 예고를 보고 양손 방어 또는 실제 손 전진 패링으로 보스를 경직시킨다. 파트너만 열린 약점을 빠른 펀치로 타격할 수 있다. 타격 후 두 역할을 바꾼다. 3번 협동 카운터마다 공동 체크포인트, 총3구간. 실패 또는 파트너 이탈은 현재 체크포인트로 복구한다. 재시작은 두 사람의 보이는 판 동의.
-- 경로 — Assets/Port/FightingCoop/FightingCoop.txt, Assets/Editor/FightingCoop/FightingCoopRelease.cs, Tests/test_fighting_coop.py, Tools/FightingTraining/build_coop.ps1 및 check_coop_release.py. FightingCoopVerify/TempFightingCoopSDK, Exports/Fighting-1.5.0-coop-qa.
-- 검증 — 정상 성공·역할교대·실패·기다림/복귀·권한이양·재시작을 실제 두 VM 손/몸 입력으로 검사. 단독 또는 강제 상태 주입 성공은 정상 플레이 근거로 사용하지 않는다. 최종 Luau/SDK/두 번들/BuildReport/폰트와 아트 검증 후 ZIP 인계. Quest 두 대는 별도.
+초록 구역으로 둘 다 참가한 뒤 더미2.6m 안으로 함께 접근하면 시작한다. 단독 입장은 파트너 대기/연습으로 표시하고 협동완료를 주지 않는다. 방어 실패/약점 시간초과는 공동체력을 깎는다. 두 사람 모두 보이는 READY/RETRY/REPLAY 판을 실제 손으로 쳐 구간진행·실패복구·재시작에 동의한다. 파트너 이탈·추적소실은 진행을 멈추고 현재 체크포인트에서 복구한다. 결과/체크포인트는 보존하고 동의를 새로 받는다. 하드웨어 버튼은 필요 없다.
 
-## 2026-12-03 협동 실행 진행
+## 소유 소스와 재생성
 
-실제 두 Lua VM 입력 시험 3개 통과. 정상9회 연계타격/3구간과 손판양측재플레이, 닫힌 약점/방어자의 자기카운터 거부/공동실패·재시작, 단독완료금지/추적중단/권한자이탈·재접속을 확인했다. 결과·체크포인트 화면은 파트너 이탈/추적 유실 때 지워지지 않고 양측 동의를 새로 받도록 보완했다.
+- Assets/Port/FightingCoop/FightingCoop.txt — 새 2인 협동 규칙.
+- Assets/Editor/FightingCoop/FightingCoopRelease.cs — 공식 SDK6000.1.9f1 전용 직접 합성·2인 설정·아트 합류·내보내기·플랫폼별 보고서 캡처/재로드.
+- Tools/FightingTraining/build_coop.ps1 — FightingCoopVerify/TempFightingCoopSDK 전용 빌드와 -InspectOnly native 감사.
+- Tools/FightingTraining/check_coop_release.py — 정확 원문·ZIPCRC·양번들·객체·폰트·깊이 shader 및 native 보고서 감사.
+- Tests/test_fighting_coop.py — 실제 두 독립 VM/SDK 손·몸 입력 시험. 정상 성공은 상태를 직접 주입하지 않는다.
+- 아트 담당 — FightingTrainingArt.Apply 다음 FightingTrainingCoopArt.Apply. CoopDepthFont는 기존 GUI/Depth Text Shader를 사용한다. 공유 shader와 Net은 수정하지 않았다.
 
-FightingCoopRelease/build_coop.ps1을 작성해 첫 실제 SDK 실행. own BuildReport DTO의 uint/int 불일치 CS0266을 발견해 int로 수정했다. 첫 로그는 coop-sdk-export.log이며 최종 아트 전달 후 최신 소스로 다시 실행한다. 다른 프로젝트/프로세스/공통 파일 변경은 하지 않았다.
+기존 FightingRun/FightingDuel의 PvP 및 FightingSolo 소스는 별도로 보존했다. 이번 ZIP은 독립 협동 소스만 직접 연결한다. 다른 게임·보류 캠페인·Git 커밋/푸시·외부 업로드는 이 작업에서 변경하지 않았다.
 
-## 협동 아트 검증 인계 · 2026-12-03
+## 실행한 필수 검증
 
-FightingTrainingCoopArt.Apply와 Coop생성에셋 전달 완료. .codex/FightingArtVerify의 Unity6000.1.9f1 아트검사가 종료코드0으로 통과했고, 기존transform/collider 보존·폰트·정면·문자폭을 확인했다. 실제눈높이11캡처와 로그/해시는 Art/에 저장했다. 아트Unity 종료. 코드담당의1.5.0-coop-qa 최종빌드가 최신소스를 재적용한다. 상세는 ART_REVIEW.md와 Art/STATUS.md.
+1. `python Tests/test_fighting_coop.py`와 최종 ZIP에서 추출한 실제 코드로 같은4테스트 — PASS. 9연계타격/3구간/역할교대/두 사람 필수기여/전진패링/닫힌약점·잘못된 역할 거절/실패와 양측손판 재시작/단독완료금지/손추적 중단/권한자 이탈·재접속/두 번째 체크포인트 복구를 확인했다. 지연·중복·행 순서변경을 실제 공통 Net으로 처리하고 rolling 1초 최대14 events를 검사했다. 근거 Coop/packaged-input-tests.log.
+2. 공식 luau-compile.exe --null 최종 추출본 — exit0. 근거 Coop/packaged-luau-compile.log.
+3. Unity6000.1.9f1 SDK Validation — no SDK validation messages. Windows/Android Export 및 프로세스 exit0. 근거 coop-sdk-export.log.
+4. 최종 ZIP CRC·package.json·maxPlayers2·CUSTOM7·정확 원문·두 UnityFS 실제 파싱·필수 안내/시작링/더미/결과판·내장폰트·CoopDepthFont의 GUI/Depth Text Shader와 ZTest4(LEqual) — PASS. 근거 출력 package-audit.json.
+5. 각 플랫폼 native-StandaloneWindows64.buildreport/native-Android.buildreport를 별도 Unity 실행에서 각각 재로드 — 둘 다 Succeeded(열거값1), errors0/warnings0. 출력 native-build-report-<platform>-observed.json 및 -reloaded.json, coop-native-report.log에 근거를 보존했다.
+6. 최종 실제 빌더 저장씬 읽기 InspectRelease — PASS/exit0. 코드/아트 씬 해시 일치, 폰트/깊이/문구폭/정면/양수스케일/협동 초기문구/초기결과판 숨김/collider없는 안내 확인. Art/Final-20261210/manifest.json, logs/ReleaseArtFinal.log와4캡처. 동적 역할/기다림/체크포인트/손판과 기존 transform·collider 보존 검사는 Art/Final-20261209에 있다. 캡처는 에디터 시각 검증이다.
+
+## Build Finished 표기 차이와 남은 확인
+
+SDK 내보내기 로그의 Windows/Android Build Finished 줄은 각각 Failure로 표기됐다. 각 플랫폼 완료 경계에서 실제 LastBuild.buildreport를 따로 보관하고 별도 Unity 프로세스에서 플랫폼을 확인한 뒤 재로드한 결과는 각각 Succeeded(1)/errors0/warnings0다. 마지막 Android 보고서 하나로 두 플랫폼을 추정하지 않았다. 원본 보고서와 관측·재로드JSON, 두 번들의 파싱 결과를 함께 보존했다.
+
+ADB devices에 연결된 Quest가 없다. 실제 두 기기의 CUSTOM 입장·손가림·체형별 방어높이·원격 손 갱신 지연·약점 시간/전투감각·양안 가독성·프레임 성능은 확인해야 한다. SDK 이벤트 송신자 인증 한계와 마지막 committed snapshot 뒤의 권한이양 rollback 가능성은 공통 Net 계약과 동일하다. 로컬 패키지 필수 검증은 모두 통과했으며 추가 확장 없이 총괄에 인계한다.

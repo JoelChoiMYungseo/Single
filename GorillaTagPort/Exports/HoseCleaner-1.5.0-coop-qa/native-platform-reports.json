@@ -1,0 +1,35 @@
+{
+  "HoseCleanerPort_android": {
+    "file": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\HoseCleaner-1.5.0-coop-qa\\NativeBuildReports\\639324664122750582.buildreport",
+    "sha256": "849f84e11066c14c56270eb9db9116669f42bdbf3fa2f459207730c34596552d",
+    "platform": "Android",
+    "buildType": 2,
+    "result_enum": 1,
+    "errors": 0,
+    "warnings": 0,
+    "build_start_ticks": 639324664048609515,
+    "bundle_bytes": 127277,
+    "zip_bundle_bytes": 127277,
+    "result": "Succeeded"
+  },
+  "HoseCleanerPort_win64": {
+    "file": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\HoseCleaner-1.5.0-coop-qa\\NativeBuildReports\\root-windows-equivalent.buildreport",
+    "sha256": "d797a9bd47f8a7f3a80098f7bb5d2bd3ae25be242e6561ebe7118c46ab86c9ee",
+    "platform": "Win64",
+    "buildType": 2,
+    "result_enum": 1,
+    "errors": 0,
+    "warnings": 0,
+    "build_start_ticks": 639325002762573922,
+    "bundle_bytes": 114450,
+    "zip_bundle_bytes": 114450,
+    "equivalence": {
+      "method": "VerifyWindowsReport native Windows incremental build",
+      "payload_sha256": "45bb9e6804691b650ed20020750a8a953e695d209bba6be3fa6335224d28b6fc",
+      "report_payload_listing": "cached payload; manifest-only native file list",
+      "report_total_size": 1227,
+      "evidence": "native-windows-report.json"
+    },
+    "result": "Succeeded"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "version": "2.0.0-coop-qa",
+  "unity": "6000.1.9f1",
+  "project": "C:/Users/USER/Single/.codex/SurvivorArtVerify",
+  "temporary": "C:/Users/USER/Single/.codex/SurvivorArtVerify/SurvivorArtTemp",
+  "entryPoint": "SurvivorDuoArtVerify.Run -> SurvivorDuoRelease.PrepareScene",
+  "builderSha256": "A8E605CFA06285E693557D0774BB7E955A7FD6DB39151A23D20C2E05575FC949",
+  "duoSourceSha256": "A5100F1EFAF6B1DB0DE1D8844AF968710ECD4A59F2F7F19499FA5AEC716CEC28",
+  "artSha256": "F57314733744FB62AD6392810E44B8809D4B2661ED5D0B127B2B8E2ABB74A6A7",
+  "fontMaterial": "Assets/Port/SurvivorArena/DuoArt/DepthFont.mat",
+  "fontMaterialGuid": "7c05135224eacd24897d1afd2d2a16fa",
+  "shaderName": "GUI/Depth Text Shader",
+  "shaderGuid": "d4fbe1775ae8ff64caf3e3d51f30ae69",
+  "exitCode": 0
+}

@@ -14,6 +14,7 @@ local origin,net
 local age,publishIn,heartbeat,nextIntent=0,0,0,0
 local previousPresence,localCheckpoint,localRound,lastHP=nil,-1,-1,6
 local missing,helpLabel
+local lastProgress=0
 local quotas={2,3,4}
 local entryPads={Vec3.new(-1.7,1.2,4),Vec3.new(1.7,1.2,4)}
 local upgradePads={Vec3.new(-3.7,1.2,9),Vec3.new(3.7,1.2,9)}
@@ -90,6 +91,7 @@ local function startWave(retry)
         else f.basePower,f.baseReach=f.power,f.reach end
     end
     S.checkpoint=S.checkpoint+1
+    lastProgress=age
     resetEnemies()
     changed()
     log(retry and "CHECKPOINT_RECOVER" or "WAVE_START","wave="..S.wave.." breaker_slot="..breaker())
@@ -262,6 +264,7 @@ local function attack(i,p,dt)
                             log("COOP_KILL","breaker="..breaker().." cutter="..i.." wave_cuts="..S.cuts)
                         end
                     end
+                    lastProgress=age
                     changed()
                     net:signal(10,p,Vec3.new(enemyIndex,e.guard,e.hp),0)
                 end
@@ -319,6 +322,7 @@ end
 local function simulate(dt)
     if S.phase==1 then
         S.time=S.time+dt
+        if age-lastProgress>15 then limited("PROGRESS_STALLED","breaker_slot="..breaker().." shield_then_partner_core") end
         S.spawnIn=math.max(0,S.spawnIn-dt)
         for i=1,2 do
             local f,p=fighters[i],player(duo[i])
@@ -364,7 +368,7 @@ local function render()
     end
     for i,e in ipairs(enemies) do
         local visible=S.phase==1 and e.hp>0
-        visuals[i]:setVisibility(visible)
+        visuals[i]:setVisibility(visible and e.guard>0)
         shields[i]:setVisibility(visible and e.guard>0)
         cores[i]:setVisibility(visible and e.guard==0)
         if visible then
@@ -394,7 +398,7 @@ local function render()
         text="UPGRADE | "..math.ceil(S.choiceTime).."s\nGOLD POWER / BLUE REACH\nNEXT WAVE: SWAP ROLES"
         help=own and fighters[own].choice>0 and "YOUR UPGRADE IS READY\nWAIT FOR YOUR PARTNER\nTHEN YOUR ROLES SWAP" or "ENTER GOLD FOR MORE POWER\nENTER BLUE FOR LONGER REACH\nEACH TEAMMATE CHOOSES ONCE"
     else
-        text="WAVE "..S.wave.."/3 | TEAM CUT "..S.cuts.."/"..quotas[S.wave]..
+        text="WAVE "..S.wave.."/3 | CUT "..S.cuts.."/"..quotas[S.wave].." | "..math.ceil(math.max(0,90-S.time)).."s"..
             "\n"..(own and "YOUR HP "..fighters[own].hp.."/6 | TEAM XP "..S.xp or "TEAM XP "..S.xp)..
             "\n"..(own==breaker() and "YOUR ROLE: BREAK GOLD SHIELDS" or "YOUR ROLE: CUT BLUE CORES")
         help=own==breaker() and "SWING THROUGH THE GOLD SHIELD\nLET YOUR PARTNER CUT THE BLUE CORE\nSTEP BACK FROM GOLD ATTACK FLASH" or

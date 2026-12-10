@@ -16,10 +16,16 @@ if (-not (Test-Path (Join-Path $projectPath 'ProjectSettings/ProjectVersion.txt'
 }
 $active = Get-CimInstance Win32_Process -Filter "Name='Unity.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($projectPath) }
 if ($active) { throw 'CartCoopVerify is already running.' }
-$solo = Join-Path $projectPath 'Assets/Port/CartCoop'
-New-Item -ItemType Directory -Force $solo | Out-Null
-Copy-Item (Join-Path $repository 'Assets/Port/CartCoop/CartCoop.txt') $solo -Force
-Copy-Item (Join-Path $repository 'Assets/Editor/CartCoop/CartCoopRelease.cs') (Join-Path $projectPath 'Assets/Editor/CartCoopRelease.cs') -Force
+$coopAssets = Join-Path $projectPath 'Assets/Port/CartCoop'
+New-Item -ItemType Directory -Force $coopAssets | Out-Null
+Copy-Item (Join-Path $repository 'Assets/Port/CartCoop/CartCoop.txt') $coopAssets -Force
+$editorFolder = Join-Path $projectPath 'Assets/Editor/CartCoop'
+New-Item -ItemType Directory -Force $editorFolder | Out-Null
+Copy-Item (Join-Path $repository 'Assets/Editor/CartCoop/CartCoopRelease.cs') $editorFolder -Force
+$campaignBuilder = 'Assets/Editor/CoopAdventure/CoopAdventurePortBuilder.cs'
+if (Test-Path (Join-Path $repository $campaignBuilder)) {
+    Copy-Item (Join-Path $repository $campaignBuilder) (Join-Path $projectPath $campaignBuilder) -Force
+}
 foreach ($name in @('HandHit.txt','MultiplayerCommon.txt')) {
     Copy-Item (Join-Path $repository ('Assets/Port/' + $name)) (Join-Path $projectPath ('Assets/Port/' + $name)) -Force
 }

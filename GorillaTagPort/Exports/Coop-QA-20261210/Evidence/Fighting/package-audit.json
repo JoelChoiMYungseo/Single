@@ -1,0 +1,299 @@
+{
+  "version": "1.5.0-coop-qa",
+  "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Fighting-1.5.0-coop-qa\\FightingPort.zip",
+  "bytes": 599043,
+  "sha256": "7890dc1589a3a27101d9b52b18c43a83b248dc7d8f7f066f8fcdfe0581c84acf",
+  "platforms": {
+    "FightingPort_win64": {
+      "bytes": 284955,
+      "sha256": "ffe4a066ccee277e46488bba5a557cb84571ef065ca28cb0d896b07d5a942a50",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "Architecture",
+        "ArenaFloor",
+        "ArenaPost_0",
+        "ArenaPost_1",
+        "ArenaPost_2",
+        "ArenaPost_3",
+        "Bleachers",
+        "CounterInstructions",
+        "Entry",
+        "EntryArrows",
+        "EntryInstruction",
+        "FightingCoopGuide",
+        "FightingCoopTextBacking",
+        "FightingPortContent",
+        "FightingStatus",
+        "FightingTrainingArt",
+        "Fixtures",
+        "Frame",
+        "GuardInstructions",
+        "HandPanel",
+        "HandPanelLabel",
+        "MapRoot",
+        "Opponent",
+        "PartnerInstructions",
+        "PlayerAStartLabel",
+        "PlayerAStartMark",
+        "PlayerBStartLabel",
+        "PlayerBStartMark",
+        "PortOrigin",
+        "Ring",
+        "TeamInstructions",
+        "Words"
+      ],
+      "meshes": [
+        "Architecture",
+        "Bleachers",
+        "CoopStartRing",
+        "EntryArrows",
+        "Fixtures",
+        "Opponent",
+        "Ring"
+      ],
+      "texts": {
+        "Words": "DEFEND THE DUMMY ATTACK\nHIGH: BOTH HANDS UP FRONT\nMID: BOTH HANDS LOW FRONT",
+        "FightingStatus": "TWO PLAYERS - ONE TEAM\nENTER THE GREEN AREA TO JOIN\nBLOCK THEN PARTNER COUNTER",
+        "EntryInstruction": "TWO PLAYERS - ENTER TOGETHER\nAPPROACH THE BLUE DUMMY\nBOTH HANDS TO BLOCK / THEN PUNCH",
+        "PlayerAStartLabel": "PLAYER A",
+        "HandPanelLabel": "SWIPE TO\nREADY",
+        "PlayerBStartLabel": "PLAYER B"
+      },
+      "font_references": {
+        "Words": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "FightingStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EntryInstruction": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "PlayerAStartLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "HandPanelLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "PlayerBStartLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "depth_materials": {
+        "Words": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "FightingStatus": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "EntryInstruction": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "PlayerAStartLabel": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "HandPanelLabel": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "PlayerBStartLabel": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ]
+      }
+    },
+    "FightingPort_android": {
+      "bytes": 303045,
+      "sha256": "8303b1d31f0dcf5ef7145a172de1e68139cde29b787ff0a206dd241d10398690",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "Architecture",
+        "ArenaFloor",
+        "ArenaPost_0",
+        "ArenaPost_1",
+        "ArenaPost_2",
+        "ArenaPost_3",
+        "Bleachers",
+        "CounterInstructions",
+        "Entry",
+        "EntryArrows",
+        "EntryInstruction",
+        "FightingCoopGuide",
+        "FightingCoopTextBacking",
+        "FightingPortContent",
+        "FightingStatus",
+        "FightingTrainingArt",
+        "Fixtures",
+        "Frame",
+        "GuardInstructions",
+        "HandPanel",
+        "HandPanelLabel",
+        "MapRoot",
+        "Opponent",
+        "PartnerInstructions",
+        "PlayerAStartLabel",
+        "PlayerAStartMark",
+        "PlayerBStartLabel",
+        "PlayerBStartMark",
+        "PortOrigin",
+        "Ring",
+        "TeamInstructions",
+        "Words"
+      ],
+      "meshes": [
+        "Architecture",
+        "Bleachers",
+        "CoopStartRing",
+        "EntryArrows",
+        "Fixtures",
+        "Opponent",
+        "Ring"
+      ],
+      "texts": {
+        "Words": "DEFEND THE DUMMY ATTACK\nHIGH: BOTH HANDS UP FRONT\nMID: BOTH HANDS LOW FRONT",
+        "FightingStatus": "TWO PLAYERS - ONE TEAM\nENTER THE GREEN AREA TO JOIN\nBLOCK THEN PARTNER COUNTER",
+        "EntryInstruction": "TWO PLAYERS - ENTER TOGETHER\nAPPROACH THE BLUE DUMMY\nBOTH HANDS TO BLOCK / THEN PUNCH",
+        "PlayerAStartLabel": "PLAYER A",
+        "HandPanelLabel": "SWIPE TO\nREADY",
+        "PlayerBStartLabel": "PLAYER B"
+      },
+      "font_references": {
+        "Words": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "FightingStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EntryInstruction": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "PlayerAStartLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "HandPanelLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "PlayerBStartLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "depth_materials": {
+        "Words": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "FightingStatus": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "EntryInstruction": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "PlayerAStartLabel": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "HandPanelLabel": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "PlayerBStartLabel": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "source_sha256": "0b6d9580d69ec68f72a5b96c11022e9c928d68d3dabca0cd7d38bc08bcd51242",
+  "maxPlayers": 2,
+  "art_sha256": "d6dce3c6c5981f4255aaab250538272e462ef1d5fa30dac28a726b46a19ff050"
+}

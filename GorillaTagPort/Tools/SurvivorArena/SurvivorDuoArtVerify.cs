@@ -31,6 +31,19 @@ public static class SurvivorDuoArtVerify
             throw new Exception("Collider or panel marker contract changed.");
         if(content.Find("SurvivorDuoGuides").GetComponentsInChildren<Collider>().Length>0)
             throw new Exception("Guide art adds colliders.");
+        var guardRing=content.Find("SurvivorDuoGuides/GuardRadius1_8");
+        var ringBounds=guardRing.GetComponent<MeshFilter>().sharedMesh.bounds;
+        if(guardRing.localPosition!=new Vector3(-3,0,10) ||
+            Mathf.Abs(ringBounds.size.x-3.6f)>.001f || Mathf.Abs(ringBounds.size.z-3.6f)>.001f)
+            throw new Exception("Guard circle does not match the radius1.8 contract.");
+        foreach(string name in new[]{"SurvivorRescue_1","SurvivorRescue_2"})
+        {
+            var marker=content.Find(name);
+            if(marker==null || marker.GetComponentsInChildren<Renderer>(true).Length!=1 ||
+                marker.GetComponentsInChildren<Collider>(true).Length!=0 ||
+                marker.localPosition.y>=0 || marker.GetComponent<MeshFilter>().sharedMesh==null)
+                throw new Exception("Invalid hidden single-renderer rescue marker "+name);
+        }
         foreach(var transform in content.GetComponentsInChildren<Transform>(true))
             if(transform.localScale.x<=0 || transform.localScale.y<=0 || transform.localScale.z<=0)
                 throw new Exception("Nonpositive scale "+transform.name);
@@ -41,7 +54,16 @@ public static class SurvivorDuoArtVerify
             if(text.text.Any(c=>c>127)) throw new Exception("Unsupported character "+text.name);
             if(text.text.Split('\n').Any(line=>line.Length>36)) throw new Exception("Overlong tutorial "+text.name);
             text.font.RequestCharactersInTexture(text.text,text.fontSize);
+            var material=text.GetComponent<Renderer>().sharedMaterial;
+            if(material.shader.name!="GUI/Depth Text Shader")
+                throw new Exception("Wrong depth font shader "+text.name);
         }
+        var depth=AssetDatabase.LoadAssetAtPath<Material>(SurvivorDuoArt.Folder+"DepthFont.mat");
+        string shaderPath=AssetDatabase.GetAssetPath(depth.shader);
+        Debug.Log("[SurvivorDuoArt] FontMaterial="+AssetDatabase.GetAssetPath(depth)+
+            " materialGuid="+AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(depth))+
+            " shaderName="+depth.shader.name+" shaderPath="+shaderPath+
+            " shaderGuid="+AssetDatabase.AssetPathToGUID(shaderPath));
         Directory.CreateDirectory(Output);
         Capture("01-two-player-entry",new Vector3(0,1.62f,.75f),new Vector3(0,1.65f,5.8f));
         Capture("02-defender-circle",new Vector3(-3,1.62f,7),new Vector3(-3,.25f,11));
@@ -69,10 +91,11 @@ public static class SurvivorDuoArtVerify
         rescue.localPosition=new Vector3(-2,1.6f,11);
         status.text="PARTNER DOWN\nWITHIN 2M, HOLD HANDS TOGETHER\nHOLD FOR 1.5 SECONDS";
         Capture("08-rescue",new Vector3(0,1.62f,8),new Vector3(-3,1.5f,11));
+        Capture("09-rescue-side",new Vector3(.1f,1.62f,11),new Vector3(-2,1.6f,11));
         foreach(var text in labels)
             Debug.Log($"[SurvivorDuoArt] {text.name} position={text.transform.localPosition} yaw={text.transform.localEulerAngles.y} scale={text.transform.localScale} bounds={text.GetComponent<Renderer>().bounds}");
         // Visual state staging is deliberately left unsaved.
-        Debug.Log("[SurvivorDuoArt] PASS idempotence, collision/marker preservation, ASCII<=36, positive scales and HUD/panel width. Capture states are staged editor views.");
+        Debug.Log("[SurvivorDuoArt] PASS idempotence, collision/marker preservation, radius1.8, two hidden single-renderer rescue markers, ASCII<=36, positive scales and HUD/panel width. Capture states are staged editor views.");
     }
     static string CollisionSignature()=>string.Join("|",Content.GetComponentsInChildren<Collider>(true).OrderBy(c=>c.name)
         .Select(c=>$"{c.name}:{c.transform.position}:{c.transform.lossyScale}:{c.GetType().Name}"));

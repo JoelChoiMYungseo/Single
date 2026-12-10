@@ -1,0 +1,17 @@
+Unity=6000.1.9f1
+Actual code marker builder required. All markers present.
+Repeated Apply preserved object count, gameplay collider inventory and interaction transforms.
+Body pickup radius .35m; held root=right hand; Ally scale .5/identity.
+Partner cheek anchors root metres (-0.16, 0.01, -0.25) / (0.16, 0.01, -0.25)
+Partner contact .18m, extra pull .28m, charge12s. Different carrier and charger.
+No runtime multiplayer/Quest claim from this editor art check.
+Anchor (-0.16, 0.01, -0.25) nearest geometry=0.008946815
+Anchor (0.16, 0.01, -0.25) nearest geometry=0.008946815
+Three central hand corridors clear; visual shield adds no collision.
+ArenaFloor/BoxCollider/(0.00, -0.25, 16.00)/(28.00, 0.50, 28.00)/enabled=True/trigger=False/layer=0/(0.00, 0.00, 0.00) (1.00, 1.00, 1.00)
+ArenaPost_0/BoxCollider/(-13.00, 2.00, 3.00)/(0.60, 4.00, 0.60)/enabled=True/trigger=False/layer=0/(0.00, 0.00, 0.00) (1.00, 1.00, 1.00)
+ArenaPost_1/BoxCollider/(-13.00, 2.00, 29.00)/(0.60, 4.00, 0.60)/enabled=True/trigger=False/layer=0/(0.00, 0.00, 0.00) (1.00, 1.00, 1.00)
+ArenaPost_2/BoxCollider/(13.00, 2.00, 3.00)/(0.60, 4.00, 0.60)/enabled=True/trigger=False/layer=0/(0.00, 0.00, 0.00) (1.00, 1.00, 1.00)
+ArenaPost_3/BoxCollider/(13.00, 2.00, 29.00)/(0.60, 4.00, 0.60)/enabled=True/trigger=False/layer=0/(0.00, 0.00, 0.00) (1.00, 1.00, 1.00)
+Battlefield/BoxCollider/(0.00, -0.08, 18.00)/(18.00, 0.10, 18.00)/enabled=True/trigger=False/layer=0/(0.00, 0.00, 0.00) (1.00, 1.00, 1.00)
+Entry/BoxCollider/(0.00, -0.25, 3.00)/(6.00, 0.50, 6.00)/enabled=True/trigger=False/layer=0/(0.00, 0.00, 0.00) (1.00, 1.00, 1.00)
