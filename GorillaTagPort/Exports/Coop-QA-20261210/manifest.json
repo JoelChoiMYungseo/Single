@@ -21,7 +21,12 @@
       "source_export_directory": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Samurai-1.4.0-coop-qa",
       "local_package_ready": true,
       "quest_two_headsets_verified": false,
-      "uploaded": false
+      "uploaded": true,
+      "upload_date": "2026-12-22",
+      "mod_id": 6516661,
+      "file_id": 8649268,
+      "level_status": "Pending",
+      "visibility": "Private"
     },
     {
       "game": "Tower",
@@ -42,7 +47,12 @@
       "source_export_directory": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Tower-2.0.0-coop-qa",
       "local_package_ready": true,
       "quest_two_headsets_verified": false,
-      "uploaded": false
+      "uploaded": true,
+      "upload_date": "2026-12-22",
+      "mod_id": 6516656,
+      "file_id": 8649273,
+      "level_status": "Pending",
+      "visibility": "Private"
     },
     {
       "game": "Cart",
@@ -63,7 +73,12 @@
       "source_export_directory": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Cart-2.0.0-coop-qa",
       "local_package_ready": true,
       "quest_two_headsets_verified": false,
-      "uploaded": false
+      "uploaded": true,
+      "upload_date": "2026-12-22",
+      "mod_id": 6516659,
+      "file_id": 8649270,
+      "level_status": "Pending",
+      "visibility": "Private"
     },
     {
       "game": "Magnetic",
@@ -84,7 +99,12 @@
       "source_export_directory": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Magnetic-2.0.0-coop-qa",
       "local_package_ready": true,
       "quest_two_headsets_verified": false,
-      "uploaded": false
+      "uploaded": true,
+      "upload_date": "2026-12-22",
+      "mod_id": 6516658,
+      "file_id": 8649272,
+      "level_status": "Pending",
+      "visibility": "Private"
     },
     {
       "game": "Survivor",
@@ -105,7 +125,12 @@
       "source_export_directory": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Survivor-2.0.0-coop-qa",
       "local_package_ready": true,
       "quest_two_headsets_verified": false,
-      "uploaded": false
+      "uploaded": true,
+      "upload_date": "2026-12-22",
+      "mod_id": 6516660,
+      "file_id": 8649269,
+      "level_status": "Pending",
+      "visibility": "Private"
     },
     {
       "game": "Echo",
@@ -126,7 +151,12 @@
       "source_export_directory": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Echo-2.0.0-duo-qa",
       "local_package_ready": true,
       "quest_two_headsets_verified": false,
-      "uploaded": false
+      "uploaded": true,
+      "upload_date": "2026-12-22",
+      "mod_id": 6516662,
+      "file_id": 8649266,
+      "level_status": "Pending",
+      "visibility": "Private"
     },
     {
       "game": "HoseCleaner",
@@ -147,7 +177,12 @@
       "source_export_directory": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\HoseCleaner-1.5.0-coop-qa",
       "local_package_ready": true,
       "quest_two_headsets_verified": false,
-      "uploaded": false
+      "uploaded": true,
+      "upload_date": "2026-12-22",
+      "mod_id": 6516663,
+      "file_id": 8649263,
+      "level_status": "Pending",
+      "visibility": "Private"
     },
     {
       "game": "Plunger",
@@ -168,19 +203,24 @@
       "source_export_directory": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Plunger-2.0.0-coop-qa",
       "local_package_ready": true,
       "quest_two_headsets_verified": false,
-      "uploaded": false
+      "uploaded": true,
+      "upload_date": "2026-12-22",
+      "mod_id": 6516664,
+      "file_id": 8649256,
+      "level_status": "Pending",
+      "visibility": "Private"
     },
     {
       "game": "Squishy",
       "version": "2.0.0-coop-qa",
       "zip": "SquishyPort.zip",
-      "bytes": 1044201,
-      "sha256": "564da73a73b1e92269e4c1d73d2affb0f1f79c9d8fe1bdd7330e5b9bb1e0b538",
+      "bytes": 1043820,
+      "sha256": "be8b72338adcc6f86ff52bee0166f954dfe716cce55ec36afd53403830cad716",
       "maxPlayers": 2,
       "mode": 7,
       "manifest_matches": true,
-      "source_sha256": "b0146e589c8228f346ba2812baca2133a1e638f8e1e45082c6d0e2bda90afe4f",
-      "tests": 5,
+      "source_sha256": "ed1485f7a81c8ba9543fd5a33dc70f625307cf525e1c83dfb5c8368ef01ee963",
+      "tests": 6,
       "test_exit": 0,
       "compile_exit": 0,
       "source_unchanged_during_tests": true,
@@ -189,7 +229,13 @@
       "source_export_directory": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Squishy-2.0.0-coop-qa",
       "local_package_ready": true,
       "quest_two_headsets_verified": false,
-      "uploaded": false
+      "uploaded": true,
+      "revalidated_date": "2026-12-22",
+      "upload_date": "2026-12-22",
+      "mod_id": 6516665,
+      "file_id": 8649274,
+      "level_status": "Pending",
+      "visibility": "Private"
     },
     {
       "game": "Fighting",
@@ -210,7 +256,12 @@
       "source_export_directory": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Fighting-1.5.0-coop-qa",
       "local_package_ready": true,
       "quest_two_headsets_verified": false,
-      "uploaded": false
+      "uploaded": true,
+      "upload_date": "2026-12-22",
+      "mod_id": 6516666,
+      "file_id": 8649250,
+      "level_status": "Pending",
+      "visibility": "Private"
     }
   ],
   "total_packaged_input_tests": 58,
@@ -230,5 +281,6 @@
   },
   "sdk_editor": "6000.1.9f1",
   "quest_two_headsets_verified": false,
-  "external_upload_performed": false
+  "external_upload_performed": false,
+  "latest_qa_date": "2026-12-22"
 }

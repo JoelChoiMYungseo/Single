@@ -217,3 +217,12 @@ SamuraiCoopArt.Apply는 두 준비 원, 각자/동료 역할 안내, 금색 방�
 ### 10개 독립 2인 협동 로컬 QA 최종 마감 — 2026-12-10
 
 최종 ZIP 10개에서 추출한 실제 CUSTOM 원문으로 독립 2VM 입력 검사 총58건, 공식Luau컴파일10개, 게임별 패키지 감사10개가 모두 통과했다. 각 게임의 확정아트·정원2/CUSTOM·Windows/Android 번들·폰트/depth·필수객체·CRC/해시 및 플랫폼 보고서의 구체 근거를 game별 release-manifest/README에 보존했다. 최종 ZIP과 플레이 방법/정규화한 manifest는 Exports/Coop-QA-20261210에 모았으며, 총괄 검증 결과는 Reports/FinalCoopQA-20261210/results.json이다. 연결된 원본 My project Unity6000.2.6f2에서는 MCP로 시작/10게임 총11씬의 누락스크립트·깨진프리팹/객체참조0과 시작화면33초 Play·콘솔오류경고0을 확인했고, EditMode 실제테스트0개는 통과건수에 포함하지 않았다. 유즈맵 SDK는 별도Unity6000.1.9f1이며 두 검증범위를 구분한다. 실제Quest두대 입력·양안·성능/네트워크 런타임과 mod.io 업로드는 미실행이다. 로컬 QA 준비 완료이며 공개배포·실기기완료를 의미하지 않는다.
+
+
+### Squishy 업로드 전 진단 보완 — 2026-12-22
+
+PortOrigin 누락 최초1회 OBJECT_MISSING 및 heartbeat fault명을 추가했다. 기존복구정책/2인협동루프/아트/버전유지, 공통Net과다른맵무변경. 실제SDK객체누락주입32초진단과기존입력루프를포함한최종ZIP6개2VM시험·공식Luau·Unity6000.1.9f1 SDK메시지0/Export0·양번들원문/2인/폰트depth/동결64파일감사를통과했다. 같은Exported씬독립native Windows/Android보고서는Succeeded/0오류0경고이며보고번들SHA=ZIP번들SHA로연결된다. SDK원래플랫폼보고서로범위를확대해주장하지않는다. 최종ZIP 1043820bytes/SHA256 be8b72338adcc6f86ff52bee0166f954dfe716cce55ec36afd53403830cad716, Exports/Squishy-2.0.0-coop-qa/release-manifest.json 및 Reports/PreUploadQA-20261222/가근거다. Quest두대/업로드는미실행이며총괄이컬렉션과업로드를관리한다.
+
+
+### 2026-12-22 업로드 전 QA 및 비공개 10종 업데이트
+최종ZIP코드 2VM59검사/컴파일10개PASS. Squishy 원점누락로그1회·heartbeat fault명과실제누락주입검사추가, 해당맵만재Export. 나머지9ZIP보존. 기존10mod에새협동파일업로드/페이지버전확인/솔로설명갱신/Private유지확인. 모두게임관리자승인Pending이며Quest2대플레이미확인. 근거 Reports/PreUploadQA-20261222/README.md, packaged-results.json, upload-status.json.

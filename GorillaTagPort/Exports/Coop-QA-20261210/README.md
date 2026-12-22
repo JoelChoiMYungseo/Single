@@ -38,3 +38,6 @@ Cart의 공동 화물은 주행자 위치를 따르는 시각 표시다. SDK에 
 ## 파일 확인
 
 `manifest.json`에 ZIP별 크기·SHA256·버전·검사 수를 기록했다. `final-qa-results.json`은 총괄의 최종 패키지 입력 검사 결과이고, `Evidence/<게임>/`에는 원래 담당이 작성한 패키지 감사·릴리스 명세·빌드 보고서가 있다. 원본 프로젝트의 상세 로그는 `GorillaTagPort/Reports/FinalCoopQA-20261210/`와 `Reports/LiveMCP-20261210/`에 있다.
+
+
+2026-12-22 재점검: GitHub Reality Checker 원칙으로 독립 코드 검토와 실제 패키지 입력 재검사를 수행했다. Squishy 원점 누락 진단을 보완한 새 ZIP으로 교체했다. 최신 검증·업로드 기록은 ../../Reports/PreUploadQA-20261222/에 둔다.

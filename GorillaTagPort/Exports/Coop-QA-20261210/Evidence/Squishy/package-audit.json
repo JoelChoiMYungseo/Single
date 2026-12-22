@@ -1,12 +1,12 @@
 {
   "version": "2.0.0-coop-qa",
   "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Squishy-2.0.0-coop-qa\\SquishyPort.zip",
-  "bytes": 1044201,
-  "sha256": "564da73a73b1e92269e4c1d73d2affb0f1f79c9d8fe1bdd7330e5b9bb1e0b538",
+  "bytes": 1043820,
+  "sha256": "be8b72338adcc6f86ff52bee0166f954dfe716cce55ec36afd53403830cad716",
   "platforms": {
     "SquishyPort_win64": {
-      "bytes": 427052,
-      "sha256": "d2963cc4cfd4ffc0bcdce15efe9422353b5fab8bc7f87830dafd0a7bfb5c632f",
+      "bytes": 427152,
+      "sha256": "2f05be7e672ffe6cb2f58c30ad848944510ea9990d4bdee0b2e1ebf5cb3eaf0c",
       "objects": [
         "AccessDoorPlaceholder",
         "Ally",
@@ -62,7 +62,7 @@
       ],
       "fonts": [],
       "builtin_font_references": {
-        "GestureGuide": {
+        "SquishyRole_1": {
           "fileID": 2,
           "pathID": 10102,
           "external": "Library/unity default resources"
@@ -72,12 +72,7 @@
           "pathID": 10102,
           "external": "Library/unity default resources"
         },
-        "GateTitle": {
-          "fileID": 2,
-          "pathID": 10102,
-          "external": "Library/unity default resources"
-        },
-        "CoopStep1": {
+        "GestureGuide": {
           "fileID": 2,
           "pathID": 10102,
           "external": "Library/unity default resources"
@@ -87,22 +82,22 @@
           "pathID": 10102,
           "external": "Library/unity default resources"
         },
-        "CoopStep2": {
-          "fileID": 2,
-          "pathID": 10102,
-          "external": "Library/unity default resources"
-        },
-        "SquishyRole_1": {
-          "fileID": 2,
-          "pathID": 10102,
-          "external": "Library/unity default resources"
-        },
-        "LiveHelpTitle": {
-          "fileID": 2,
-          "pathID": 10102,
-          "external": "Library/unity default resources"
-        },
         "CoopStep4": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "GateTitle": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopStep3": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopStep1": {
           "fileID": 2,
           "pathID": 10102,
           "external": "Library/unity default resources"
@@ -117,25 +112,30 @@
           "pathID": 10102,
           "external": "Library/unity default resources"
         },
-        "CoopStep3": {
+        "CoopStep2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "LiveHelpTitle": {
           "fileID": 2,
           "pathID": 10102,
           "external": "Library/unity default resources"
         }
       },
       "texts": [
-        "2 PLAYER CO-OP  2.0.0-coop-qa",
-        "TWO PLAYERS - JOIN YOUR READY ZONES",
-        "SQUISHY SQUAD",
-        "1  BOTH PLAYERS GET READY\nStep into your marked zones",
-        "SWIPE FOR\nNEXT LEVEL",
-        "2  CARRIER PICKS UP\nPartner pulls a yellow cheek",
         "PLAYER 1\nWAIT FOR PARTNER",
-        "TEAM STATUS / NEXT ACTION",
+        "TWO PLAYERS - JOIN YOUR READY ZONES",
+        "2 PLAYER CO-OP  2.0.0-coop-qa",
+        "SWIPE FOR\nNEXT LEVEL",
         "4  CLEAR TOGETHER\nBoth confirm NEXT - swap roles",
+        "SQUISHY SQUAD",
+        "3  PARTNER CHARGE LASTS 12s\nCarrier throws into green",
+        "1  BOTH PLAYERS GET READY\nStep into your marked zones",
         "PLAYER 2\nWAIT FOR PARTNER",
         "PARTNER NEEDED\nTWO PLAYERS MUST JOIN\nPROGRESS IS SAVED",
-        "3  PARTNER CHARGE LASTS 12s\nCarrier throws into green"
+        "2  CARRIER PICKS UP\nPartner pulls a yellow cheek",
+        "TEAM STATUS / NEXT ACTION"
       ],
       "ally_vertices": 6700,
       "ally_triangles": 3072,
@@ -226,8 +226,8 @@
       }
     },
     "SquishyPort_android": {
-      "bytes": 603013,
-      "sha256": "d3ff10faac264956f50a6be7158aefcd77ecb5e556ec7ed62d52746d71bc2c5c",
+      "bytes": 602502,
+      "sha256": "2357ae958aa73779d770fa232a84cf0462d7699634a9c7117269b4ecbd14137c",
       "objects": [
         "AccessDoorPlaceholder",
         "Ally",
@@ -283,7 +283,7 @@
       ],
       "fonts": [],
       "builtin_font_references": {
-        "GestureGuide": {
+        "SquishyRole_1": {
           "fileID": 2,
           "pathID": 10102,
           "external": "Library/unity default resources"
@@ -293,12 +293,7 @@
           "pathID": 10102,
           "external": "Library/unity default resources"
         },
-        "GateTitle": {
-          "fileID": 2,
-          "pathID": 10102,
-          "external": "Library/unity default resources"
-        },
-        "CoopStep1": {
+        "GestureGuide": {
           "fileID": 2,
           "pathID": 10102,
           "external": "Library/unity default resources"
@@ -308,22 +303,22 @@
           "pathID": 10102,
           "external": "Library/unity default resources"
         },
-        "CoopStep2": {
-          "fileID": 2,
-          "pathID": 10102,
-          "external": "Library/unity default resources"
-        },
-        "SquishyRole_1": {
-          "fileID": 2,
-          "pathID": 10102,
-          "external": "Library/unity default resources"
-        },
-        "LiveHelpTitle": {
-          "fileID": 2,
-          "pathID": 10102,
-          "external": "Library/unity default resources"
-        },
         "CoopStep4": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "GateTitle": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopStep3": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopStep1": {
           "fileID": 2,
           "pathID": 10102,
           "external": "Library/unity default resources"
@@ -338,25 +333,30 @@
           "pathID": 10102,
           "external": "Library/unity default resources"
         },
-        "CoopStep3": {
+        "CoopStep2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "LiveHelpTitle": {
           "fileID": 2,
           "pathID": 10102,
           "external": "Library/unity default resources"
         }
       },
       "texts": [
-        "2 PLAYER CO-OP  2.0.0-coop-qa",
-        "TWO PLAYERS - JOIN YOUR READY ZONES",
-        "SQUISHY SQUAD",
-        "1  BOTH PLAYERS GET READY\nStep into your marked zones",
-        "SWIPE FOR\nNEXT LEVEL",
-        "2  CARRIER PICKS UP\nPartner pulls a yellow cheek",
         "PLAYER 1\nWAIT FOR PARTNER",
-        "TEAM STATUS / NEXT ACTION",
+        "TWO PLAYERS - JOIN YOUR READY ZONES",
+        "2 PLAYER CO-OP  2.0.0-coop-qa",
+        "SWIPE FOR\nNEXT LEVEL",
         "4  CLEAR TOGETHER\nBoth confirm NEXT - swap roles",
+        "SQUISHY SQUAD",
+        "3  PARTNER CHARGE LASTS 12s\nCarrier throws into green",
+        "1  BOTH PLAYERS GET READY\nStep into your marked zones",
         "PLAYER 2\nWAIT FOR PARTNER",
         "PARTNER NEEDED\nTWO PLAYERS MUST JOIN\nPROGRESS IS SAVED",
-        "3  PARTNER CHARGE LASTS 12s\nCarrier throws into green"
+        "2  CARRIER PICKS UP\nPartner pulls a yellow cheek",
+        "TEAM STATUS / NEXT ACTION"
       ],
       "ally_vertices": 6700,
       "ally_triangles": 3072,
@@ -451,20 +451,20 @@
       }
     }
   },
-  "source_sha256": "ecb7ec9fce47dec221356f5979b7ff106343805c7954fcbf7dc08d9ad80094a7",
+  "source_sha256": "ed1485f7a81c8ba9543fd5a33dc70f625307cf525e1c83dfb5c8368ef01ee963",
   "maxPlayers": 2,
   "native_build_reports": [
     {
       "platform": "StandaloneWindows64",
       "result": "Succeeded",
-      "bundleSha256": "d2963cc4cfd4ffc0bcdce15efe9422353b5fab8bc7f87830dafd0a7bfb5c632f",
+      "bundleSha256": "2f05be7e672ffe6cb2f58c30ad848944510ea9990d4bdee0b2e1ebf5cb3eaf0c",
       "errors": 0,
       "warnings": 0
     },
     {
       "platform": "Android",
       "result": "Succeeded",
-      "bundleSha256": "d3ff10faac264956f50a6be7158aefcd77ecb5e556ec7ed62d52746d71bc2c5c",
+      "bundleSha256": "2357ae958aa73779d770fa232a84cf0462d7699634a9c7117269b4ecbd14137c",
       "errors": 0,
       "warnings": 0
     }

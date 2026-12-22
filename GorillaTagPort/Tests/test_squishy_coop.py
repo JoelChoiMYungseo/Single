@@ -97,6 +97,22 @@ class Room(sdk.Room):
 
 
 class CooperativeTests(unittest.TestCase):
+    def test_missing_origin_logs_once_and_heartbeat_preserves_fault(self):
+        room=Room(2)
+        # Inject a missing SDK scene object before first tick, not game state.
+        for peer in room.clients:
+            peer.g.objects.PortOrigin=None
+        room.step(16)
+        for peer in room.clients:
+            messages=[peer.g.logs[i] for i in range(1,len(peer.g.logs)+1)]
+            self.assertEqual(sum('OBJECT_MISSING PortOrigin' in line for line in messages),1)
+            self.assertTrue(any('HEARTBEAT' in line and 'fault=PortOrigin' in line for line in messages))
+            self.assertEqual(peer.api.coop.phase,0)
+            self.assertEqual(peer.model.ownerID,0)
+            self.assertIn('PortOrigin',peer.g.objects.SquishyStatus.text)
+        room.step(16)
+        self.assertEqual(len(room.events('OBJECT_MISSING PortOrigin')),2)
+
     def test_actual_two_player_three_round_role_swap_and_joint_replay(self):
         room=Room(2);room.start()
         initial=tuple(room.state().duo.values())

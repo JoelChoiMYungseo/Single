@@ -1,0 +1,107 @@
+{
+  "games": [
+    {
+      "game": "Samurai",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Coop-QA-20261210\\SamuraiPort.zip",
+      "sha256": "2d843870adc1e6633f4ba9fd0f790bb0a60dc7d64a13d738c1166f50dc2e0564",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 7
+    },
+    {
+      "game": "Tower",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Coop-QA-20261210\\TowerCoopPort.zip",
+      "sha256": "5b55a48d348c1ef995ccdf44d16de86f547b4ef7392e5d30294af7d52521b09a",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 6
+    },
+    {
+      "game": "Cart",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Coop-QA-20261210\\CartPort.zip",
+      "sha256": "6ea7ca185bbb628ce81bffa9518249b945ad65479b9a97c1c95948051f18e381",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 5
+    },
+    {
+      "game": "Magnetic",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Coop-QA-20261210\\MagneticPort.zip",
+      "sha256": "2757c089de2e87315d475abc7e6ceed335cf822913e91f42c297f6fdea82b21a",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 5
+    },
+    {
+      "game": "Survivor",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Coop-QA-20261210\\SurvivorPort.zip",
+      "sha256": "13807ae0c756668c8c3e4433769880c3e7a27ce5054399f16f0c7e73b9cca844",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 6
+    },
+    {
+      "game": "Echo",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Coop-QA-20261210\\EchoPort.zip",
+      "sha256": "1ca72ae8a97e8cf2ab75186343dca9effd814b8c655fbc75a4f7011c4ebcc72d",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 8
+    },
+    {
+      "game": "HoseCleaner",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Coop-QA-20261210\\HoseCleanerPort.zip",
+      "sha256": "e3403640854731651b281782fc6228206ed3db5595743cf76dcef28f4c2a7afc",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 5
+    },
+    {
+      "game": "Plunger",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Coop-QA-20261210\\PlungerPort.zip",
+      "sha256": "5a192f7f75b4d4545edff66258ffb503e34ae1e443702b964de0d6324b8e83a9",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 7
+    },
+    {
+      "game": "Squishy",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Coop-QA-20261210\\SquishyPort.zip",
+      "sha256": "be8b72338adcc6f86ff52bee0166f954dfe716cce55ec36afd53403830cad716",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 6
+    },
+    {
+      "game": "Fighting",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Coop-QA-20261210\\FightingPort.zip",
+      "sha256": "7890dc1589a3a27101d9b52b18c43a83b248dc7d8f7f066f8fcdfe0581c84acf",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 4
+    }
+  ],
+  "all_passed": true,
+  "scope": "ZIP code in SDK mocks, not physical Quest play",
+  "total_input_tests": 59
+}

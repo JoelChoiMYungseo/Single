@@ -323,7 +323,10 @@ function tick()
     net:tick(dt)
     if not LocalPlayer or LocalPlayer.isInVStump or not LocalPlayer.bodyPosition then return end
     if not origin then local marker=find("PortOrigin"); if marker then origin=marker.position end end
-    if not origin then fault="PortOrigin"; render(); return end
+    if not origin then
+        if fault~="PortOrigin" then log("OBJECT_MISSING","PortOrigin") end
+        fault="PortOrigin"; render(); return
+    end
     if not fault then
         for _,name in ipairs(required) do
             if not find(name) then fault=name; log("OBJECT_MISSING",name); break end
@@ -347,5 +350,5 @@ function tick()
     end
     render()
 end
-installDiagnostics("Squishy",function() return "coop phase="..Coop.phase.." level="..Coop.level.." paused="..tostring(Coop.paused).." owner="..friend.ownerID.." buffer="..friend.bufferID end)
+installDiagnostics("Squishy",function() return "coop phase="..Coop.phase.." level="..Coop.level.." paused="..tostring(Coop.paused).." owner="..friend.ownerID.." buffer="..friend.bufferID.." fault="..tostring(fault) end)
 reportBoot("Squishy")

@@ -1,0 +1,5 @@
+{
+  "repository": "https://github.com/msitarzewski/agency-agents",
+  "commit": "b279797b8f4427a466657b6e051cc329c1374a5b",
+  "use": "QA prompt reference only; not executable software; web-specific commands do not apply to Unity maps"
+}

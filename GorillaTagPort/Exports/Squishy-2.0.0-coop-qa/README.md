@@ -25,8 +25,15 @@ Tools/SquishySquad/build_coop.ps1은 전용 SquishyVerify/TempSquishyCoopSDK 및
 
 ## 최종 로컬 준비 상태
 
-2026-12-10 **release-ready**. 모든 필수 로컬 검증이 통과했다. ZIP은1044201바이트, SHA-256 `564da73a73b1e92269e4c1d73d2affb0f1f79c9d8fe1bdd7330e5b9bb1e0b538`다. 실제 Quest2대 플레이는 미검증이다.
+2026-12-22 **release-ready**. 모든 필수 로컬 검증이 통과했다. ZIP은1043820바이트, SHA-256 `be8b72338adcc6f86ff52bee0166f954dfe716cce55ec36afd53403830cad716`다. 실제 Quest2대 플레이는 미검증이다.
 
-최종 ZIP 추출 소스의 독립2VM 시험5개와 공식Luau컴파일exit0을 확인했다. Windows/Android native BuildReport는 각각Succeeded/오류0/경고0이며 각 보고서의번들SHA와 ZIP내번들SHA가 정확히 같다. SDK진행로그의BuildFinishedFailure표기는 이 각플랫폼 최종보고서 및동일바이트와 대조했다. `native-build-reports.json`과 `package-audit.json`에 근거가 있다.
+최종 ZIP 추출 소스의 독립2VM 시험6개와 공식Luau컴파일exit0을 확인했다. Windows/Android native BuildReport는 각각Succeeded/오류0/경고0이며 각 보고서의번들SHA와 ZIP내번들SHA가 정확히 같다. SDK진행로그의BuildFinishedFailure표기는 이 각플랫폼 최종보고서 및동일바이트와 대조했다. `native-build-reports.json`과 `package-audit.json`에 근거가 있다.
 
 동결아트64파일은 원본과실제빌드복사본이모두SHA일치한다. Ally는6700정점/3072삼각형을재사용하며 동결메시의모든위치·색·삼각인덱스가최종두번들에정확히일치한다. 각파트너볼앵커에서2.5cm이내노랑표면이있고5.5cm주변노랑정점312개씩을확인했다. 열린테두리CoopTouchPanel·방어막·필수준비/역할오브젝트와내장폰트,각판의GUI/DepthText셰이더queue3000/ZTestLEqual/ZWriteOff/글리프atlas참조도확인했다.
+
+
+## 2026-12-22 업로드 전 독립 QA 진단 보완
+
+원점 PortOrigin이 없을 때 최초1회 OBJECT_MISSING 로그를 남기고,15초 HEARTBEAT에 fault명을 포함하도록 Game.txt만 최소수정했다. 회복/재입장 정책과 실제협동루프·아트·버전은 그대로다. SDK scene object를 첫tick전에 제거한 실제2VM 입력mock을32초실행하여 각VM로그1회/heartbeat fault/phase0/미집기/화면누락명을 확인했다. 최종ZIP추출원문6검사와공식Luau컴파일은PASS다. Reports/PreUploadQA-20261222/Squishy-packaged-tests.log 및 Squishy-package-audit.log가이번재검증근거다.
+
+전용SquishyVerify/Unity6000.1.9f1에서SDK메시지0/Export종료0. native보고서는 SDK PackageScene 뒤 같은 Exported씬의 독립 BuildAssetBundles 검증을 Windows/Android각각 실행한결과이며 Succeeded/오류0/경고0이다. 이를SDK원래빌드의Windows보고서캡처라고주장하지않는다. 보고서번들SHA가최종ZIP각플랫폼번들과정확히같아야패키지감사에통과한다. 동결64파일·양번들정확원문/폰트/depth/필수객체/메시감사를재통과했다. Quest두대와mod.io업로드는총괄단계에남아있다.

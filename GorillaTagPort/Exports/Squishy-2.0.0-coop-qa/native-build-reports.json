@@ -3,14 +3,14 @@
         {
             "platform": "StandaloneWindows64",
             "result": "Succeeded",
-            "bundleSha256": "d2963cc4cfd4ffc0bcdce15efe9422353b5fab8bc7f87830dafd0a7bfb5c632f",
+            "bundleSha256": "2f05be7e672ffe6cb2f58c30ad848944510ea9990d4bdee0b2e1ebf5cb3eaf0c",
             "errors": 0,
             "warnings": 0
         },
         {
             "platform": "Android",
             "result": "Succeeded",
-            "bundleSha256": "d3ff10faac264956f50a6be7158aefcd77ecb5e556ec7ed62d52746d71bc2c5c",
+            "bundleSha256": "2357ae958aa73779d770fa232a84cf0462d7699634a9c7117269b4ecbd14137c",
             "errors": 0,
             "warnings": 0
         }
