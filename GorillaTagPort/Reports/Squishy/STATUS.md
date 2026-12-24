@@ -1,3 +1,47 @@
+# 2.1.0-bot-qa FINAL — 로컬 패키지 준비 완료
+
+
+로컬 패키지 준비 완료. 한 사람 + 봇 또는 실제 두 사람으로 참여한다. maxPlayers=2, CUSTOM=7.
+한 사람 입장 약1.5초 후 동료가 합류한다. 운반/던지기와 다른 actor의 볼 강화(12초)를 3라운드 동안 교대한다.
+준비/다음/재시작은 사람의 몸/손패널 입력을 기다린다. 실제 사람이 합류하면 봇을 철수하고 현재 라운드 체크포인트를 복구한다.
+
+ZIP: C:\Users\USER\Single\GorillaTagPort\Exports\Squishy-2.1.0-bot-qa\SquishyPort.zip
+Bytes: 1061527
+SHA-256: 61ae30306eb685e2e02f0c006f63601472d605fd54eb30d3f72a8aafc78e3cea
+Source SHA-256: c32b6d2b6a5799ee3dc6bdbbbb73741c21e33cfd6db920a067fa0b50c5c6b477
+
+SDK 검증, Windows/Android 실제번들, 정확 원문/정원2, 동결64아트/볼표식, 새봇안내,
+4동료마커 숨김/충돌체없음/양수scale/깊이폰트/atlas/문자크기.42, ZIP CRC 감사를 통과했다.
+최종 ZIP 추출 원문으로 SDK손몸 입력 기반5시험과 공식Luau 컴파일이 통과했다. 실제헤드셋 플레이는 미검증이다.
+
+After SDK PackageScene_new and before SDK PackageMap, explicit BuildPipeline Windows/Android builds were checked immediately with BuildReport.GetLatestReport in the same dedicated Unity process. Both native reports are Succeeded with zero errors/warnings; each reported bundle SHA256 matches the final ZIP platform payload. SDK logs also contain Build Finished Failure strings; those strings are distinguished from the named native reports and byte-for-byte ZIP evidence. Physical Quest testing remains unperformed.
+
+재생성: Tools/SquishySquad/build_bot.ps1 (총괄 Unity슬롯 배정 후, SquishyVerify/TempSquishyBotSDK).
+최종감사: python Tools/SquishySquad/finish_bot_release.py
+기존2.0/12월22일 진단판 ZIP은 보존. 외부업로드/Git 수행없음. 공개배포 준비완료로 표시하지 않는다.
+
+자기 SquishyVerify Unity 프로세스는 종료0이며 잔여0개다. entry.png에서 신규봇입구·역할/초기상태 안내를 육안 확인했다. 기존2.0ZIP SHA256 불변을 재확인했다.
+
+아래 READY_REPORT는 Export 이전 기록이며 이 FINAL이 현재 판정이다.
+
+---
+
+# 2.1.0-bot-qa READY_REPORT (이전 소스검증 기록)
+
+봇 추가 소스·SDK mock 검증·전용 빌더/체커 준비 완료. 총괄 Unity 슬롯 배정을 기다린다. 아직 새 SDK/Export/ZIP 검증은 실행하지 않았고 봇 ZIP은 없다. 아래2.0 협동판과 원업로드 ZIP은 보존한다.
+
+새 소유경로 Assets/Port/SquishyBot/{Sources,FriendModel,Bot,Game}.txt/json, Assets/Editor/SquishyCoop/SquishyBotRelease.cs, Tools/SquishySquad/build_bot.ps1 및 check_bot_release.py다. 버전2.1.0-bot-qa/정원2/출력Exports/Squishy-2.1.0-bot-qa/SquishyPort.zip, 전용SquishyVerify/TempSquishyBotSDK를 사용한다. 기존12/22 missingOrigin 진단과2.0 소스는 보존했다.
+
+CompanionCommon/CompanionMarkers는 원본을 읽어 합성·복사하며 수정하지 않았다. 봇은 게임 참가자 해석 계층에만 추가되고 SDK Players·Net roster/election/RPC송신자에 들어가지 않는다. 준비/다음/replay는 사람의 원래 몸/손패널 입력을 먼저 기다린다. 봇이 강화자이면 사람 집기 뒤 노랑볼 접촉·당김만 수행하고, 봇이 운반자이면 사람의12초 볼강화를 기다린 뒤 정상 손속도로 운반·투척한다. phase/점수 변경은 기존 판정만 수행한다. 실제 사람이 두 명이면 즉시 봇을 철수하고 현재 라운드/손샘플/준비래치를 초기화하며, 한 명이 되면 안전 체크포인트와 봇을 제공한다.
+
+Tests/test_squishy_bot.py의5시험 통과. 한 사람 SDK손/몸만으로3라운드·양쪽역할·replay, 가만히있는사람의준비/강화없는완료금지, 추적소실시시간정지, 실제2인↔봇교체, 기존2인3라운드역할교대/공동재시작을 확인했다. 로그 bot-source-tests.log. 봇 없는 때 파트너 이탈 정지를 기대하는 과거 시험은 봇 자동교체 정책에 맞춰 새 교체 시험으로 검증한다. 공식 Luau 합성컴파일도 통과한다.
+
+상태는 소스검증 READY_REPORT이며 패키지 release-ready가 아니다. SDK/두번들/마커·깊이폰트/새버전·정원2/추출코드시험은 총괄 슬롯 이후 필수다. 실제 헤드셋 검증도 미실시다.
+
+추가 안내감사: 새빌더의 Apply 후 override로 SOLO + BOT OR TWO PLAYERS/1.5초 동료합류/라운드역할교대/실제사람의봇교체 안내를 반영했다. 공용아트는 무수정. 새체커는 양번들 CompanionStatus 포함 실제폰트·depth·atlas/characterSize .42/4마커 초기renderer false·collider0 및 구형 필수2인 문구 제거를 검사한다. 권한자 이탈→남은사람 권한이양→봇→새실제사람 합류 후 정상승리, 지연·중복·재정렬·유실입력/로비봇교체·복귀, missingOrigin 회귀를 포함한5시험과 공식Luau exit0. SDK/Export는 아직 슬롯대기이며 번들감사 실행 전이다.
+
+---
+
 # Squishy Squad 필수2인 역할분담 협동
 
 2026-12-22. **release-ready**. 확정아트와 실제공유마커빌더를 합류한 독립2인협동맵의 필수로컬검증을 마쳤다. 실제 Quest2대 플레이는 미검증이다. 외부업로드·Git커밋/푸시는 총괄 담당이다.

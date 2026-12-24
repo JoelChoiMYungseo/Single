@@ -1,0 +1,50 @@
+{
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\HoseCleaner-1.6.0-bot-qa\\HoseCleanerPort.zip",
+  "bytes": 256821,
+  "sha256": "c50f10cf7980300234d0fac238b9bba34a8c16d34167b1de14fb638c74a52a7d",
+  "platforms": {
+    "HoseCleanerPort_win64": {
+      "bundle_sha256": "04e424256300e221a318e831635232f2c13f6c45ea4e4cc730964fe914707906",
+      "markers": [
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus"
+      ],
+      "initial_renderers_hidden": true,
+      "marker_colliders": 0,
+      "positive_scales": true,
+      "font_path_id": 10102,
+      "character_size": 0.41999998688697815,
+      "shader": "GUI/Depth Text Shader",
+      "ztest": "LEqual",
+      "zwrite": false,
+      "glyph_atlas_path_ids": [
+        10103
+      ],
+      "package_script_matches_bundle": true
+    },
+    "HoseCleanerPort_android": {
+      "bundle_sha256": "17b6d1b0942c694058d17e6215a29821201f88303e83d329f872dd633dba1eed",
+      "markers": [
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus"
+      ],
+      "initial_renderers_hidden": true,
+      "marker_colliders": 0,
+      "positive_scales": true,
+      "font_path_id": 10102,
+      "character_size": 0.41999998688697815,
+      "shader": "GUI/Depth Text Shader",
+      "ztest": "LEqual",
+      "zwrite": false,
+      "glyph_atlas_path_ids": [
+        10103
+      ],
+      "package_script_matches_bundle": true
+    }
+  },
+  "all_passed": true
+}

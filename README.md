@@ -1,3 +1,5 @@
+> **2026-12-24 동료 봇10종 로컬 QA 완료:** 혼자 또는 두 사람으로 플레이하는 새 `bot-qa` 파일은 [최종 ZIP·플레이 방법](GorillaTagPort/Exports/Solo-Bot-QA-20261224/README.md), 검사는 [동료 봇 QA](GorillaTagPort/Reports/SoloBotQA-20261224/STATUS.md). 맵 입력65검사+공통5검사/컴파일10개/실양번들감사10개 PASS. 새봇판의 mod.io 업로드는 약관 수락 확인 대기이며, 사이트에는 이전12/22협동판이 올라가 있다.
+
 # Single — Unity VR 프로토타입 모음
 
 **2026-12-10 최신 결과:** Gorilla Tag용 독립 **2인 역할분담 협동 맵 10개**의 로컬 QA 패키지를 완성했다. [테스트 ZIP·두 사람의 플레이 방법](GorillaTagPort/Exports/Coop-QA-20261210/README.md), [최종 검증표](GorillaTagPort/Reports/COOP-RELEASE-STATUS.md)를 참고한다. 최종 ZIP 추출 코드 검사 58건·Luau 컴파일 10개·패키지 감사 10개가 통과했다. 실제 Quest 두 대 검증과 mod.io 업로드는 별도다.

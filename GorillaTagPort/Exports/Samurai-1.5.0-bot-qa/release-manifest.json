@@ -1,0 +1,65 @@
+{
+  "version": "1.5.0-bot-qa",
+  "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Samurai-1.5.0-bot-qa\\SamuraiPort.zip",
+  "bytes": 1003882,
+  "sha256": "726c01211ead5102a3e75cdcdb2e0094972916a61e451401c26c10dcaf85b23c",
+  "source_sha256": "77ccfd8fa3a4cbf47bcef99e9e7c9648e0ee829c5c0d6bd998a27a02a07b955e",
+  "maxPlayers": 2,
+  "art_sources": {
+    "Assets/Editor/CompanionMarkers.cs": "5e311e29e01a790323adcef624bdd8e3988a9a05f4cdb2f110fe35d7d79daf51",
+    "Assets/Port/CompanionCommon.txt": "f21eea21024a20ea407b14ae1f104fb66f44ba34600263e229311d42aa873211",
+    "Assets/Editor/SamuraiArt/SamuraiCoopArt.cs": "b21e4b924cca9ebba5e0feab33392a89db79d5cf0d7b18617a3669de5983bb2e",
+    "Assets/Port/SamuraiArt/CoopShield.fbx": "e90dae4944f9f5b261e0a3a8ad914fc51a718699b6cda9ea1d23708f0265936a",
+    "Assets/Port/SamuraiArt/CoopCore.fbx": "dc9aeff8b928d550fbf509be00b5ca6e49c31810b3c435dd44c86e866b4a1878"
+  },
+  "local_package_ready": true,
+  "public_release_ready": false,
+  "unity": "6000.1.9f1",
+  "sdk_validation": "PASS zero messages",
+  "zip_crc": "PASS",
+  "actual_sdk_bundles": "PASS Windows/Android exact source/2 players/bot objects/positive scale/no bot collider/font/depth/.42 text",
+  "extracted_input_tests": "10 PASS one human plus bot and two-human regression",
+  "official_luau_exit": 0,
+  "sdk_last_persisted_report": {
+    "result": "Succeeded",
+    "platform": "Android",
+    "totalErrors": 0,
+    "totalWarnings": 0
+  },
+  "independent_native_reports": {
+    "reports": [
+      {
+        "platform": "StandaloneWindows64",
+        "result": "Succeeded",
+        "errors": 0,
+        "warnings": 0,
+        "scene": "Assets/Scenes/SamuraiPort.unity",
+        "bundle": "C:/Users/USER/Single/SamuraiCoopVerify/TempSamuraiBotSDK/NativePlatformAudit/StandaloneWindows64/samurai_windows_audit",
+        "source": "Retry completed exit0; immediate native BuildReport checked by builder and preserved in Reports/Samurai/bot-native-retry.log. Independent final-scene audit; SDK bundles audited separately.",
+        "sha256": "1af35f0643bf9284ad695cfd3ed6025302d2627323e42a5caac992e575b27865",
+        "bytes": 1164164
+      },
+      {
+        "platform": "Android",
+        "result": "Succeeded",
+        "errors": 0,
+        "warnings": 0,
+        "scene": "Assets/Scenes/SamuraiPort.unity",
+        "bundle": "C:/Users/USER/Single/SamuraiCoopVerify/TempSamuraiBotSDK/NativePlatformAudit/Android/samurai_android_audit",
+        "source": "Retry completed exit0; immediate native BuildReport checked by builder and preserved in Reports/Samurai/bot-native-retry.log. Independent final-scene audit; SDK bundles audited separately.",
+        "sha256": "9620903dfbf0451a553a091b1f360ccc5c349031481f98b742580356d07e9386",
+        "bytes": 1188217
+      }
+    ]
+  },
+  "build_report_scope": "SDK logs contain Build Finished Failure. SDK persisted last Android report is Succeeded/0/0. First independent Android attempt stalled and was stopped; retry completed exit0 before cleanup. Immediate native Windows and Android BuildReport checks both Succeeded/0/0 are preserved in bot-native-retry.log; independent reports are not claimed as SDK Windows report. Actual SDK ZIP bundles audited independently.",
+  "quest_two_devices": "NOT TESTED",
+  "external_upload": "NOT PERFORMED",
+  "evidence": [
+    "package-audit.json",
+    "native-build-report.json",
+    "native-platform-reports.json",
+    "../../Reports/Samurai/bot-packaged-tests.log",
+    "../../Reports/Samurai/bot-packaged-luau.log"
+  ]
+}

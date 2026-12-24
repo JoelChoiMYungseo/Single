@@ -1,0 +1,44 @@
+-- Only supplies body/hand poses and existing input intents; never changes score/phase.
+local SamuraiBot={}
+SamuraiBot.__index=SamuraiBot
+function SamuraiBot.new() return setmetatable({clock=0,lastPhase=-1},SamuraiBot) end
+function SamuraiBot:reset() self.clock=0;self.lastPhase=-1 end
+function SamuraiBot:update(bot,S,enemies,duo,breaker,origin,dt,age,entry,upgrades,input)
+    if not bot:humanTracked() or not bot.human.rightHandRotation then
+        bot:status(nil,"WAIT FOR HAND TRACKING");bot:log("BOT_WAIT_HUMAN","tracking",8);return
+    end
+    local slot=duo[1]==bot.actor.playerID and 1 or 2
+    bot:status(slot==breaker and "BREAK GOLD SHIELDS" or "CUT BLUE CORES")
+    if self.lastPhase~=S.phase then self.clock=0;self.lastPhase=S.phase end
+    local target,action=origin+Vec3.new(0,1.2,11),"WAIT FOR YOUR ACTION"
+    if S.phase==0 or S.phase>=3 then
+        local h=bot.human.bodyPosition-origin
+        local pad=entry[3-slot]
+        if math.abs(h.x-pad.x)<1.25 and math.abs(h.z-pad.z)<1.5 then
+            target=origin+entry[slot];action="ENTER READY WITH YOU"
+        end
+    elseif S.phase==2 then target=origin+upgrades[1];action="CHOOSE POWER; ROLES SWAP"
+    elseif S.phase==1 and S.paused==0 then
+        local selected=nil
+        for _,e in ipairs(enemies) do
+            if e.hp>0 and ((slot==breaker and e.guard>0) or (slot~=breaker and e.guard==0)) then selected=e;break end
+        end
+        if selected then
+            target=origin+selected.position+Vec3.new(0,1.2,-1.65)
+            action=selected.guard>0 and "SWING AT GOLD SHIELD" or "CUT EXPOSED BLUE CORE"
+            local arrived=bot:move(target,nil,nil,dt,6,action)
+            if arrived then
+                self.clock=self.clock+dt
+                local x=math.sin(self.clock*12)*.65
+                local hand=origin+selected.position+Vec3.new(x,selected.guard>0 and .9 or 1.15,-.82)
+                bot:pose(target,target+Vec3.new(-.25,0,.2),hand,action)
+                bot.actor.rightHandRotation=Quat.fromDirection(Vec3.new(0,0,1))
+            end
+            return
+        end
+        bot:log("BOT_WAIT_HUMAN","opposite role needed",8)
+    end
+    bot:move(target,nil,nil,dt,6,action)
+    bot.actor.rightHandRotation=Quat.fromDirection(Vec3.new(0,0,1))
+    if S.phase==0 or S.phase>=3 then input(1) elseif S.phase==2 then input(2) end
+end

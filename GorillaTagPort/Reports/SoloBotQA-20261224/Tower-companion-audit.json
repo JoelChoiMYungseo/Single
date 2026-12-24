@@ -1,0 +1,50 @@
+{
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Tower-2.1.0-bot-qa\\TowerCoopPort.zip",
+  "bytes": 392685,
+  "sha256": "2bd108a1f3677aeb588935079decb73c1f4df4436599fe2bbdbc615a874819a2",
+  "platforms": {
+    "TowerCoopPort_win64": {
+      "bundle_sha256": "f98b7ae4e06414e245fc5c2e5073b0882251d41b0944111093d3de7157767aa7",
+      "markers": [
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus"
+      ],
+      "initial_renderers_hidden": true,
+      "marker_colliders": 0,
+      "positive_scales": true,
+      "font_path_id": 10102,
+      "character_size": 0.41999998688697815,
+      "shader": "GUI/Depth Text Shader",
+      "ztest": "LEqual",
+      "zwrite": false,
+      "glyph_atlas_path_ids": [
+        10103
+      ],
+      "package_script_matches_bundle": true
+    },
+    "TowerCoopPort_android": {
+      "bundle_sha256": "534dd7518a43445f3e46ea54cbf73a781be2aa59867ff8672f05a26d8ae724b8",
+      "markers": [
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus"
+      ],
+      "initial_renderers_hidden": true,
+      "marker_colliders": 0,
+      "positive_scales": true,
+      "font_path_id": 10102,
+      "character_size": 0.41999998688697815,
+      "shader": "GUI/Depth Text Shader",
+      "ztest": "LEqual",
+      "zwrite": false,
+      "glyph_atlas_path_ids": [
+        10103
+      ],
+      "package_script_matches_bundle": true
+    }
+  },
+  "all_passed": true
+}

@@ -1,0 +1,50 @@
+{
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Solo-Bot-QA-20261224\\PlungerPort.zip",
+  "bytes": 231637,
+  "sha256": "26ce744666acbc6622b47ff54a1d0e857443cc3ab4b9850db5058d8655f635df",
+  "platforms": {
+    "PlungerPort_win64": {
+      "bundle_sha256": "ee001219daa3130d86f4c30c2d3023513aa637122a3e3a0329c4e5e21863fbf8",
+      "markers": [
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus"
+      ],
+      "initial_renderers_hidden": true,
+      "marker_colliders": 0,
+      "positive_scales": true,
+      "font_path_id": 10102,
+      "character_size": 0.41999998688697815,
+      "shader": "GUI/Depth Text Shader",
+      "ztest": "LEqual",
+      "zwrite": false,
+      "glyph_atlas_path_ids": [
+        10103
+      ],
+      "package_script_matches_bundle": true
+    },
+    "PlungerPort_android": {
+      "bundle_sha256": "10ecce293fd732946c9e27bb4c0cedc261b14667c61abbfda73d3c9396cc21c2",
+      "markers": [
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus"
+      ],
+      "initial_renderers_hidden": true,
+      "marker_colliders": 0,
+      "positive_scales": true,
+      "font_path_id": 10102,
+      "character_size": 0.41999998688697815,
+      "shader": "GUI/Depth Text Shader",
+      "ztest": "LEqual",
+      "zwrite": false,
+      "glyph_atlas_path_ids": [
+        10103
+      ],
+      "package_script_matches_bundle": true
+    }
+  },
+  "all_passed": true
+}

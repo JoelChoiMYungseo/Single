@@ -1,0 +1,20 @@
+{
+  "version": "2.1.0-bot-qa",
+  "status": "local-package-ready",
+  "maxPlayers": 2,
+  "mock_tests_passed": 9,
+  "luau_compile_exit": 0,
+  "unity_started": true,
+  "sdk_export_pending": false,
+  "output": "Exports/Echo-2.1.0-bot-qa/EchoPort.zip",
+  "files": {
+    "Assets/Port/EchoBot/EchoBotRun.txt": "353f723c5b14c49c18d9d976732f078e04e7aa8f67fe5b14c0db5e55342e190e",
+    "Assets/Port/EchoBot/EchoBotDriver.txt": "c5714022fed2a7e11f84d52c959a819883fd9c2c1002a407f078e1e1f9db7f71",
+    "Assets/Editor/EchoBot/EchoBotRelease.cs": "d10d02a5e820414716c26c9cb38dec3eb77071b5762b3ddba2f15d6580229eb7",
+    "Tools/EchoEscape/build_bot.ps1": "c520a75b01f64a65ca2f042eee2e85c1af0cbf66e6fd124da2ec142ea636e336",
+    "Tools/EchoEscape/check_bot_release.py": "c9b0efad496b424a3576cbec9cf47a09812b342370d7f85e254aa7005e996a54",
+    "Tests/Echo/test_bot.py": "47b2205c08ff6d8a2da8a121245543ef79d636fc276985d9447c13ebebe0acd7"
+  },
+  "guidance_and_marker_audit_prepared": true,
+  "unity_processes_exited": true
+}

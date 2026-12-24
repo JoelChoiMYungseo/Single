@@ -1,0 +1,28 @@
+{
+  "HoseCleanerPort_android": {
+    "file": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\HoseCleaner-1.6.0-bot-qa\\NativeBuildReports\\639336830232666372.buildreport",
+    "sha256": "c0a394b75c986d8eb9fc7dd2f7b4fdfc8929371b804daf37c2d561fc6486ddf1",
+    "platform": "Android",
+    "buildType": 2,
+    "result_enum": 1,
+    "errors": 0,
+    "warnings": 0,
+    "build_start_ticks": 639336830202918517,
+    "bundle_bytes": 127059,
+    "zip_bundle_bytes": 127059,
+    "result": "Succeeded"
+  },
+  "HoseCleanerPort_win64": {
+    "file": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\HoseCleaner-1.6.0-bot-qa\\NativeBuildReports\\639336830658409057.buildreport",
+    "sha256": "bde27564b89091d97e2566098b615024849220ff5eded6a8540aa3b40a490e3e",
+    "platform": "Win64",
+    "buildType": 2,
+    "result_enum": 1,
+    "errors": 0,
+    "warnings": 0,
+    "build_start_ticks": 639336830515450506,
+    "bundle_bytes": 116572,
+    "zip_bundle_bytes": 116572,
+    "result": "Succeeded"
+  }
+}

@@ -1,0 +1,41 @@
+-- Practice companion supplies only world-space body/hand contacts to bridge rules.
+local MagneticBot={}
+function MagneticBot.update(buddy,game,bridge,config,origin,dt)
+    if not buddy.active then return end
+    if not buddy:humanTracked() then
+        buddy:status("PARTNER","WAIT FOR HAND TRACKING")
+        buddy:log("BOT_WAIT_HUMAN","tracking",8)
+        return
+    end
+    local human=buddy.human.bodyPosition-origin
+    local target,action
+    if game.phase~=1 then
+        local z=game.phase==2 and 73 or 4
+        if math.abs(human.x+1.8)>1.25 or math.abs(human.z-z)>1.2 then
+            buddy:status("PARTNER","ENTER YOUR READY CIRCLE")
+            return
+        end
+        target=Vec3.new(1.8,1.2,z); action="READY WITH YOU"
+    elseif bridge.retry>0 then
+        target=MagneticBridge.checkpoint(bridge,config,buddy.actor.playerID)
+        action="RETURN TO CHECKPOINT"
+    elseif game.exitReady==1 then
+        if human.z<69 then buddy:status("PARTNER","FOLLOW GREEN EXIT");return end
+        target=Vec3.new(1.8,1.2,73);action="JOIN YOU AT EXIT"
+    elseif buddy:isBot(bridge.holder) then
+        if bridge.stage<2 then target=config.near; action="HOLDING TEAL FOR YOU"
+        elseif bridge.bridge==2 then target=config.finish; action="CROSSING YOUR BRIDGE"
+        else buddy:status("FIRST HOLDER","WAIT FOR YOUR YELLOW HOLD");return end
+    else
+        if bridge.stage==0 then buddy:status("CROSS THEN HOLD","WAIT FOR YOUR TEAL HOLD");return end
+        target=config.far; action=bridge.stage==1 and "CROSSING TO UNLOCK" or "HOLDING YELLOW FOR YOU"
+    end
+    buddy:status("COOPERATIVE PARTNER",action)
+    local body=buddy.actor.bodyPosition and buddy.actor.bodyPosition-origin
+    if game.phase==1 and target.z>config.near.z+4 and body and body.z<config.near.z+10 then
+        if body.z<config.near.z+1.95 or math.abs(body.x)>.9 then
+            target=Vec3.new(0,1.2,config.near.z+2)
+        else target=Vec3.new(0,1.2,config.near.z+10) end
+    end
+    buddy:move(origin+target,Vec3.new(-.2,0,0),Vec3.new(.2,0,0),dt,3,action)
+end

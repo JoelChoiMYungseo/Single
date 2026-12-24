@@ -1,0 +1,466 @@
+{
+  "version": "2.1.0-bot-qa",
+  "maxPlayers": 2,
+  "bytes": 456802,
+  "sha256": "5be4c05e4d9815f5ba3311389bc906221cf406f026fc6d2b5060d43af6071652",
+  "platforms": {
+    "EchoPort_win64": {
+      "bytes": 212415,
+      "sha256": "d7c7a81f7162e4cc7d8a0506ba00144938aee6f07e782fb2f920a792786adb89",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "CavernEntry",
+        "CavernExit",
+        "CavernMiddle",
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus",
+        "CourseFloor",
+        "EchoCallerSign_2",
+        "EchoCallerSign_2Backing",
+        "EchoCallerSign_2Trim",
+        "EchoCallerSign_3",
+        "EchoCallerSign_3Backing",
+        "EchoCallerSign_3Trim",
+        "EchoCaller_1",
+        "EchoCaller_2",
+        "EchoCaller_3",
+        "EchoConsentLabel_1",
+        "EchoConsentLabel_2",
+        "EchoConsent_1",
+        "EchoConsent_2",
+        "EchoCrystalCavern",
+        "EchoDuoPresentation",
+        "EchoExitGuide",
+        "EchoExitGuideBacking",
+        "EchoPortContent",
+        "EchoRole1",
+        "EchoRole2",
+        "EchoRoleBacking",
+        "EchoStatus",
+        "EchoStatusBacking",
+        "EchoSwitchSign_1",
+        "EchoSwitchSign_1Backing",
+        "EchoSwitchSign_1Trim",
+        "EchoSwitchSign_2",
+        "EchoSwitchSign_2Backing",
+        "EchoSwitchSign_2Trim",
+        "EchoSwitchSign_3",
+        "EchoSwitchSign_3Backing",
+        "EchoSwitchSign_3Trim",
+        "EchoSwitch_1",
+        "EchoSwitch_2",
+        "EchoSwitch_3",
+        "Entry",
+        "EntryInstruction",
+        "EntryTitle",
+        "GoalPad",
+        "HandPanel",
+        "HandPanelLabel",
+        "MapRoot",
+        "Opponent",
+        "PortOrigin",
+        "PracticeCompanion",
+        "SoundCover_0",
+        "SoundCover_1",
+        "SoundCover_2",
+        "SoundCover_3",
+        "SoundCover_4"
+      ],
+      "font_references": {
+        "CompanionStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EntryTitle": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoConsentLabel_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoRole2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoCallerSign_3": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoSwitchSign_3": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoCallerSign_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoExitGuide": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "HandPanelLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoSwitchSign_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EntryInstruction": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoSwitchSign_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoConsentLabel_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoRole1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "texts": {
+        "CompanionStatus": "SOLO + BOT\nPARTNER\nWAIT FOR PLAYER",
+        "EntryTitle": "ECHO / TWO TO ESCAPE",
+        "EchoConsentLabel_1": "SLOT 1\nTOUCH TO RESUME",
+        "EchoRole2": "SOLO BOT JOINS IN ABOUT 1.5S\nYOUR ROLE CHANGES EACH STAGE\nA SECOND PLAYER REPLACES THE BOT",
+        "EchoCallerSign_3": "S3 / CALLER\nRIGHT HAND: PULSE IN CYAN\nPULSES ALSO ATTRACT THE HUNTER",
+        "EchoSwitchSign_3": "S3 / RUNNER\nAMBER SAFETY SWITCH\nTOUCH WITH EITHER HAND",
+        "EchoCallerSign_2": "S2 / CALLER\nRIGHT HAND: PULSE IN CYAN\nPULSES ALSO ATTRACT THE HUNTER",
+        "EchoExitGuide": "REACH CYAN EXIT WITH YOUR PARTNER\nBOT JOINS WHEN YOU APPROACH",
+        "HandPanelLabel": "SWIPE FOR\nNEXT LEVEL",
+        "EchoSwitchSign_1": "S1 / RUNNER\nAMBER SAFETY SWITCH\nTOUCH WITH EITHER HAND",
+        "EchoStatus": "SOLO + BOT OR TWO PLAYERS\nENTER THE MARKED START AREA\nFOLLOW YOUR ROLE AND BOT",
+        "EntryInstruction": "SOLO + BOT OR TWO PLAYERS",
+        "EchoSwitchSign_2": "S2 / RUNNER\nAMBER SAFETY SWITCH\nTOUCH WITH EITHER HAND",
+        "EchoConsentLabel_2": "SLOT 2\nTOUCH TO RESUME",
+        "EchoRole1": "SOLO BOT JOINS IN ABOUT 1.5S\nYOUR ROLE CHANGES EACH STAGE\nA SECOND PLAYER REPLACES THE BOT"
+      },
+      "source_assets": [
+        "EchoBot"
+      ],
+      "companion_initial_renderer_enabled": {
+        "CompanionBody": false,
+        "CompanionLeftHand": false,
+        "CompanionRightHand": false,
+        "CompanionStatus": false
+      },
+      "companion_character_size": 0.41999998688697815,
+      "depth_text_materials": {
+        "CompanionStatus": {
+          "material": "PracticeCompanionDepthFont",
+          "shader": "GUI/Depth Text Shader"
+        },
+        "EchoConsentLabel_1": {
+          "material": "EchoDuoDepthText",
+          "shader": "GUI/Depth Text Shader"
+        },
+        "EchoRole2": {
+          "material": "EchoDuoDepthText",
+          "shader": "GUI/Depth Text Shader"
+        },
+        "EchoStatus": {
+          "material": "EchoDuoDepthText",
+          "shader": "GUI/Depth Text Shader"
+        },
+        "EchoConsentLabel_2": {
+          "material": "EchoDuoDepthText",
+          "shader": "GUI/Depth Text Shader"
+        },
+        "EchoRole1": {
+          "material": "EchoDuoDepthText",
+          "shader": "GUI/Depth Text Shader"
+        }
+      },
+      "colliders": [
+        "CourseFloor",
+        "SoundCover_2",
+        "Entry",
+        "SoundCover_1",
+        "SoundCover_3",
+        "SoundCover_0",
+        "GoalPad",
+        "SoundCover_4"
+      ],
+      "meshes": [
+        "CavernEntry",
+        "CavernExit",
+        "CavernMiddle",
+        "DuoCallerRing",
+        "Hunter",
+        "SoundCover"
+      ]
+    },
+    "EchoPort_android": {
+      "bytes": 230964,
+      "sha256": "9cf47aa49e237faa3dcb941a6fb08a3b6e4f3f721eb709b168cc03b9c0eac9a8",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "CavernEntry",
+        "CavernExit",
+        "CavernMiddle",
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus",
+        "CourseFloor",
+        "EchoCallerSign_2",
+        "EchoCallerSign_2Backing",
+        "EchoCallerSign_2Trim",
+        "EchoCallerSign_3",
+        "EchoCallerSign_3Backing",
+        "EchoCallerSign_3Trim",
+        "EchoCaller_1",
+        "EchoCaller_2",
+        "EchoCaller_3",
+        "EchoConsentLabel_1",
+        "EchoConsentLabel_2",
+        "EchoConsent_1",
+        "EchoConsent_2",
+        "EchoCrystalCavern",
+        "EchoDuoPresentation",
+        "EchoExitGuide",
+        "EchoExitGuideBacking",
+        "EchoPortContent",
+        "EchoRole1",
+        "EchoRole2",
+        "EchoRoleBacking",
+        "EchoStatus",
+        "EchoStatusBacking",
+        "EchoSwitchSign_1",
+        "EchoSwitchSign_1Backing",
+        "EchoSwitchSign_1Trim",
+        "EchoSwitchSign_2",
+        "EchoSwitchSign_2Backing",
+        "EchoSwitchSign_2Trim",
+        "EchoSwitchSign_3",
+        "EchoSwitchSign_3Backing",
+        "EchoSwitchSign_3Trim",
+        "EchoSwitch_1",
+        "EchoSwitch_2",
+        "EchoSwitch_3",
+        "Entry",
+        "EntryInstruction",
+        "EntryTitle",
+        "GoalPad",
+        "HandPanel",
+        "HandPanelLabel",
+        "MapRoot",
+        "Opponent",
+        "PortOrigin",
+        "PracticeCompanion",
+        "SoundCover_0",
+        "SoundCover_1",
+        "SoundCover_2",
+        "SoundCover_3",
+        "SoundCover_4"
+      ],
+      "font_references": {
+        "CompanionStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EntryTitle": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoConsentLabel_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoRole2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoCallerSign_3": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoSwitchSign_3": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoCallerSign_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoExitGuide": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "HandPanelLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoSwitchSign_1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EntryInstruction": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoSwitchSign_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoConsentLabel_2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EchoRole1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "texts": {
+        "CompanionStatus": "SOLO + BOT\nPARTNER\nWAIT FOR PLAYER",
+        "EntryTitle": "ECHO / TWO TO ESCAPE",
+        "EchoConsentLabel_1": "SLOT 1\nTOUCH TO RESUME",
+        "EchoRole2": "SOLO BOT JOINS IN ABOUT 1.5S\nYOUR ROLE CHANGES EACH STAGE\nA SECOND PLAYER REPLACES THE BOT",
+        "EchoCallerSign_3": "S3 / CALLER\nRIGHT HAND: PULSE IN CYAN\nPULSES ALSO ATTRACT THE HUNTER",
+        "EchoSwitchSign_3": "S3 / RUNNER\nAMBER SAFETY SWITCH\nTOUCH WITH EITHER HAND",
+        "EchoCallerSign_2": "S2 / CALLER\nRIGHT HAND: PULSE IN CYAN\nPULSES ALSO ATTRACT THE HUNTER",
+        "EchoExitGuide": "REACH CYAN EXIT WITH YOUR PARTNER\nBOT JOINS WHEN YOU APPROACH",
+        "HandPanelLabel": "SWIPE FOR\nNEXT LEVEL",
+        "EchoSwitchSign_1": "S1 / RUNNER\nAMBER SAFETY SWITCH\nTOUCH WITH EITHER HAND",
+        "EchoStatus": "SOLO + BOT OR TWO PLAYERS\nENTER THE MARKED START AREA\nFOLLOW YOUR ROLE AND BOT",
+        "EntryInstruction": "SOLO + BOT OR TWO PLAYERS",
+        "EchoSwitchSign_2": "S2 / RUNNER\nAMBER SAFETY SWITCH\nTOUCH WITH EITHER HAND",
+        "EchoConsentLabel_2": "SLOT 2\nTOUCH TO RESUME",
+        "EchoRole1": "SOLO BOT JOINS IN ABOUT 1.5S\nYOUR ROLE CHANGES EACH STAGE\nA SECOND PLAYER REPLACES THE BOT"
+      },
+      "source_assets": [
+        "EchoBot"
+      ],
+      "companion_initial_renderer_enabled": {
+        "CompanionBody": false,
+        "CompanionLeftHand": false,
+        "CompanionRightHand": false,
+        "CompanionStatus": false
+      },
+      "companion_character_size": 0.41999998688697815,
+      "depth_text_materials": {
+        "CompanionStatus": {
+          "material": "PracticeCompanionDepthFont",
+          "shader": "GUI/Depth Text Shader"
+        },
+        "EchoConsentLabel_1": {
+          "material": "EchoDuoDepthText",
+          "shader": "GUI/Depth Text Shader"
+        },
+        "EchoRole2": {
+          "material": "EchoDuoDepthText",
+          "shader": "GUI/Depth Text Shader"
+        },
+        "EchoStatus": {
+          "material": "EchoDuoDepthText",
+          "shader": "GUI/Depth Text Shader"
+        },
+        "EchoConsentLabel_2": {
+          "material": "EchoDuoDepthText",
+          "shader": "GUI/Depth Text Shader"
+        },
+        "EchoRole1": {
+          "material": "EchoDuoDepthText",
+          "shader": "GUI/Depth Text Shader"
+        }
+      },
+      "colliders": [
+        "CourseFloor",
+        "SoundCover_2",
+        "Entry",
+        "SoundCover_1",
+        "SoundCover_3",
+        "SoundCover_0",
+        "GoalPad",
+        "SoundCover_4"
+      ],
+      "meshes": [
+        "CavernEntry",
+        "CavernExit",
+        "CavernMiddle",
+        "DuoCallerRing",
+        "Hunter",
+        "SoundCover"
+      ]
+    }
+  },
+  "source_sha256": "17fad85a15d51e180c9380ac8664db1996dd7ee751cc3173329dba9b370b2457",
+  "input_sha256": {
+    "Assets/Port/HandHit.txt": "7d1409cbd257660f00154eb3a2142ebf3d8e26c4e50d7a6b57fe8d622658aa6c",
+    "Assets/Port/MultiplayerCommon.txt": "3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a",
+    "Assets/Port/EchoBot/EchoBotRun.txt": "353f723c5b14c49c18d9d976732f078e04e7aa8f67fe5b14c0db5e55342e190e",
+    "Assets/Editor/EchoBot/EchoBotRelease.cs": "d10d02a5e820414716c26c9cb38dec3eb77071b5762b3ddba2f15d6580229eb7",
+    "Assets/Editor/EchoEscapeArt.cs": "075dbec6da1d22e425c5b11f0b0f97b528ac60b488cca11fac96bfd1af63d8e3",
+    "Assets/Editor/EchoDuoArt.cs": "ea823ee39585bc8bb22f14d9f499594d1491476dabf6a2c883b960964a8e7420",
+    "Assets/Port/CompanionCommon.txt": "f21eea21024a20ea407b14ae1f104fb66f44ba34600263e229311d42aa873211",
+    "Assets/Port/EchoBot/EchoBotDriver.txt": "c5714022fed2a7e11f84d52c959a819883fd9c2c1002a407f078e1e1f9db7f71",
+    "Assets/Editor/CompanionMarkers.cs": "5e311e29e01a790323adcef624bdd8e3988a9a05f4cdb2f110fe35d7d79daf51"
+  },
+  "art_sha256": {
+    "Assets/Editor/EchoDuoArt.cs": "ea823ee39585bc8bb22f14d9f499594d1491476dabf6a2c883b960964a8e7420",
+    "Assets/Editor/EchoEscapeArt.cs": "075dbec6da1d22e425c5b11f0b0f97b528ac60b488cca11fac96bfd1af63d8e3",
+    "Assets/Port/EchoEscape/InstructionBacking.mat": "c7509053e4d38e9f0c01e756f6088f739d011beb54cc4260aa95f2e9cb0ed17b",
+    "Assets/Port/EchoEscape/InstructionBacking.mat.meta": "769fffefe98575bb8adba8f7d46de045c7bc9aa9e67481a02be268daada3174d",
+    "Assets/Port/EchoEscape/DuoBoard.mat": "08a39d3a4c9cbb3d5fdb2a2d3325601590e4a06b743265436801324825e5b9f0",
+    "Assets/Port/EchoEscape/DuoBoard.mat.meta": "7b0e112143188349cabda18d27dde4679049a998b496c8df291312ccf9118799",
+    "Assets/Port/EchoEscape/DuoCallerCyan.mat": "b4ced2ac4a6b63274ce073120190f5c704dd774c62938f7b341092b6860ebcbe",
+    "Assets/Port/EchoEscape/DuoCallerCyan.mat.meta": "ded3393d338d33354f3583725eab9b20a0f0eb6e6ae17780a83ceb7b2ffc5949",
+    "Assets/Port/EchoEscape/DuoRunnerAmber.mat": "e3dc54a28ec175463ab89566731dbbc2e20cca9cf304a5a96ad3f1f60659b1f8",
+    "Assets/Port/EchoEscape/DuoRunnerAmber.mat.meta": "40199b9300b390748190d048d26ba67b936ea9bb0c1a57be1c22bc3dc6b079ae",
+    "Assets/Port/EchoEscape/DuoCallerRing.asset": "70f45fb3098954474224acad6ed1b5b9e9d86db3cb1e105522ba73dbebdc62d3",
+    "Assets/Port/EchoEscape/DuoCallerRing.asset.meta": "a2ba0b1bdc1025ae4065233d60c9d479a787f253c6ddce6fe9cdd70d4e1fa7e7",
+    "Assets/Port/EchoEscape/EchoDuoDepthText.mat": "f3769745a804ad31b59bad90e9e0ad5c6d1387e20366aa6e7398b00342718117",
+    "Assets/Port/EchoEscape/EchoDuoDepthText.mat.meta": "2d1e13d19937a5067c03b8ab9e443c4be51f1a1056b33c871e086ba2cabd5eeb"
+  },
+  "art_verification": {
+    "checks_passed": 88,
+    "exit_code": 0
+  }
+}

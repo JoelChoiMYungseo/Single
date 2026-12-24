@@ -66,12 +66,13 @@ def choose(r):
     r.step(4)
     assert state(owner).phase==1
 
-def run():
-    single=Room(CODE,EXPOSE,ids=(1,));single.step(5)
-    single.place(1,-1.7,1.2,4);single.step(5)
-    assert state(single.owner()).phase==0 and state(single.owner()).paused==1
-    assert "PARTNER" in single.clients[1].g.objects.SamuraiStatus_1.text
-    print("PASS one player waits; no cooperative completion")
+def run(skip_single=False):
+    if not skip_single:
+        single=Room(CODE,EXPOSE,ids=(1,));single.step(5)
+        single.place(1,-1.7,1.2,4);single.step(5)
+        assert state(single.owner()).phase==0 and state(single.owner()).paused==1
+        assert "PARTNER" in single.clients[1].g.objects.SamuraiStatus_1.text
+        print("PASS one player waits; no cooperative completion")
 
     r=setup();o=r.owner()
     e=next(e for e in enemies(o).values() if e.hp>0)
@@ -115,8 +116,9 @@ def run():
     r=setup();o=r.owner()
     r.lobby(2,True);r.step(2)
     t=state(o).time
-    assert state(o).paused==1
-    r.step(2);assert state(o).time==t
+    assert state(o).paused==(0 if skip_single else 1)
+    r.step(2)
+    if not skip_single:assert state(o).time==t
     r.lobby(2,False);r.step(6)
     assert state(o).paused==0
     assert all(state(c).checkpoint==state(o).checkpoint for c in r.clients.values())

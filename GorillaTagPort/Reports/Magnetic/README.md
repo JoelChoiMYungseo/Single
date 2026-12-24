@@ -1,9 +1,9 @@
-# Magnetic Run 협동 인계
+# Magnetic 동료봇 FINAL
 
-2.0.0-coop-qa 로컬 패키지 준비 완료. 실제 Quest 두 대는 미검증이다.
+2.1.0-bot-qa 로컬 패키지 준비 완료. maxPlayers2, 혼자+봇 또는 실제2인 협동이다. 실제Quest는 미검증이다.
 
-최종 ZIP은 [MagneticPort.zip](../../Exports/Magnetic-2.0.0-coop-qa/MagneticPort.zip)이며 161,971 bytes, SHA256 `2757c089de2e87315d475abc7e6ceed335cf822913e91f42c297f6fdea82b21a`다. maxPlayers=2, 세 다리에서 유지/통과 역할을 교대하고 마지막 공동 출구와 재시작을 지원한다.
+최종파일 [MagneticPort.zip](../../Exports/Magnetic-2.1.0-bot-qa/MagneticPort.zip), 168333 bytes, SHA256 `ead933d829ca4c02b7f89c6e8f6a140d6b765005c3607bf4ba955fe3006711d9`.
 
-[플레이·재생성·검증 안내](../../Exports/Magnetic-2.0.0-coop-qa/README.md), [릴리스 명세](../../Exports/Magnetic-2.0.0-coop-qa/release-manifest.json), [번들 감사](../../Exports/Magnetic-2.0.0-coop-qa/package-audit.json), [상세 STATUS](STATUS.md)를 기준으로 인계한다. 두 플랫폼 report는 모두 Succeeded/errors0/warnings0이며 실제 번들 SHA256과 연결했다. SDK의 Build Finished Failure 로그 표기와 별도로 저장 report를 새 에디터에서 판독했다.
+[플레이/재생성](../../Exports/Magnetic-2.1.0-bot-qa/README.md), [릴리스명세](../../Exports/Magnetic-2.1.0-bot-qa/release-manifest.json), [패키지감사](../../Exports/Magnetic-2.1.0-bot-qa/package-audit.json), [봇표식실감사](../../Exports/Magnetic-2.1.0-bot-qa/companion-marker-audit.json), [상세STATUS](STATUS.md).
 
-UnityPy 감사 실행 CWD는 C:/Program Files/Unity/Hub/Editor/6000.1.9f1/Editor/Data/Resources다. 최종 ZIP 추출원문의 2VM5개 테스트와 공식 Luau 컴파일은 통과했다. 외부 업로드는 총괄 담당이다.
+기존2.0.0협동ZIP은보존한다. 새ZIP추출4입력검사/공식Luau/SDK/두플랫폼NativeReport와실번들/새안내/실폰트depth·atlas/.42/4hidden·무충돌표식이모두통과했다. 외부업로드는총괄담당이다.

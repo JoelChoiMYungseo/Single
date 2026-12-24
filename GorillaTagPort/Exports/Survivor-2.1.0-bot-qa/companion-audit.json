@@ -1,0 +1,50 @@
+{
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Survivor-2.1.0-bot-qa\\SurvivorPort.zip",
+  "bytes": 1561611,
+  "sha256": "6cfa08df830a62f9597890bb2dc6b71aa871ebff290f3b32f43fb641ec30afe3",
+  "platforms": {
+    "SurvivorPort_win64": {
+      "bundle_sha256": "a8511394787285de4075a616af9e8bb6d53a98b77dd6b7dadb279cbd5430cb18",
+      "markers": [
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus"
+      ],
+      "initial_renderers_hidden": true,
+      "marker_colliders": 0,
+      "positive_scales": true,
+      "font_path_id": 10102,
+      "character_size": 0.41999998688697815,
+      "shader": "GUI/Depth Text Shader",
+      "ztest": "LEqual",
+      "zwrite": false,
+      "glyph_atlas_path_ids": [
+        10103
+      ],
+      "package_script_matches_bundle": true
+    },
+    "SurvivorPort_android": {
+      "bundle_sha256": "86d6e238fef7fb694938ca051f3a51897586308cc667e35322dce1bee70c13f1",
+      "markers": [
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus"
+      ],
+      "initial_renderers_hidden": true,
+      "marker_colliders": 0,
+      "positive_scales": true,
+      "font_path_id": 10102,
+      "character_size": 0.41999998688697815,
+      "shader": "GUI/Depth Text Shader",
+      "ztest": "LEqual",
+      "zwrite": false,
+      "glyph_atlas_path_ids": [
+        10103
+      ],
+      "package_script_matches_bundle": true
+    }
+  },
+  "all_passed": true
+}

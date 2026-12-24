@@ -1,0 +1,18 @@
+{
+    "platforms": [
+        {
+            "platform": "StandaloneWindows64",
+            "result": "Succeeded",
+            "bundleSha256": "35d7cb90aab63f3ba0253a85095f6e65be1132f92f29c334fff9f7951ecdd021",
+            "errors": 0,
+            "warnings": 0
+        },
+        {
+            "platform": "Android",
+            "result": "Succeeded",
+            "bundleSha256": "3ef728b6283a729d46a0bc3f3cdf697f333d7731ad3ce45a0a7f968d05a99b01",
+            "errors": 0,
+            "warnings": 0
+        }
+    ]
+}

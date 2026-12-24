@@ -1,0 +1,27 @@
+[
+  {
+    "path": "Assets/Port/CompanionCommon.txt",
+    "sha256": "f21eea21024a20ea407b14ae1f104fb66f44ba34600263e229311d42aa873211",
+    "verification_copy_exact": true
+  },
+  {
+    "path": "Assets/Editor/CompanionMarkers.cs",
+    "sha256": "5e311e29e01a790323adcef624bdd8e3988a9a05f4cdb2f110fe35d7d79daf51",
+    "verification_copy_exact": true
+  },
+  {
+    "path": "Assets/Port/SurvivorBot/SurvivorBot.txt",
+    "sha256": "3ba0700bdb23dee5d95171d995a10bf67bdba24c8c3631eb8d5d3d22cac09fb6",
+    "verification_copy_exact": true
+  },
+  {
+    "path": "Assets/Port/SurvivorBot/SurvivorBotDriver.txt",
+    "sha256": "4385594cf680f7a0a86def61c3287d2b007ce9662b644b6b487242093e559ef0",
+    "verification_copy_exact": true
+  },
+  {
+    "path": "Assets/Editor/SurvivorBot/SurvivorBotRelease.cs",
+    "sha256": "077de44165f6bd63f9126afc31d1721ecf896e2a466a30ed18b8e4c6be6021d4",
+    "verification_copy_exact": true
+  }
+]

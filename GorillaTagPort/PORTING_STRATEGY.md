@@ -226,3 +226,81 @@ PortOrigin 누락 최초1회 OBJECT_MISSING 및 heartbeat fault명을 추가했�
 
 ### 2026-12-22 업로드 전 QA 및 비공개 10종 업데이트
 최종ZIP코드 2VM59검사/컴파일10개PASS. Squishy 원점누락로그1회·heartbeat fault명과실제누락주입검사추가, 해당맵만재Export. 나머지9ZIP보존. 기존10mod에새협동파일업로드/페이지버전확인/솔로설명갱신/Private유지확인. 모두게임관리자승인Pending이며Quest2대플레이미확인. 근거 Reports/PreUploadQA-20261222/README.md, packaged-results.json, upload-status.json.
+
+Fighting 1.6.0-bot-qa는 동료 봇으로 반대 방어/카운터 역할을 수행하는 전용 수정판이다. 사람 실제입력/기존2인 회귀5개와 Luau 통과, SDK/Export는 총괄 슬롯 대기. 상세 Reports/Fighting/STATUS.md.
+
+
+### 2026-12-24 혼자 테스트하는 동료 봇 10종 착수
+사용자가10개모두동료봇을요청했다. Design/SOLO-COMPANION.md의한사람연습actor/실제두명교체/역할교대/명시적인SOLO+BOT표시계약으로진행한다. 공용CompanionCommon/CompanionMarkers는총괄소유이며게임별코드채팅10개가각상대역할동작과입력검사를담당한다. SDK Players/PortNet권한에가짜참가자를넣지않는다. 이전업로드ZIP은보존하고신규버전출력으로분리한다. 현황 Reports/SoloBotQA-20261224/STATUS.md.
+
+
+## Samurai 1.5.0-bot-qa 입력검증
+
+한명+동료봇의 반대역할/3wave/교대/replay,정지인간완료금지,추적소실,실제2인교체와2인회귀 PASS. 기존판보존. SDK/Export는 총괄슬롯 대기로 미실행이며 로컬패키지미완료. Reports/Samurai/STATUS.md의봇절과bot-verification.json을따른다.
+
+
+## Squishy 2.1.0-bot-qa 소스 검증
+
+사람1명+상대역할 동료봇을 게임 전용 어댑터에 구현했다. 사람 입력3구간/교대/replay·정지/추적·실제2인교체·기존2인회귀3시험 통과. 기존Net/Companion공통은 수정하지 않았다. Reports/Squishy/STATUS.md의 READY_REPORT를 기준으로 총괄 Unity슬롯 배정 후 전용SDK/Export를 진행한다. 현재 봇ZIP은 없고 기존업로드ZIP은 보존한다.
+
+
+### Echo 2.1.0-bot-qa 준비
+
+Echo 동료 봇의 상대역할 입력과 1인/실제2인 교체를 구현했다. 실제 입력 9개 모킹·공식Luau 컴파일 통과. 기존ZIP 보존, 새출력 Echo-2.1.0-bot-qa, maxPlayers2. Unity는 총괄 슬롯을 기다린다. 상세 Reports/Echo/STATUS.md 및 READY_REPORT.json.
+
+
+## Samurai 1.5.0-bot-qa 최종 패키지
+
+1006712 bytes / SHA256 5b377cb381f20127cf33c3832f297fb729c8a344c69b061bbbc08d387291b158; 최종추출원문 한사람+봇/2인10검사·Luau·SDK·양번들·봇폰트/depth/CRC PASS. 로컬준비완료, Quest2대미검증. Reports/Samurai/STATUS.md와 새출력 release-manifest.json 참조.
+
+### Squishy bot 2.1.0 안내·권한이양 후속검증
+
+추가 안내감사: 새빌더의 Apply 후 override로 SOLO + BOT OR TWO PLAYERS/1.5초 동료합류/라운드역할교대/실제사람의봇교체 안내를 반영했다. 공용아트는 무수정. 새체커는 양번들 CompanionStatus 포함 실제폰트·depth·atlas/characterSize .42/4마커 초기renderer false·collider0 및 구형 필수2인 문구 제거를 검사한다. 권한자 이탈→남은사람 권한이양→봇→새실제사람 합류 후 정상승리, 지연·중복·재정렬·유실입력/로비봇교체·복귀, missingOrigin 회귀를 포함한5시험과 공식Luau exit0. SDK/Export는 아직 슬롯대기이며 번들감사 실행 전이다.
+
+Fighting 1.6.0-bot-qa 로컬패키지 준비 완료. 반대역할 동료봇/실제2인교체, 최종원문6회귀 및 SDK·양번들·native판독 PASS. Quest미검증. Reports/Fighting/BOT-README.md와새출력manifest참고.
+
+### Hose Cleaner 동료 봇 연습판
+1.6.0-bot-qa는 기존2인 협동의 상대 역할을 게임 내부 로컬봇으로 수행한다. maxPlayers2와 실제2인 경로를 유지하고 SDK/Net에는 가상회원을 넣지 않는다. 로컬 패키지 감사 완료, 실제 헤드셋 미검증. Exports/HoseCleaner-1.6.0-bot-qa/README.md 참조.
+
+
+## Samurai 1.5.0-bot-qa 최종 패키지
+
+1003882 bytes / SHA256 726c01211ead5102a3e75cdcdb2e0094972916a61e451401c26c10dcaf85b23c; 최종추출원문 한사람+봇/2인10검사·Luau·SDK·양번들·봇폰트/depth/CRC PASS. 로컬준비완료, Quest2대미검증. Reports/Samurai/STATUS.md와 새출력 release-manifest.json 참조.
+
+
+## Samurai 1.5.0-bot-qa 최종 패키지
+
+1003882 bytes / SHA256 726c01211ead5102a3e75cdcdb2e0094972916a61e451401c26c10dcaf85b23c; 최종추출원문 한사람+봇/2인10검사·Luau·SDK·양번들·봇폰트/depth/CRC PASS. 로컬준비완료, Quest2대미검증. Reports/Samurai/STATUS.md와 새출력 release-manifest.json 참조.
+
+### Tower 동료봇 판
+
+Tower-2.1.0-bot-qa를 로컬 준비 완료했다. 사람은3탑동안양쪽역할을하고봇이반대쪽입력으로기여한다. 실제파트너합류시봇철수/현재탑복구. 최종ZIP원문8테스트/SDK/양번들·2인설정·4무충돌마커/폰트depth/초기숨김PASS. 상세는 Reports/Tower/STATUS.md 및 Exports/Tower-2.1.0-bot-qa/README.md. 실제헤드셋은미검증.
+
+
+### Echo 봇판 최종 로컬 패키지
+
+2.1.0-bot-qa maxPlayers2. 456,802바이트, SHA256 5be4c05e4d9815f5ba3311389bc906221cf406f026fc6d2b5060d43af6071652. ZIP추출9테스트/Luau·SDK·양번들·폰트/depth/atlas/마커감사·각플랫폼BuildReport 통과. Exports/Echo-2.1.0-bot-qa/README.md 및 Reports/Echo/STATUS.md. Quest 미검증, 업로드 총괄담당.
+
+## Cart 동료 봇 연습판
+
+2.1.0-bot-qa는 실제1명 안정화후 동료 연습actor가 상대역할을 수행하고 실제2명시 즉시교체되는 정원2 독립판이다. 공식보드원격조작API 없이 표시경로의연습이동과 실제게임판정입력을 사용한다. 로컬필수검증완료의 새 패키지는 Exports/Cart-2.1.0-bot-qa, 실제Quest는미검증이다.
+
+
+### Magnetic 동료봇2.1.0 FINAL
+
+전용MagneticBot 소스와정상협동판정으로한사람+봇/실제2인교체·3구간교대·공동완료/replay를검증했다. 최종ZIP 168333 bytes, SHA256 ead933d829ca4c02b7f89c6e8f6a140d6b765005c3607bf4ba955fe3006711d9. 추출소스4입력/공식Luau/SDK/두번들·NativeReport/새안내·4봇표식실감사PASS. Reports/Magnetic/STATUS.md 및 Exports/Magnetic-2.1.0-bot-qa/를참조한다. 실Quest미검증,업로드대기.
+
+Survivor 동료봇 후속판2.1.0-bot-qa는maxPlayers2를유지하고한사람이상대역할봇과3웨이브를시험한다. 최종ZIP원문8입력·공식Luau·SDK·양플랫폼BuildReport/마커fontdepthatlas감사를통과해로컬준비완료다. 정확파일/hash/근거는Reports/Survivor/STATUS.md와Exports/Survivor-2.1.0-bot-qa의manifest에있다. 두Quest실기기는미검증이다.
+
+
+### Squishy 2.1.0-bot-qa FINAL
+
+1061527 bytes; SHA256 61ae30306eb685e2e02f0c006f63601472d605fd54eb30d3f72a8aafc78e3cea. SDK/WindowsAndroid/정확원문/64동결아트/봇4마커·depthfont.42/ZIP추출5입력시험/Luau PASS. 로컬 패키지 준비 완료, 실제Quest 미검증. 새출력 release-manifest.json 및 Reports/Squishy/STATUS.md 참조.
+
+### Plunger 동료 봇 시험판
+
+2.1.0-bot-qa는 정원2의 협동 목표를 유지하면서 한 사람에게 가상 연습 동료를 제공한다. SDK Players/PortNet 회원에는 삽입하지 않는다. 사람이 양 역할과 판 입력을 수행해야 완료/재시작되며 실제 사람이 오면 체크포인트에서 교체한다. 새 출력은 Exports/Plunger-2.1.0-bot-qa이고 최종 추출 입력·SDK·양번들·native 보고서 및 봇표식 감사가 통과했다. 실Quest2대는 별도다.
+
+
+### 2026-12-24 동료 봇10종 로컬 패키지 마감
+실제한사람손몸으로상대역할봇과전구간/교대/replay,정지·추적소실/실제2인전환·권한이양/기존2인회귀를각전용SDKmock으로구현했다. 총괄최종ZIP65입력+공통5검사/컴파일10개/실양번들동료4marker·font/depth/atlas/.42/hidden·collider0감사10개PASS. pinnedUnity SDK/WindowsAndroid 및개별보고서범위보존. 기존ZIP해시불변. 신규 Exports/Solo-Bot-QA-20261224/README.md와manifest.json/Reports/SoloBotQA-20261224/STATUS.md가현재기준. 실제Quest단독/두기기간플레이와외부업로드는미실행으로구분한다.

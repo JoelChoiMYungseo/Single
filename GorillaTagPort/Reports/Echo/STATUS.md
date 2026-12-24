@@ -1,3 +1,17 @@
+# Echo Escape 2.1.0-bot-qa
+
+**FINAL — 로컬 패키지 준비 완료.** 기존ZIP 보존. 새ZIP C:\Users\USER\Single\GorillaTagPort\Exports\Echo-2.1.0-bot-qa\EchoPort.zip, 456,802바이트, SHA256 5be4c05e4d9815f5ba3311389bc906221cf406f026fc6d2b5060d43af6071652.
+
+- 새 소스 Assets/Port/EchoBot/EchoBotRun.txt와 EchoBotDriver.txt. HandHit → MultiplayerCommon → CompanionCommon → EchoBotDriver → EchoBotRun 순서로 합성한다. 새 버전 2.1.0-bot-qa, maxPlayers=2, 출력 Exports/Echo-2.1.0-bot-qa/EchoPort.zip.
+- 실제 한 명 안정화 후 게임 참가자 계층에만 동료를 추가한다. SDK Players/PortNet roster·권한·RPC에는 가상 플레이어를 넣지 않는다. 두 번째 사람 입장 시 즉시 마커를 숨기고 체크포인트와 손 샘플·동의를 초기화한다. 다시 한 명이면 동료를 제공한다.
+- 봇 Caller는 원 안의 오른손 자세를 실제 펄스 판정으로 전달한다. 봇 Runner는 사람 펄스가 유효할 때 이동해 기존 touches 판정으로 안전장치를 누른다. 마지막에는 사람이 출구로 움직인 뒤 합류한다. 준비/복구/재플레이는 사람 동의 후 봇도 자기 패널 접촉 판정으로 응답한다. phase/score/clear 직접 변경을 하지 않는다.
+- python Tests/Echo/test_bot.py — 9 PASS. 실제 한 사람 손/몸 입력으로 전 구간 Caller/Runner 교대·공동 출구·재플레이, 정지 사람 진행 금지, 추적 소실·복구, 실제 2인↔봇 교체와 마커 숨김, 기존 2인 정상/실패/권한 이양/재접속/체크포인트 회귀를 확인했다. 로그 bot-mock-tests.log.
+- 공식 luau-compile.exe 합성본 컴파일 exit0, 로그 bot-compile.log. Python 체크 도구 문법 검사 통과.
+- 빌더 Assets/Editor/EchoBot/EchoBotRelease.cs, Tools/EchoEscape/build_bot.ps1. 기존 EchoDuoVerify/TempEchoDuoSDK를 재사용하며 두 공통 companion 파일도 동기화하고 CompanionMarkers.Build(content)를 호출한다. 감사 Tools/EchoEscape/check_bot_release.py는 정확 원문/새 버전/2인/두 번들/폰트·깊이/봇 객체·충돌/입력 해시를 확인하도록 준비했다.
+- Unity는 총괄 슬롯 승인 전 시작하지 않았다. SDK/실제 번들/BuildReport/추출 코드 재시험/Quest 검증은 대기 중이다. 현재 상태는 로컬 패키지 완료가 아닌 SDK 실행 준비다. 외부 업로드·Git 변경은 하지 않았다.
+
+## 보존된 2.0.0 인계
+
 # Echo Escape 2.0.0-duo-qa 작업
 
 2026-12-10. **로컬 패키지 준비 완료**. 사용자가 모든 게임을 It Takes Two처럼 2인 필수 역할분담 협동으로 정정했다. 이전 1.3.2 솔로와 2~4인 멀티는 소스로 보존하고 이번 릴리스에서 제외한다.
@@ -45,3 +59,13 @@
 - 다음 행동 — 공통 복구 수정본의 로비 재입장·낮은 ID late join 추가 회귀, 공식 Luau 컴파일, 아트 검증 복사본 SDK 검사.
 
 진행 기록 방식은 ../README.md를 따른다.
+
+
+### 봇 안내 최종 점검
+
+새 EchoBotRelease 빌더만 수정해 대표 입구/첫 상태를 SOLO + BOT OR TWO PLAYERS, ENTER THE MARKED START AREA, FOLLOW YOUR ROLE AND BOT으로 갱신했다. 슬롯판에는 약1.5초 봇합류·구간역할교대·실제사람합류시교체를 표시한다. 기존 아트 소스는 유지했다. 봇 체커는 실제 양 플랫폼에서 신규 안내 전체와 구판 필수2인 문구 부재, CompanionStatus LegacyRuntime/depth shader/characterSize .42, 네 마커 초기 renderer=false 및 모든 종류 collider 0을 검사하도록 보완했다. 모킹9개 및 공식Luau 컴파일 통과, Unity는 슬롯 대기다.
+
+
+### 봇판 최종 인계
+
+최종 ZIP 추출9입력테스트·공식Luau 통과. SDK 메시지0/Export exit0. 양플랫폼 원문·2인·폰트/depth/atlas/.42/네마커 숨김·충돌0·양수크기·신규안내·아트hash 감사 PASS. Windows/Android native report 둘다 Succeeded/errors0/warnings0, 별도검사exit0. Exports/Echo-2.1.0-bot-qa/README.md 및 release-manifest/package-audit/companion-audit/platform-build-reports.json에 고정했다. 자기 Unity 모두 종료. 실Quest·외부업로드 미실행. 이전 SDK대기 기록은 이 최종결과로 대체한다.

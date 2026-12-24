@@ -1,0 +1,30 @@
+-- Only actor poses are generated here. Shared combat predicates award all progress.
+local botPhase=-1
+local botClock=0
+updateBot=function(dt)
+    if not companion.active then return end
+    if not companion:humanTracked() then
+        companion:status("PARTNER","WAIT FOR HUMAN TRACKING")
+        companion:log("BOT_WAIT_HUMAN","tracking",8)
+        return
+    end
+    if botPhase~=S.phase then botPhase=S.phase;botClock=0 end
+    botClock=botClock+math.max(0,math.min(dt,.1))
+    local side=companion.human.bodyPosition.x-origin.x>0 and -.9 or .9
+    local body=origin+V(side,1.2,8.7)
+    local left=body+V(-.15,-.45,.2)
+    local right=body+V(.15,-.45,.2)
+    if S.defender==2 and S.phase==1 then
+        local y=S.zone==1 and .4 or -.2
+        left=body+V(-.15,y,.55);right=body+V(.15,y,.55)
+        companion:status("DEFEND","HOLDING BOTH HANDS IN FRONT")
+    elseif S.defender==1 and S.phase==2 then
+        local z=9.4+math.max(0,math.min(.25,(botClock-.3)*5))
+        right=origin+V(0,1,z)
+        companion:status("COUNTER","PUNCHING YOUR OPENING")
+    else
+        companion:status("PARTNER",S.phase>=3 and "WAIT FOR YOUR READY PLATE" or "WAIT FOR YOUR BLOCK OR COUNTER")
+        companion:log("BOT_WAIT_HUMAN","opposite role required",8)
+    end
+    companion:pose(body,left,right)
+end

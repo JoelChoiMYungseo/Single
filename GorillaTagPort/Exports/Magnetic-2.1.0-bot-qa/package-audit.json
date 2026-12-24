@@ -1,0 +1,1572 @@
+{
+  "version": "2.1.0-bot-qa",
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Magnetic-2.1.0-bot-qa\\MagneticPort.zip",
+  "bytes": 168333,
+  "sha256": "ead933d829ca4c02b7f89c6e8f6a140d6b765005c3607bf4ba955fe3006711d9",
+  "maxPlayers": 2,
+  "source_sha256": "b3fca3cfa114d9ba7ee3c0676d4da2867687b5e5ba7ee093dec6a3a7f2df18d6",
+  "platforms": {
+    "MagneticPort_win64": {
+      "bytes": 67868,
+      "sha256": "b1c722f194613274816bc823c8ea82d53f1c16f8d4971a114595dbfbf1520884",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus",
+        "DuoBayFrame__Board",
+        "DuoBayFrame__Cream",
+        "DuoBayFrame__Frame",
+        "DuoBayFrame__Green",
+        "DuoBayFrame__Orange",
+        "DuoBayFrame__Steel",
+        "DuoBayFrame__Teal",
+        "DuoBayFrame__Yellow",
+        "DuoHandStation__Board",
+        "DuoHandStation__Cream",
+        "DuoHandStation__Frame",
+        "DuoHandStation__Steel",
+        "DuoLobbyFrame__Board",
+        "DuoLobbyFrame__Cream",
+        "DuoLobbyFrame__Frame",
+        "DuoLobbyFrame__Orange",
+        "DuoStatusBoard__Board",
+        "DuoStatusBoard__Frame",
+        "DuoStatusBoard__Teal",
+        "DuoStatusBoard__Yellow",
+        "MC_Art",
+        "MC_Bridge_1",
+        "MC_Bridge_1_Frame",
+        "MC_Bridge_2",
+        "MC_Bridge_2_Frame",
+        "MC_Bridge_3",
+        "MC_Bridge_3_Frame",
+        "MC_EntryFloor",
+        "MC_EntryFrameArt",
+        "MC_ExitFloor",
+        "MC_ExitFrameArt",
+        "MC_FarBank_1",
+        "MC_FarBank_2",
+        "MC_FarBank_3",
+        "MC_FarStatus_1",
+        "MC_FarStatus_1_Backdrop",
+        "MC_FarStatus_2",
+        "MC_FarStatus_2_Backdrop",
+        "MC_FarStatus_3",
+        "MC_FarStatus_3_Backdrop",
+        "MC_Far_1",
+        "MC_Far_1_Art",
+        "MC_Far_1_Held",
+        "MC_Far_1_Hint",
+        "MC_Far_1_HintBack",
+        "MC_Far_1_Idle",
+        "MC_Far_1_Latched",
+        "MC_Far_1_Paused",
+        "MC_Far_2",
+        "MC_Far_2_Art",
+        "MC_Far_2_Held",
+        "MC_Far_2_Hint",
+        "MC_Far_2_HintBack",
+        "MC_Far_2_Idle",
+        "MC_Far_2_Latched",
+        "MC_Far_2_Paused",
+        "MC_Far_3",
+        "MC_Far_3_Art",
+        "MC_Far_3_Held",
+        "MC_Far_3_Hint",
+        "MC_Far_3_HintBack",
+        "MC_Far_3_Idle",
+        "MC_Far_3_Latched",
+        "MC_Far_3_Paused",
+        "MC_NearBank_1",
+        "MC_NearBank_2",
+        "MC_NearBank_3",
+        "MC_Near_1",
+        "MC_Near_1_Art",
+        "MC_Near_1_Held",
+        "MC_Near_1_Hint",
+        "MC_Near_1_HintBack",
+        "MC_Near_1_Idle",
+        "MC_Near_1_Latched",
+        "MC_Near_1_Paused",
+        "MC_Near_2",
+        "MC_Near_2_Art",
+        "MC_Near_2_Held",
+        "MC_Near_2_Hint",
+        "MC_Near_2_HintBack",
+        "MC_Near_2_Idle",
+        "MC_Near_2_Latched",
+        "MC_Near_2_Paused",
+        "MC_Near_3",
+        "MC_Near_3_Art",
+        "MC_Near_3_Held",
+        "MC_Near_3_Hint",
+        "MC_Near_3_HintBack",
+        "MC_Near_3_Idle",
+        "MC_Near_3_Latched",
+        "MC_Near_3_Paused",
+        "MC_ReadyLabel_1",
+        "MC_ReadyLabel_1_Backdrop",
+        "MC_ReadyLabel_2",
+        "MC_ReadyLabel_2_Backdrop",
+        "MC_Ready_1",
+        "MC_Ready_1_FootRing",
+        "MC_Ready_2",
+        "MC_Ready_2_FootRing",
+        "MC_ReplayLabel_1",
+        "MC_ReplayLabel_1_Backdrop",
+        "MC_ReplayLabel_2",
+        "MC_ReplayLabel_2_Backdrop",
+        "MC_Replay_1",
+        "MC_Replay_1_FootRing",
+        "MC_Replay_2",
+        "MC_Replay_2_FootRing",
+        "MC_RetryLabel_1",
+        "MC_RetryLabel_2",
+        "MC_RetryLabel_3",
+        "MC_Retry_1",
+        "MC_Retry_1_Art",
+        "MC_Retry_1_Held",
+        "MC_Retry_1_Hint",
+        "MC_Retry_1_HintBack",
+        "MC_Retry_1_Idle",
+        "MC_Retry_1_Latched",
+        "MC_Retry_1_Paused",
+        "MC_Retry_2",
+        "MC_Retry_2_Art",
+        "MC_Retry_2_Held",
+        "MC_Retry_2_Hint",
+        "MC_Retry_2_HintBack",
+        "MC_Retry_2_Idle",
+        "MC_Retry_2_Latched",
+        "MC_Retry_2_Paused",
+        "MC_Retry_3",
+        "MC_Retry_3_Art",
+        "MC_Retry_3_Held",
+        "MC_Retry_3_Hint",
+        "MC_Retry_3_HintBack",
+        "MC_Retry_3_Idle",
+        "MC_Retry_3_Latched",
+        "MC_Retry_3_Paused",
+        "MC_Role_1",
+        "MC_Role_1_Backdrop",
+        "MC_Role_2",
+        "MC_Role_2_Backdrop",
+        "MC_Safety_1",
+        "MC_Safety_2",
+        "MC_Safety_3",
+        "MC_Status",
+        "MC_Status_1",
+        "MC_Status_1_Backdrop",
+        "MC_Status_2",
+        "MC_Status_2_Backdrop",
+        "MC_Status_3",
+        "MC_Status_3_Backdrop",
+        "MC_Status_Backdrop",
+        "MagneticPortContent",
+        "MapRoot",
+        "PortOrigin",
+        "PracticeCompanion"
+      ],
+      "builtin_fonts": {
+        "CompanionStatus": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_FarStatus_2": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Far_2_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Near_2_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Near_3_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Status_2": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_RetryLabel_3": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Role_1": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_RetryLabel_1": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_FarStatus_3": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Far_2_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Near_1_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Near_2_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Far_3_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_FarStatus_1": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Near_1_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_RetryLabel_2": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Retry_3_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Status": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_ReplayLabel_2": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Retry_2_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_ReadyLabel_1": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_ReplayLabel_1": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Retry_2_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Near_3_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Role_2": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Far_1_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Retry_1_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Far_3_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Far_1_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Retry_1_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Status_3": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Retry_3_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_ReadyLabel_2": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Status_1": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "colliders": {
+        "MC_NearBank_3": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            5.0
+          ]
+        },
+        "MC_Far_2": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            1.100000023841858,
+            0.800000011920929,
+            0.14000000059604645
+          ]
+        },
+        "MC_NearBank_2": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            5.0
+          ]
+        },
+        "MC_Safety_1": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.30000001192092896,
+            6.0
+          ]
+        },
+        "MC_FarBank_2": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            9.0
+          ]
+        },
+        "MC_Safety_3": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.30000001192092896,
+            6.0
+          ]
+        },
+        "MC_Ready_2": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            2.4000000953674316,
+            0.05000000074505806,
+            2.4000000953674316
+          ]
+        },
+        "MC_FarBank_3": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            9.0
+          ]
+        },
+        "MC_FarBank_1": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            9.0
+          ]
+        },
+        "MC_Retry_1": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            0.699999988079071,
+            0.5,
+            0.14000000059604645
+          ]
+        },
+        "MC_Far_1": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            1.100000023841858,
+            0.800000011920929,
+            0.14000000059604645
+          ]
+        },
+        "MC_Safety_2": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.30000001192092896,
+            6.0
+          ]
+        },
+        "MC_Retry_2": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            0.699999988079071,
+            0.5,
+            0.14000000059604645
+          ]
+        },
+        "MC_NearBank_1": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            5.0
+          ]
+        },
+        "MC_Near_3": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            1.100000023841858,
+            0.800000011920929,
+            0.14000000059604645
+          ]
+        },
+        "MC_ExitFloor": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            8.0
+          ]
+        },
+        "MC_Near_1": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            1.100000023841858,
+            0.800000011920929,
+            0.14000000059604645
+          ]
+        },
+        "MC_Replay_1": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            2.4000000953674316,
+            0.05000000074505806,
+            2.4000000953674316
+          ]
+        },
+        "MC_Far_3": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            1.100000023841858,
+            0.800000011920929,
+            0.14000000059604645
+          ]
+        },
+        "MC_Bridge_3": {
+          "enabled": false,
+          "trigger": false,
+          "size": [
+            2.5999999046325684,
+            0.30000001192092896,
+            6.0
+          ]
+        },
+        "MC_Bridge_1": {
+          "enabled": false,
+          "trigger": false,
+          "size": [
+            2.5999999046325684,
+            0.30000001192092896,
+            6.0
+          ]
+        },
+        "MC_Replay_2": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            2.4000000953674316,
+            0.05000000074505806,
+            2.4000000953674316
+          ]
+        },
+        "MC_Near_2": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            1.100000023841858,
+            0.800000011920929,
+            0.14000000059604645
+          ]
+        },
+        "MC_Bridge_2": {
+          "enabled": false,
+          "trigger": false,
+          "size": [
+            2.5999999046325684,
+            0.30000001192092896,
+            6.0
+          ]
+        },
+        "MC_EntryFloor": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            8.0
+          ]
+        },
+        "MC_Ready_1": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            2.4000000953674316,
+            0.05000000074505806,
+            2.4000000953674316
+          ]
+        },
+        "MC_Retry_3": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            0.699999988079071,
+            0.5,
+            0.14000000059604645
+          ]
+        }
+      },
+      "meshes": {
+        "DuoHandStation__Board": 84,
+        "DuoBayFrame__Board": 56,
+        "DuoHandStation__Cream": 336,
+        "DuoBayFrame__Teal": 336,
+        "DuoStateHalo__Cream": 256,
+        "DuoHandStation__Frame": 104,
+        "DuoBayFrame__Frame": 448,
+        "MC_EntryFloorMesh": 12,
+        "MC_ExitFloorMesh": 12,
+        "MC_FarBank_1Mesh": 12,
+        "MC_FarBank_2Mesh": 12,
+        "MC_FarBank_3Mesh": 12,
+        "MC_Far_1Mesh": 12,
+        "MC_Far_2Mesh": 12,
+        "MC_Far_3Mesh": 12,
+        "MC_NearBank_1Mesh": 12,
+        "MC_NearBank_2Mesh": 12,
+        "MC_NearBank_3Mesh": 12,
+        "MC_Near_1Mesh": 12,
+        "MC_Near_2Mesh": 12,
+        "MC_Near_3Mesh": 12,
+        "MC_Ready_1Mesh": 12,
+        "MC_Ready_2Mesh": 12,
+        "MC_Replay_1Mesh": 12,
+        "MC_Replay_2Mesh": 12,
+        "MC_Retry_1Mesh": 12,
+        "MC_Retry_2Mesh": 12,
+        "MC_Retry_3Mesh": 12,
+        "MC_Safety_1Mesh": 12,
+        "MC_Safety_2Mesh": 12,
+        "MC_Safety_3Mesh": 12,
+        "MC_Bridge_1_DuoMesh": 352,
+        "MC_Bridge_2_DuoMesh": 352,
+        "MC_Bridge_3_DuoMesh": 352,
+        "DuoBayFrame__Steel": 304,
+        "DuoLobbyFrame__Cream": 36,
+        "DuoStatusBoard__Frame": 28,
+        "DuoHandStation__Steel": 56,
+        "DuoLobbyFrame__Board": 56,
+        "DuoBayFrame__Yellow": 336,
+        "DuoBayFrame__Green": 48,
+        "DuoFloorRing__Cream": 192,
+        "DuoLobbyFrame__Orange": 152,
+        "DuoStatusBoard__Board": 28,
+        "DuoStatusBoard__Yellow": 12,
+        "DuoLobbyFrame__Frame": 140,
+        "DuoBayFrame__Cream": 72,
+        "DuoBayFrame__Orange": 496,
+        "DuoStatusBoard__Teal": 12
+      },
+      "texts": {
+        "CompanionStatus": "SOLO + BOT\nPARTNER\nWAIT FOR PLAYER",
+        "MC_FarStatus_2": "HOLD TEAL FOR YOUR PARTNER\nCROSS THEN HOLD YELLOW\nSWAP ROLES AND JOIN TOGETHER",
+        "MC_Far_2_HintBack": "HOLD YELLOW",
+        "MC_Near_2_HintBack": "HOLD TEAL",
+        "MC_Near_3_HintBack": "HOLD TEAL",
+        "MC_Status_2": "HOLD TEAL FOR YOUR PARTNER\nCROSS THEN HOLD YELLOW\nSWAP ROLES AND JOIN TOGETHER",
+        "MC_RetryLabel_3": "TOUCH TO RETRY",
+        "MC_Role_1": "YOU SWAP ROLES\nHUMAN JOINS: BOT EXITS\nFOLLOW TEAL / YELLOW",
+        "MC_RetryLabel_1": "TOUCH TO RETRY",
+        "MC_FarStatus_3": "HOLD TEAL FOR YOUR PARTNER\nCROSS THEN HOLD YELLOW\nSWAP ROLES AND JOIN TOGETHER",
+        "MC_Far_2_Hint": "HOLD YELLOW",
+        "MC_Near_1_Hint": "HOLD TEAL",
+        "MC_Near_2_Hint": "HOLD TEAL",
+        "MC_Far_3_Hint": "HOLD YELLOW",
+        "MC_FarStatus_1": "HOLD TEAL FOR YOUR PARTNER\nCROSS THEN HOLD YELLOW\nSWAP ROLES AND JOIN TOGETHER",
+        "MC_Near_1_HintBack": "HOLD TEAL",
+        "MC_RetryLabel_2": "TOUCH TO RETRY",
+        "MC_Retry_3_HintBack": "RETRY CHECKPOINT",
+        "MC_Status": "SOLO + BOT OR TWO PLAYERS\nENTER YOUR MARKED START CIRCLE\nFOLLOW YOUR ROLE AND BOT",
+        "MC_ReplayLabel_2": "STEP OUT THEN RE-ENTER\nHUMAN INPUT STARTS REPLAY",
+        "MC_Retry_2_Hint": "RETRY CHECKPOINT",
+        "MC_ReadyLabel_1": "YOU: ENTER TO START\nBOT JOINS IN ABOUT 1.5S",
+        "MC_ReplayLabel_1": "STEP OUT THEN RE-ENTER\nHUMAN INPUT STARTS REPLAY",
+        "MC_Retry_2_HintBack": "RETRY CHECKPOINT",
+        "MC_Near_3_Hint": "HOLD TEAL",
+        "MC_Role_2": "PLAYER 2\nWATCH YOUR PARTNER",
+        "MC_Far_1_HintBack": "HOLD YELLOW",
+        "MC_Retry_1_Hint": "RETRY CHECKPOINT",
+        "MC_Far_3_HintBack": "HOLD YELLOW",
+        "MC_Far_1_Hint": "HOLD YELLOW",
+        "MC_Retry_1_HintBack": "RETRY CHECKPOINT",
+        "MC_Status_3": "HOLD TEAL FOR YOUR PARTNER\nCROSS THEN HOLD YELLOW\nSWAP ROLES AND JOIN TOGETHER",
+        "MC_Retry_3_Hint": "RETRY CHECKPOINT",
+        "MC_ReadyLabel_2": "HUMAN OR BOT PARTNER\nREADY AFTER YOUR INPUT",
+        "MC_Status_1": "HOLD TEAL FOR YOUR PARTNER\nCROSS THEN HOLD YELLOW\nSWAP ROLES AND JOIN TOGETHER"
+      },
+      "materials": {
+        "Default-Skybox": {
+          "shaderFileID": 0,
+          "shaderPathID": 70
+        },
+        "Board": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "Cream": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "DuoDepthText": {
+          "shaderFileID": 0,
+          "shaderPathID": 72
+        },
+        "Frame": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "Green": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "Orange": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "Steel": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "Teal": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "Yellow": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "MagneticCoopCream": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "MagneticCoopGreen": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "MagneticCoopOrange": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "MagneticCoopSteel": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "MagneticCoopTeal": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "MagneticCoopYellow": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "PracticeCompanionCyan": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "PracticeCompanionDepthFont": {
+          "shaderFileID": 0,
+          "shaderPathID": 72
+        }
+      },
+      "dynamic_text_renderers": {
+        "MC_FarStatus_3": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_FarStatus_1": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_Role_2": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_Status_3": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_Status": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_Role_1": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_Status_2": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_Status_1": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_FarStatus_2": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        }
+      },
+      "embedded_script_exact": true,
+      "native_build_report": {
+        "platform": "StandaloneWindows64",
+        "result": "Succeeded",
+        "outputPath": "C:/Users/USER/Single/MagneticBotVerify/TempMagneticBotSDK/Another Axiom/GorillaTagCustomMapExample",
+        "observedAt": "Fresh editor reload of captured native Windows.buildreport",
+        "bundleSHA256": "b1c722f194613274816bc823c8ea82d53f1c16f8d4971a114595dbfbf1520884",
+        "resultValue": 1,
+        "errors": 0,
+        "warnings": 0,
+        "bytes": 70356
+      }
+    },
+    "MagneticPort_android": {
+      "bytes": 86242,
+      "sha256": "ea2cddd5b738f90e7deb1aa220fb99c8c6acd81a4a4f9c7f3559a499df851e22",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus",
+        "DuoBayFrame__Board",
+        "DuoBayFrame__Cream",
+        "DuoBayFrame__Frame",
+        "DuoBayFrame__Green",
+        "DuoBayFrame__Orange",
+        "DuoBayFrame__Steel",
+        "DuoBayFrame__Teal",
+        "DuoBayFrame__Yellow",
+        "DuoHandStation__Board",
+        "DuoHandStation__Cream",
+        "DuoHandStation__Frame",
+        "DuoHandStation__Steel",
+        "DuoLobbyFrame__Board",
+        "DuoLobbyFrame__Cream",
+        "DuoLobbyFrame__Frame",
+        "DuoLobbyFrame__Orange",
+        "DuoStatusBoard__Board",
+        "DuoStatusBoard__Frame",
+        "DuoStatusBoard__Teal",
+        "DuoStatusBoard__Yellow",
+        "MC_Art",
+        "MC_Bridge_1",
+        "MC_Bridge_1_Frame",
+        "MC_Bridge_2",
+        "MC_Bridge_2_Frame",
+        "MC_Bridge_3",
+        "MC_Bridge_3_Frame",
+        "MC_EntryFloor",
+        "MC_EntryFrameArt",
+        "MC_ExitFloor",
+        "MC_ExitFrameArt",
+        "MC_FarBank_1",
+        "MC_FarBank_2",
+        "MC_FarBank_3",
+        "MC_FarStatus_1",
+        "MC_FarStatus_1_Backdrop",
+        "MC_FarStatus_2",
+        "MC_FarStatus_2_Backdrop",
+        "MC_FarStatus_3",
+        "MC_FarStatus_3_Backdrop",
+        "MC_Far_1",
+        "MC_Far_1_Art",
+        "MC_Far_1_Held",
+        "MC_Far_1_Hint",
+        "MC_Far_1_HintBack",
+        "MC_Far_1_Idle",
+        "MC_Far_1_Latched",
+        "MC_Far_1_Paused",
+        "MC_Far_2",
+        "MC_Far_2_Art",
+        "MC_Far_2_Held",
+        "MC_Far_2_Hint",
+        "MC_Far_2_HintBack",
+        "MC_Far_2_Idle",
+        "MC_Far_2_Latched",
+        "MC_Far_2_Paused",
+        "MC_Far_3",
+        "MC_Far_3_Art",
+        "MC_Far_3_Held",
+        "MC_Far_3_Hint",
+        "MC_Far_3_HintBack",
+        "MC_Far_3_Idle",
+        "MC_Far_3_Latched",
+        "MC_Far_3_Paused",
+        "MC_NearBank_1",
+        "MC_NearBank_2",
+        "MC_NearBank_3",
+        "MC_Near_1",
+        "MC_Near_1_Art",
+        "MC_Near_1_Held",
+        "MC_Near_1_Hint",
+        "MC_Near_1_HintBack",
+        "MC_Near_1_Idle",
+        "MC_Near_1_Latched",
+        "MC_Near_1_Paused",
+        "MC_Near_2",
+        "MC_Near_2_Art",
+        "MC_Near_2_Held",
+        "MC_Near_2_Hint",
+        "MC_Near_2_HintBack",
+        "MC_Near_2_Idle",
+        "MC_Near_2_Latched",
+        "MC_Near_2_Paused",
+        "MC_Near_3",
+        "MC_Near_3_Art",
+        "MC_Near_3_Held",
+        "MC_Near_3_Hint",
+        "MC_Near_3_HintBack",
+        "MC_Near_3_Idle",
+        "MC_Near_3_Latched",
+        "MC_Near_3_Paused",
+        "MC_ReadyLabel_1",
+        "MC_ReadyLabel_1_Backdrop",
+        "MC_ReadyLabel_2",
+        "MC_ReadyLabel_2_Backdrop",
+        "MC_Ready_1",
+        "MC_Ready_1_FootRing",
+        "MC_Ready_2",
+        "MC_Ready_2_FootRing",
+        "MC_ReplayLabel_1",
+        "MC_ReplayLabel_1_Backdrop",
+        "MC_ReplayLabel_2",
+        "MC_ReplayLabel_2_Backdrop",
+        "MC_Replay_1",
+        "MC_Replay_1_FootRing",
+        "MC_Replay_2",
+        "MC_Replay_2_FootRing",
+        "MC_RetryLabel_1",
+        "MC_RetryLabel_2",
+        "MC_RetryLabel_3",
+        "MC_Retry_1",
+        "MC_Retry_1_Art",
+        "MC_Retry_1_Held",
+        "MC_Retry_1_Hint",
+        "MC_Retry_1_HintBack",
+        "MC_Retry_1_Idle",
+        "MC_Retry_1_Latched",
+        "MC_Retry_1_Paused",
+        "MC_Retry_2",
+        "MC_Retry_2_Art",
+        "MC_Retry_2_Held",
+        "MC_Retry_2_Hint",
+        "MC_Retry_2_HintBack",
+        "MC_Retry_2_Idle",
+        "MC_Retry_2_Latched",
+        "MC_Retry_2_Paused",
+        "MC_Retry_3",
+        "MC_Retry_3_Art",
+        "MC_Retry_3_Held",
+        "MC_Retry_3_Hint",
+        "MC_Retry_3_HintBack",
+        "MC_Retry_3_Idle",
+        "MC_Retry_3_Latched",
+        "MC_Retry_3_Paused",
+        "MC_Role_1",
+        "MC_Role_1_Backdrop",
+        "MC_Role_2",
+        "MC_Role_2_Backdrop",
+        "MC_Safety_1",
+        "MC_Safety_2",
+        "MC_Safety_3",
+        "MC_Status",
+        "MC_Status_1",
+        "MC_Status_1_Backdrop",
+        "MC_Status_2",
+        "MC_Status_2_Backdrop",
+        "MC_Status_3",
+        "MC_Status_3_Backdrop",
+        "MC_Status_Backdrop",
+        "MagneticPortContent",
+        "MapRoot",
+        "PortOrigin",
+        "PracticeCompanion"
+      ],
+      "builtin_fonts": {
+        "CompanionStatus": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_FarStatus_2": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Far_2_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Near_2_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Near_3_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Status_2": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_RetryLabel_3": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Role_1": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_RetryLabel_1": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_FarStatus_3": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Far_2_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Near_1_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Near_2_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Far_3_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_FarStatus_1": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Near_1_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_RetryLabel_2": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Retry_3_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Status": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_ReplayLabel_2": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Retry_2_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_ReadyLabel_1": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_ReplayLabel_1": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Retry_2_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Near_3_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Role_2": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Far_1_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Retry_1_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Far_3_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Far_1_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Retry_1_HintBack": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Status_3": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Retry_3_Hint": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_ReadyLabel_2": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "MC_Status_1": {
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "colliders": {
+        "MC_NearBank_3": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            5.0
+          ]
+        },
+        "MC_Far_2": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            1.100000023841858,
+            0.800000011920929,
+            0.14000000059604645
+          ]
+        },
+        "MC_NearBank_2": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            5.0
+          ]
+        },
+        "MC_Safety_1": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.30000001192092896,
+            6.0
+          ]
+        },
+        "MC_FarBank_2": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            9.0
+          ]
+        },
+        "MC_Safety_3": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.30000001192092896,
+            6.0
+          ]
+        },
+        "MC_Ready_2": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            2.4000000953674316,
+            0.05000000074505806,
+            2.4000000953674316
+          ]
+        },
+        "MC_FarBank_3": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            9.0
+          ]
+        },
+        "MC_FarBank_1": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            9.0
+          ]
+        },
+        "MC_Retry_1": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            0.699999988079071,
+            0.5,
+            0.14000000059604645
+          ]
+        },
+        "MC_Far_1": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            1.100000023841858,
+            0.800000011920929,
+            0.14000000059604645
+          ]
+        },
+        "MC_Safety_2": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.30000001192092896,
+            6.0
+          ]
+        },
+        "MC_Retry_2": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            0.699999988079071,
+            0.5,
+            0.14000000059604645
+          ]
+        },
+        "MC_NearBank_1": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            5.0
+          ]
+        },
+        "MC_Near_3": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            1.100000023841858,
+            0.800000011920929,
+            0.14000000059604645
+          ]
+        },
+        "MC_ExitFloor": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            8.0
+          ]
+        },
+        "MC_Near_1": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            1.100000023841858,
+            0.800000011920929,
+            0.14000000059604645
+          ]
+        },
+        "MC_Replay_1": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            2.4000000953674316,
+            0.05000000074505806,
+            2.4000000953674316
+          ]
+        },
+        "MC_Far_3": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            1.100000023841858,
+            0.800000011920929,
+            0.14000000059604645
+          ]
+        },
+        "MC_Bridge_3": {
+          "enabled": false,
+          "trigger": false,
+          "size": [
+            2.5999999046325684,
+            0.30000001192092896,
+            6.0
+          ]
+        },
+        "MC_Bridge_1": {
+          "enabled": false,
+          "trigger": false,
+          "size": [
+            2.5999999046325684,
+            0.30000001192092896,
+            6.0
+          ]
+        },
+        "MC_Replay_2": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            2.4000000953674316,
+            0.05000000074505806,
+            2.4000000953674316
+          ]
+        },
+        "MC_Near_2": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            1.100000023841858,
+            0.800000011920929,
+            0.14000000059604645
+          ]
+        },
+        "MC_Bridge_2": {
+          "enabled": false,
+          "trigger": false,
+          "size": [
+            2.5999999046325684,
+            0.30000001192092896,
+            6.0
+          ]
+        },
+        "MC_EntryFloor": {
+          "enabled": true,
+          "trigger": false,
+          "size": [
+            12.0,
+            0.4000000059604645,
+            8.0
+          ]
+        },
+        "MC_Ready_1": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            2.4000000953674316,
+            0.05000000074505806,
+            2.4000000953674316
+          ]
+        },
+        "MC_Retry_3": {
+          "enabled": true,
+          "trigger": true,
+          "size": [
+            0.699999988079071,
+            0.5,
+            0.14000000059604645
+          ]
+        }
+      },
+      "meshes": {
+        "DuoHandStation__Board": 84,
+        "DuoBayFrame__Board": 56,
+        "DuoHandStation__Cream": 336,
+        "DuoBayFrame__Teal": 336,
+        "DuoStateHalo__Cream": 256,
+        "DuoHandStation__Frame": 104,
+        "DuoBayFrame__Frame": 448,
+        "MC_EntryFloorMesh": 12,
+        "MC_ExitFloorMesh": 12,
+        "MC_FarBank_1Mesh": 12,
+        "MC_FarBank_2Mesh": 12,
+        "MC_FarBank_3Mesh": 12,
+        "MC_Far_1Mesh": 12,
+        "MC_Far_2Mesh": 12,
+        "MC_Far_3Mesh": 12,
+        "MC_NearBank_1Mesh": 12,
+        "MC_NearBank_2Mesh": 12,
+        "MC_NearBank_3Mesh": 12,
+        "MC_Near_1Mesh": 12,
+        "MC_Near_2Mesh": 12,
+        "MC_Near_3Mesh": 12,
+        "MC_Ready_1Mesh": 12,
+        "MC_Ready_2Mesh": 12,
+        "MC_Replay_1Mesh": 12,
+        "MC_Replay_2Mesh": 12,
+        "MC_Retry_1Mesh": 12,
+        "MC_Retry_2Mesh": 12,
+        "MC_Retry_3Mesh": 12,
+        "MC_Safety_1Mesh": 12,
+        "MC_Safety_2Mesh": 12,
+        "MC_Safety_3Mesh": 12,
+        "MC_Bridge_1_DuoMesh": 352,
+        "MC_Bridge_2_DuoMesh": 352,
+        "MC_Bridge_3_DuoMesh": 352,
+        "DuoBayFrame__Steel": 304,
+        "DuoLobbyFrame__Cream": 36,
+        "DuoStatusBoard__Frame": 28,
+        "DuoHandStation__Steel": 56,
+        "DuoLobbyFrame__Board": 56,
+        "DuoBayFrame__Yellow": 336,
+        "DuoBayFrame__Green": 48,
+        "DuoFloorRing__Cream": 192,
+        "DuoLobbyFrame__Orange": 152,
+        "DuoStatusBoard__Board": 28,
+        "DuoStatusBoard__Yellow": 12,
+        "DuoLobbyFrame__Frame": 140,
+        "DuoBayFrame__Cream": 72,
+        "DuoBayFrame__Orange": 496,
+        "DuoStatusBoard__Teal": 12
+      },
+      "texts": {
+        "CompanionStatus": "SOLO + BOT\nPARTNER\nWAIT FOR PLAYER",
+        "MC_FarStatus_2": "HOLD TEAL FOR YOUR PARTNER\nCROSS THEN HOLD YELLOW\nSWAP ROLES AND JOIN TOGETHER",
+        "MC_Far_2_HintBack": "HOLD YELLOW",
+        "MC_Near_2_HintBack": "HOLD TEAL",
+        "MC_Near_3_HintBack": "HOLD TEAL",
+        "MC_Status_2": "HOLD TEAL FOR YOUR PARTNER\nCROSS THEN HOLD YELLOW\nSWAP ROLES AND JOIN TOGETHER",
+        "MC_RetryLabel_3": "TOUCH TO RETRY",
+        "MC_Role_1": "YOU SWAP ROLES\nHUMAN JOINS: BOT EXITS\nFOLLOW TEAL / YELLOW",
+        "MC_RetryLabel_1": "TOUCH TO RETRY",
+        "MC_FarStatus_3": "HOLD TEAL FOR YOUR PARTNER\nCROSS THEN HOLD YELLOW\nSWAP ROLES AND JOIN TOGETHER",
+        "MC_Far_2_Hint": "HOLD YELLOW",
+        "MC_Near_1_Hint": "HOLD TEAL",
+        "MC_Near_2_Hint": "HOLD TEAL",
+        "MC_Far_3_Hint": "HOLD YELLOW",
+        "MC_FarStatus_1": "HOLD TEAL FOR YOUR PARTNER\nCROSS THEN HOLD YELLOW\nSWAP ROLES AND JOIN TOGETHER",
+        "MC_Near_1_HintBack": "HOLD TEAL",
+        "MC_RetryLabel_2": "TOUCH TO RETRY",
+        "MC_Retry_3_HintBack": "RETRY CHECKPOINT",
+        "MC_Status": "SOLO + BOT OR TWO PLAYERS\nENTER YOUR MARKED START CIRCLE\nFOLLOW YOUR ROLE AND BOT",
+        "MC_ReplayLabel_2": "STEP OUT THEN RE-ENTER\nHUMAN INPUT STARTS REPLAY",
+        "MC_Retry_2_Hint": "RETRY CHECKPOINT",
+        "MC_ReadyLabel_1": "YOU: ENTER TO START\nBOT JOINS IN ABOUT 1.5S",
+        "MC_ReplayLabel_1": "STEP OUT THEN RE-ENTER\nHUMAN INPUT STARTS REPLAY",
+        "MC_Retry_2_HintBack": "RETRY CHECKPOINT",
+        "MC_Near_3_Hint": "HOLD TEAL",
+        "MC_Role_2": "PLAYER 2\nWATCH YOUR PARTNER",
+        "MC_Far_1_HintBack": "HOLD YELLOW",
+        "MC_Retry_1_Hint": "RETRY CHECKPOINT",
+        "MC_Far_3_HintBack": "HOLD YELLOW",
+        "MC_Far_1_Hint": "HOLD YELLOW",
+        "MC_Retry_1_HintBack": "RETRY CHECKPOINT",
+        "MC_Status_3": "HOLD TEAL FOR YOUR PARTNER\nCROSS THEN HOLD YELLOW\nSWAP ROLES AND JOIN TOGETHER",
+        "MC_Retry_3_Hint": "RETRY CHECKPOINT",
+        "MC_ReadyLabel_2": "HUMAN OR BOT PARTNER\nREADY AFTER YOUR INPUT",
+        "MC_Status_1": "HOLD TEAL FOR YOUR PARTNER\nCROSS THEN HOLD YELLOW\nSWAP ROLES AND JOIN TOGETHER"
+      },
+      "materials": {
+        "Default-Skybox": {
+          "shaderFileID": 0,
+          "shaderPathID": 70
+        },
+        "Board": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "Cream": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "DuoDepthText": {
+          "shaderFileID": 0,
+          "shaderPathID": 72
+        },
+        "Frame": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "Green": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "Orange": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "Steel": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "Teal": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "Yellow": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "MagneticCoopCream": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "MagneticCoopGreen": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "MagneticCoopOrange": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "MagneticCoopSteel": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "MagneticCoopTeal": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "MagneticCoopYellow": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "PracticeCompanionCyan": {
+          "shaderFileID": 0,
+          "shaderPathID": 71
+        },
+        "PracticeCompanionDepthFont": {
+          "shaderFileID": 0,
+          "shaderPathID": 72
+        }
+      },
+      "dynamic_text_renderers": {
+        "MC_FarStatus_3": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_FarStatus_1": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_Role_2": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_Status_3": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_Status": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_Role_1": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_Status_2": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_Status_1": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        },
+        "MC_FarStatus_2": {
+          "enabled": true,
+          "materials": [
+            "DuoDepthText"
+          ]
+        }
+      },
+      "embedded_script_exact": true,
+      "native_build_report": {
+        "platform": "Android",
+        "result": "Succeeded",
+        "outputPath": "C:/Users/USER/Single/MagneticBotVerify/TempMagneticBotSDK/Another Axiom/GorillaTagCustomMapExample",
+        "observedAt": "Fresh editor reload of captured native Android.buildreport",
+        "bundleSHA256": "ea2cddd5b738f90e7deb1aa220fb99c8c6acd81a4a4f9c7f3559a499df851e22",
+        "resultValue": 1,
+        "errors": 0,
+        "warnings": 0,
+        "bytes": 88731
+      }
+    }
+  }
+}

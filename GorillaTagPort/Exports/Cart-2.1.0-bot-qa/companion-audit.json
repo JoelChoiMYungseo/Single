@@ -1,0 +1,50 @@
+{
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Cart-2.1.0-bot-qa\\CartPort.zip",
+  "bytes": 715192,
+  "sha256": "e0705038272decdc667c84149ed0c7b5a711dcbbbf6bbb6679b5a7e93879cb89",
+  "platforms": {
+    "CartPort_win64": {
+      "bundle_sha256": "d8061a14aeb8e66484c02b33e5d93d53f06550ef94b0744646a487087dba1b1b",
+      "markers": [
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus"
+      ],
+      "initial_renderers_hidden": true,
+      "marker_colliders": 0,
+      "positive_scales": true,
+      "font_path_id": 10102,
+      "character_size": 0.41999998688697815,
+      "shader": "GUI/Depth Text Shader",
+      "ztest": "LEqual",
+      "zwrite": false,
+      "glyph_atlas_path_ids": [
+        10103
+      ],
+      "package_script_matches_bundle": true
+    },
+    "CartPort_android": {
+      "bundle_sha256": "d9c59df85b720b98849eacb993368ede0f8c568de39656c2ceaee3e1ca2f6d1d",
+      "markers": [
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus"
+      ],
+      "initial_renderers_hidden": true,
+      "marker_colliders": 0,
+      "positive_scales": true,
+      "font_path_id": 10102,
+      "character_size": 0.41999998688697815,
+      "shader": "GUI/Depth Text Shader",
+      "ztest": "LEqual",
+      "zwrite": false,
+      "glyph_atlas_path_ids": [
+        10103
+      ],
+      "package_script_matches_bundle": true
+    }
+  },
+  "all_passed": true
+}

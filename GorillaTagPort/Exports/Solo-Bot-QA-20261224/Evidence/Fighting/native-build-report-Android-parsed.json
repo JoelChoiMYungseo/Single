@@ -1,0 +1,33 @@
+{
+  "platform": "Android",
+  "summary": {
+    "buildStartTime": {
+      "ticks": 639336829527118556
+    },
+    "buildGUID": {
+      "data[0]": 0,
+      "data[1]": 0,
+      "data[2]": 0,
+      "data[3]": 0
+    },
+    "platformName": "Android",
+    "platformGroupName": "Android",
+    "subtarget": 0,
+    "options": 0,
+    "assetBundleOptions": 0,
+    "outputPath": "C:/Users/USER/Single/FightingCoopVerify/TempFightingCoopSDK/Another Axiom/GorillaTagCustomMapExample",
+    "crc": 2712961638,
+    "totalSize": 308325,
+    "totalTimeTicks": 235694492,
+    "totalErrors": 0,
+    "totalWarnings": 0,
+    "buildType": 2,
+    "buildResult": 1,
+    "multiProcessEnabled": false
+  },
+  "report_sha256": "11c4568f1e8c940581bc55fa04444632284c3cc15f6c21133d9b675b091f9353",
+  "native_bundle_bytes_match_zip": true,
+  "bundle_sha256": "61e0dcb6f9e706de4c62d6e34375b08a84f827c5a588d565b86fc611f52d2950",
+  "reader": "UnityPy serialized BuildReport",
+  "scope": "Native platform/result/errors and asset-bundle byte count; SHA256 computed independently from ZIP entry. SDK cleaned temporary build files."
+}

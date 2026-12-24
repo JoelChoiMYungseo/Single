@@ -1,0 +1,74 @@
+{
+  "version": "2.1.0-bot-qa",
+  "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Squishy-2.1.0-bot-qa\\SquishyPort.zip",
+  "bytes": 1061527,
+  "sha256": "61ae30306eb685e2e02f0c006f63601472d605fd54eb30d3f72a8aafc78e3cea",
+  "source_sha256": "c32b6d2b6a5799ee3dc6bdbbbb73741c21e33cfd6db920a067fa0b50c5c6b477",
+  "maxPlayers": 2,
+  "local_package_ready": true,
+  "public_release_ready": false,
+  "unity": "6000.1.9f1",
+  "sdk_validation": "PASS; zero errors and warnings",
+  "zip_crc": "PASS",
+  "input_tests": "5 PASS on exact ZIP source: one human all roles/replay, idle gate, tracking loss, two-human regression, authority handover, missingOrigin, delayed duplicate lost packets and lobby bot replacement",
+  "official_luau_exit": 0,
+  "companion_marker_audit": "PASS Windows/Android: exact script, four hidden markers, zero collider, positive scales, real font/depth/atlas, characterSize .42",
+  "native_build_reports": [
+    {
+      "platform": "StandaloneWindows64",
+      "result": "Succeeded",
+      "bundleSha256": "35d7cb90aab63f3ba0253a85095f6e65be1132f92f29c334fff9f7951ecdd021",
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "platform": "Android",
+      "result": "Succeeded",
+      "bundleSha256": "3ef728b6283a729d46a0bc3f3cdf697f333d7731ad3ce45a0a7f968d05a99b01",
+      "errors": 0,
+      "warnings": 0
+    }
+  ],
+  "build_report_scope": "After SDK PackageScene_new and before SDK PackageMap, explicit BuildPipeline Windows/Android builds were checked immediately with BuildReport.GetLatestReport in the same dedicated Unity process. Both native reports are Succeeded with zero errors/warnings; each reported bundle SHA256 matches the final ZIP platform payload. SDK logs also contain Build Finished Failure strings; those strings are distinguished from the named native reports and byte-for-byte ZIP evidence. Physical Quest testing remains unperformed.",
+  "frozen_art": {
+    "manifest_sha256": "2cb23049e1673e8ba51fb691c29630cfccb0f1d7e62c4acc57e56d47ac3e134e",
+    "files_verified": 64,
+    "source_and_build_copy": "exact match"
+  },
+  "art_source_hashes": {
+    "Assets/Editor/SquishySquadArt.cs": "e2c435b2e72d52b3208f5ea0d96fc377ae9d67c30eb8416cc3368b07adc1adb3",
+    "Assets/Editor/SquishyCoop/SquishyCoopMarkers.cs": "cdc79c8d8c30476429c40c037e05d6067e12f09413bd21c546714941f02eafa7",
+    "Assets/Shaders/3DText_WithCulling.shader": "94f195ae1b54e7a6563e53d7e807ca30f3bc34de0fd70e3e937134376ac3ad8c",
+    "Assets/Port/SquishySquad/Models/Ally.fbx": "cdaf07702482331ff16e4d1415835c8d2f55414335646fe324792449b2a33a27",
+    "Assets/Port/SquishySquad/Models/ArenaPost.fbx": "71889eda2755f9c7cadea307065ed5cc9f4b7a6cd47f5a70fdf3aa36bcfa2ca7",
+    "Assets/Port/SquishySquad/Models/CandySky.png": "1c74c0cf6ccef63b6bc092838477d06df9bfad3a0744542271dbd98492dca386",
+    "Assets/Port/SquishySquad/Models/CoopShield.fbx": "c40341b69e2c9cbba81522c54566faf51f0bbeba6f19b81227e46d9784d89dc3",
+    "Assets/Port/SquishySquad/Models/CoopTouchPanel.fbx": "abc41a65b8eb35b453c0f7248852a3ffea677573cdc0c0e6153bdba8e0bd5c63",
+    "Assets/Port/SquishySquad/Models/Enemy.fbx": "0211b327183a8fe708f39da41532c88f6c4cb776bf07c87684abfe0eb3de6e00",
+    "Assets/Port/SquishySquad/Models/Entry.fbx": "a0be480bd7041b3a331f2e5053ff82734338d54f2616749504786949ab8f513a",
+    "Assets/Port/SquishySquad/Models/Landing.fbx": "3adbba2384f1eef6d91971cf9d07f5a018b1c0d889844812e42d4dfc65eb1908",
+    "Assets/Port/SquishySquad/Models/LeftCandy.fbx": "5f19ec06ab4a5d5614ec9534a2652f049bf1cd9e2959321b459a34ae22c09a8d",
+    "Assets/Port/SquishySquad/Models/RearCandy.fbx": "551879fe76cc651ee2de2a18c8a6d8598cb14c7e01b56be108d01706a0ef0e0f",
+    "Assets/Port/SquishySquad/Models/RightCandy.fbx": "1480ba592a2f8c95ed3243d219aa27cb6604533f2dfb8659a16d11d75bf4e114"
+  },
+  "companion_helper_sha256": "f21eea21024a20ea407b14ae1f104fb66f44ba34600263e229311d42aa873211",
+  "companion_marker_source_sha256": "5e311e29e01a790323adcef624bdd8e3988a9a05f4cdb2f110fe35d7d79daf51",
+  "quest_devices": "NOT TESTED",
+  "external_upload": "NOT PERFORMED",
+  "evidence": [
+    "package-audit.json",
+    "companion-marker-audit.json",
+    "native-build-reports.json",
+    "../../Reports/Squishy/bot-sdk-export-2.1.0.log",
+    "../../Reports/Squishy/bot-packaged-tests.log",
+    "../../Reports/Squishy/bot-packaged-luau.log"
+  ],
+  "final_build_sources": {
+    "Assets/Port/CompanionCommon.txt": "f21eea21024a20ea407b14ae1f104fb66f44ba34600263e229311d42aa873211",
+    "Assets/Editor/CompanionMarkers.cs": "5e311e29e01a790323adcef624bdd8e3988a9a05f4cdb2f110fe35d7d79daf51",
+    "Assets/Editor/SquishyCoop/SquishyBotRelease.cs": "5c92a12b85429cda6ef57580bbde234951decb56b68b90ca7d1dc3249dc80df8"
+  },
+  "own_unity_processes_after_exit": 0,
+  "unity_exit_code": 0,
+  "original_2_0_zip_preserved_sha256": "be8b72338adcc6f86ff52bee0166f954dfe716cce55ec36afd53403830cad716"
+}

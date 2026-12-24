@@ -503,3 +503,86 @@ PortOrigin 누락 최초1회 OBJECT_MISSING 및 heartbeat fault명을 추가했�
 
 ### 2026-12-22 업로드 전 QA 및 비공개 10종 업데이트
 최종ZIP코드 2VM59검사/컴파일10개PASS. Squishy 원점누락로그1회·heartbeat fault명과실제누락주입검사추가, 해당맵만재Export. 나머지9ZIP보존. 기존10mod에새협동파일업로드/페이지버전확인/솔로설명갱신/Private유지확인. 모두게임관리자승인Pending이며Quest2대플레이미확인. 근거 Reports/PreUploadQA-20261222/README.md, packaged-results.json, upload-status.json.
+
+### Fighting 동료 봇 준비
+1.6.0-bot-qa 전용 소스/빌더/체커를 분리하고 사람1인 실제입력 전구간·교대·재시작/정지완료금지/추적/실제2인교체/기존2인 회귀5개와 공식Luau 컴파일을 통과했다. SDK 실행은 총괄 슬롯 대기다. 근거 Reports/Fighting/STATUS.md.
+
+
+### 2026-12-24 혼자 테스트하는 동료 봇 10종 착수
+사용자가10개모두동료봇을요청했다. Design/SOLO-COMPANION.md의한사람연습actor/실제두명교체/역할교대/명시적인SOLO+BOT표시계약으로진행한다. 공용CompanionCommon/CompanionMarkers는총괄소유이며게임별코드채팅10개가각상대역할동작과입력검사를담당한다. SDK Players/PortNet권한에가짜참가자를넣지않는다. 이전업로드ZIP은보존하고신규버전출력으로분리한다. 현황 Reports/SoloBotQA-20261224/STATUS.md.
+
+
+## Samurai 1.5.0-bot-qa 입력검증
+
+한명+동료봇의 반대역할/3wave/교대/replay,정지인간완료금지,추적소실,실제2인교체와2인회귀 PASS. 기존판보존. SDK/Export는 총괄슬롯 대기로 미실행이며 로컬패키지미완료. Reports/Samurai/STATUS.md의봇절과bot-verification.json을따른다.
+
+
+## Squishy 2.1.0-bot-qa 소스 검증
+
+사람1명+상대역할 동료봇을 게임 전용 어댑터에 구현했다. 사람 입력3구간/교대/replay·정지/추적·실제2인교체·기존2인회귀3시험 통과. 기존Net/Companion공통은 수정하지 않았다. Reports/Squishy/STATUS.md의 READY_REPORT를 기준으로 총괄 Unity슬롯 배정 후 전용SDK/Export를 진행한다. 현재 봇ZIP은 없고 기존업로드ZIP은 보존한다.
+
+
+### Echo 2.1.0-bot-qa 준비
+
+Echo 동료 봇의 상대역할 입력과 1인/실제2인 교체를 구현했다. 실제 입력 9개 모킹·공식Luau 컴파일 통과. 기존ZIP 보존, 새출력 Echo-2.1.0-bot-qa, maxPlayers2. Unity는 총괄 슬롯을 기다린다. 상세 Reports/Echo/STATUS.md 및 READY_REPORT.json.
+
+
+## Samurai 1.5.0-bot-qa 최종 패키지
+
+1006712 bytes / SHA256 5b377cb381f20127cf33c3832f297fb729c8a344c69b061bbbc08d387291b158; 최종추출원문 한사람+봇/2인10검사·Luau·SDK·양번들·봇폰트/depth/CRC PASS. 로컬준비완료, Quest2대미검증. Reports/Samurai/STATUS.md와 새출력 release-manifest.json 참조.
+
+### Squishy bot 2.1.0 안내·권한이양 후속검증
+
+추가 안내감사: 새빌더의 Apply 후 override로 SOLO + BOT OR TWO PLAYERS/1.5초 동료합류/라운드역할교대/실제사람의봇교체 안내를 반영했다. 공용아트는 무수정. 새체커는 양번들 CompanionStatus 포함 실제폰트·depth·atlas/characterSize .42/4마커 초기renderer false·collider0 및 구형 필수2인 문구 제거를 검사한다. 권한자 이탈→남은사람 권한이양→봇→새실제사람 합류 후 정상승리, 지연·중복·재정렬·유실입력/로비봇교체·복귀, missingOrigin 회귀를 포함한5시험과 공식Luau exit0. SDK/Export는 아직 슬롯대기이며 번들감사 실행 전이다.
+
+Fighting 봇판 FINAL. Exports/Fighting-1.6.0-bot-qa/FightingPort.zip 606241B / bdaf44908491b4faafbdd3011c1e0b1fc07fef32001870ff0b1578ab63634acc. 최종추출원문6회귀/Luau/SDK/양번들·봇마커·안내·폰트depth·native직렬보고서감사PASS. release-manifest readytrue, 자기Unity종료/슬롯반환. Quest·업로드미실행. Reports/Fighting/BOT-README.md.
+
+## Hose Cleaner 1.6.0-bot-qa 최종 인계
+한 사람의 SDK 입력으로 동료봇과15판/3구간/역할교대/재플레이를 검증했다. 실제2인 교체와 권한 이전을 포함한 ZIP추출4테스트+2인3회귀/공식Luau/SDK/양번들/폰트·depth·봇4객체·collider0/native보고서 감사 PASS. 256821B SHA256 c50f10cf7980300234d0fac238b9bba34a8c16d34167b1de14fb638c74a52a7d. Exports/HoseCleaner-1.6.0-bot-qa/release-manifest.json과 Reports/HoseCleaner/STATUS.md 참조. 기존1.5ZIP 보존, Quest실기기 미검증.
+
+
+## Samurai 1.5.0-bot-qa 최종 패키지
+
+1003882 bytes / SHA256 726c01211ead5102a3e75cdcdb2e0094972916a61e451401c26c10dcaf85b23c; 최종추출원문 한사람+봇/2인10검사·Luau·SDK·양번들·봇폰트/depth/CRC PASS. 로컬준비완료, Quest2대미검증. Reports/Samurai/STATUS.md와 새출력 release-manifest.json 참조.
+
+
+## Samurai 1.5.0-bot-qa 최종 패키지
+
+1003882 bytes / SHA256 726c01211ead5102a3e75cdcdb2e0094972916a61e451401c26c10dcaf85b23c; 최종추출원문 한사람+봇/2인10검사·Luau·SDK·양번들·봇폰트/depth/CRC PASS. 로컬준비완료, Quest2대미검증. Reports/Samurai/STATUS.md와 새출력 release-manifest.json 참조.
+
+### Tower 2.1.0-bot-qa 로컬 완료
+
+한 사람+동료봇/실제두사람 전환판 최종 ZIP 392685B, SHA256 2bd108a1f3677aeb588935079decb73c1f4df4436599fe2bbdbc615a874819a2. 최종ZIP원문8입력테스트·공식Luau·SDK·양플랫폼native보고서/번들/신규튜토리얼/봇마커font·depth·.42·초기숨김·무충돌감사PASS. Exports/Tower-2.1.0-bot-qa의README/package-audit/release-manifest로인계. 기존2.0과공용Net/아트는보존. 실Quest미검증이며모든본인Unity종료후슬롯반환.
+
+
+### Echo 봇판 최종 로컬 패키지
+
+2.1.0-bot-qa maxPlayers2. 456,802바이트, SHA256 5be4c05e4d9815f5ba3311389bc906221cf406f026fc6d2b5060d43af6071652. ZIP추출9테스트/Luau·SDK·양번들·폰트/depth/atlas/마커감사·각플랫폼BuildReport 통과. Exports/Echo-2.1.0-bot-qa/README.md 및 Reports/Echo/STATUS.md. Quest 미검증, 업로드 총괄담당.
+
+## Cart 2.1.0-bot-qa FINAL
+
+한 실제 사람+표시 경로 연습 actor 또는 실제2인 모드를 추가했다. 사람의 주행/전방스위치 구간교대와 준비/replay 입력을 유지하며 실제사람 입퇴장시 공동checkpoint복구한다. SDK송신자/회원에봇을추가하지않았다. 새ZIP 715192B/e0705038272decdc667c84149ed0c7b5a711dcbbbf6bbb6679b5a7e93879cb89는 최종추출4입력테스트/Luau/SDK0메시지/양실제번들/마커숨김·충돌0·폰트depthatlas.42/개별nativeSucceeded 감사를 통과했다. Exports/Cart-2.1.0-bot-qa의 README와manifest에 근거를 저장했다. 기존2.0ZIP보존, Quest미검증, 외부업로드미실시, SDK슬롯반환.
+
+
+### Magnetic 동료봇2.1.0 FINAL
+
+전용MagneticBot 소스와정상협동판정으로한사람+봇/실제2인교체·3구간교대·공동완료/replay를검증했다. 최종ZIP 168333 bytes, SHA256 ead933d829ca4c02b7f89c6e8f6a140d6b765005c3607bf4ba955fe3006711d9. 추출소스4입력/공식Luau/SDK/두번들·NativeReport/새안내·4봇표식실감사PASS. Reports/Magnetic/STATUS.md 및 Exports/Magnetic-2.1.0-bot-qa/를참조한다. 실Quest미검증,업로드대기.
+
+## Survivor 동료 봇 2.1.0-bot-qa 로컬 마감
+
+사람1명+상대역할봇/실제2명교체를기존Guard/Striker판정에연결했다. 최종ZIP추출8입력검사와공식Luau0,SDK메시지0/Export0,Windows·Android각BuildReport Succeeded/오류0·경고0 및정확원문/정원2/봇4marker숨김/충돌0/양수scale/font-depth-atlas/characterSize.42/새안내감사통과. Exports/Survivor-2.1.0-bot-qa/SurvivorPort.zip 1,561,611bytes/SHA256 6cfa08df830a62f9597890bb2dc6b71aa871ebff290f3b32f43fb641ec30afe3. README·manifest·두감사json을저장했다. 기존2.0ZIP은보존하고두Quest실기기/업로드는미실행이다.
+
+
+### Squishy 2.1.0-bot-qa FINAL
+
+1061527 bytes; SHA256 61ae30306eb685e2e02f0c006f63601472d605fd54eb30d3f72a8aafc78e3cea. SDK/WindowsAndroid/정확원문/64동결아트/봇4마커·depthfont.42/ZIP추출5입력시험/Luau PASS. 로컬 패키지 준비 완료, 실제Quest 미검증. 새출력 release-manifest.json 및 Reports/Squishy/STATUS.md 참조.
+
+### Plunger 2.1.0-bot-qa FINAL
+
+- 한 사람은 안전 유지와 발사 역할을 3구간에서 교대하며, 봇은 기존 손 샘플/발사/패널/정박 판정을 통과하는 상대 입력만 제공한다. 실제 두 번째 사람 입장/이탈은 체크포인트에서 봇과 교체한다.
+- ZIP 추출 원문 입력 7종·공식 Luau PASS, Unity6000.1.9f1 SDK0메시지/export0, 양 native report result1/errors0/warnings0, 양번들 정확원문/2인/CUSTOM/새안내/4marker hidden·collider0·positive·font·depth·atlas·.42 PASS.
+- Exports/Plunger-2.1.0-bot-qa/PlungerPort.zip 231637B SHA256 26ce744666acbc6622b47ff54a1d0e857443cc3ab4b9850db5058d8655f635df. README/package-audit/companion-marker-audit/release-manifest 및 STATUS에 인계. 자기 Unity0, 슬롯 반환. Quest2대·외부업로드는 대기.
+
+
+### 2026-12-24 동료 봇10종 로컬 패키지 마감
+실제한사람손몸으로상대역할봇과전구간/교대/replay,정지·추적소실/실제2인전환·권한이양/기존2인회귀를각전용SDKmock으로구현했다. 총괄최종ZIP65입력+공통5검사/컴파일10개/실양번들동료4marker·font/depth/atlas/.42/hidden·collider0감사10개PASS. pinnedUnity SDK/WindowsAndroid 및개별보고서범위보존. 기존ZIP해시불변. 신규 Exports/Solo-Bot-QA-20261224/README.md와manifest.json/Reports/SoloBotQA-20261224/STATUS.md가현재기준. 실제Quest단독/두기기간플레이와외부업로드는미실행으로구분한다.

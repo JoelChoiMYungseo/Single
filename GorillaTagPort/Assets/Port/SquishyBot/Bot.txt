@@ -1,0 +1,53 @@
+local SquishyBot={}
+function SquishyBot.new(companion)
+    local self={companion=companion,age=0,phase=-1,level=-1,pinch=0}
+    function self:reset() self.age=0;self.phase=-1;self.level=-1;self.pinch=0 end
+    function self:update(state,friend,origin,dt,carrierSlot,readyTouch)
+        local c=self.companion
+        if not c.active then return end
+        if self.phase~=state.phase or self.level~=state.level then
+            self:reset();self.phase=state.phase;self.level=state.level
+        end
+        if not c:humanTracked() then c:status(nil,"WAIT FOR HUMAN HANDS");return end
+        local humanSlot=state.duo[1]==c.human.playerID and 1 or 2
+        local botSlot=3-humanSlot
+        local body=origin+Vec3.new(botSlot==1 and -1.3 or 1.3,1.2,6.8)
+        local left=body+Vec3.new(-.3,0,0)
+        local right=body+Vec3.new(.3,0,0)
+        if state.phase~=1 then
+            c:status("READY PARTNER","WAIT FOR YOUR READY PANEL")
+            if readyTouch(c.human,humanSlot) then
+                body=origin+Vec3.new(botSlot==1 and -1.3 or 1.3,1.2,4)
+                left=body+Vec3.new(-.3,0,0);right=body+Vec3.new(.3,0,0)
+                c:status(nil,"CONFIRM YOUR READY")
+            end
+        elseif state.retry>0 then c:status(nil,"CHECKPOINT RECOVERY")
+        elseif carrierSlot~=botSlot then
+            c:status("CHEEK CHARGER","WAIT FOR YOUR PICKUP")
+            if friend.mode==1 and friend.ownerID==c.human.playerID then
+                body=origin+friend.position+Vec3.new(.7,.2,0)
+                local cheek=origin+friend.position+Vec3.new(.155,.0075,-.245)
+                self.pinch=self.pinch+dt
+                left=cheek+(self.pinch>.3 and Vec3.new(.5,0,0) or Vec3.new(0,0,0))
+                right=body+Vec3.new(.3,0,0)
+                c:status(nil,friend.buff>0 and "YOU THROW INTO GREEN" or "PULLING PARTNER CHEEK")
+            else self.pinch=0 end
+        else
+            c:status("CARRIER AND THROWER","YOU PULL A YELLOW CHEEK")
+            if friend.mode==0 and state.combat==0 then right=origin+friend.position
+            elseif friend.mode==1 then
+                right=origin+friend.position
+                if friend.buff>0 then
+                    self.age=self.age+dt
+                    local z=math.min(10,friend.position.z+dt)
+                    if z>=10 then z=friend.position.z+dt*6 end
+                    right=origin+Vec3.new(0,1,z)
+                    c:status(nil,"CARRYING THEN THROWING")
+                end
+            end
+            body=right+Vec3.new(.6,.2,0);left=body+Vec3.new(.3,0,0)
+        end
+        c:pose(body,left,right)
+    end
+    return self
+end

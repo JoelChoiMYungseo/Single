@@ -1,0 +1,12 @@
+{
+  "version": "2.1.0-bot-qa",
+  "maxPlayers": 2,
+  "scripts": [
+    "HandHit.txt",
+    "MultiplayerCommon.txt",
+    "CompanionCommon.txt",
+    "SquishyBot/FriendModel.txt",
+    "SquishyBot/Bot.txt",
+    "SquishyBot/Game.txt"
+  ]
+}

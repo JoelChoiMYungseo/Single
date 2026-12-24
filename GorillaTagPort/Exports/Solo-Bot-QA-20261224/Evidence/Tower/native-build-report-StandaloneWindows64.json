@@ -1,0 +1,10 @@
+{
+    "result": "Succeeded",
+    "platform": "StandaloneWindows64",
+    "started": "2026-12-23T19:26:33.5513785Z",
+    "ended": "2026-12-23T19:26:46.7204404Z",
+    "resultValue": 1,
+    "errors": 0,
+    "warnings": 0,
+    "bytes": 170245
+}

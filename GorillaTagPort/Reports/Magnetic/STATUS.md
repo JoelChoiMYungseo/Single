@@ -1,3 +1,42 @@
+# Magnetic Run 2.1.0-bot-qa — FINAL
+
+**로컬 패키지 준비 완료.** 한 사람+동료 봇 또는 실제 두 사람이 같은 역할분담 협동 루프를 수행한다. maxPlayers=2 유지. 실Quest 조작/두헤드셋은 미검증이다.
+
+- ZIP C:\Users\USER\Single\GorillaTagPort\Exports\Magnetic-2.1.0-bot-qa\MagneticPort.zip
+- 크기 168333 bytes
+- SHA256 ead933d829ca4c02b7f89c6e8f6a140d6b765005c3607bf4ba955fe3006711d9
+- CUSTOM 원문 SHA256 b3fca3cfa114d9ba7ee3c0676d4da2867687b5e5ba7ee093dec6a3a7f2df18d6
+- Exports/Magnetic-2.1.0-bot-qa/README.md, package-audit.json, companion-marker-audit.json, release-manifest.json을 최종인계기준으로 사용한다.
+
+## 통과 근거
+
+1. 실제 최종ZIP 추출소스로 입력4테스트 PASS, 공식Luau exit0. 한사람의 SDK손몸 입력으로3구간 유지/통과/해제/반대유지/합류·역할교대·공동출구·사람입력replay. 정지인간완료금지·손추적소실·실제2인↔bot교체·권한이양/재접속 및 기존2인 정상/실패/유실회귀를 포함한다. packaged-input-tests.log/luau-compile.log.
+2. 전용 MagneticBotVerify/TempMagneticBotSDK에서 최신helper와markers를 동기화해 SDK 메시지0, 3개실제gap/동적통과면, Windows/Android Export exit0.
+3. Windows/Android SDK빌드반환직후 각각NativeReport캡처 후 새 에디터 재로드 exit0. 둘다Succeeded/errors0/warnings0, 실제ZIP두번들SHA256일치. SDK의 Build Finished Failure 로그표기는 보존하고 해당NativeReport를 판독했다.
+4. 두UnityFS·정확원문·새버전·정원2/CUSTOM·3bridges·새대표튜토리얼/접촉marker·기존아트/내장depth폰트감사 PASS. 공용audit_companion_markers로4marker양수scale·초기hidden·collider0·실제 GUI/Depth Text Shader ZTest/ZWrite·atlas·font·characterSize.42를 직접확인했다.
+5. 입구는 SOLO + BOT OR TWO PLAYERS, 약1.5초bot합류, 실제시작원/역할교대/사람합류시봇철수/사람입력replay안내로 신규전용빌더에서override한다. 공용아트/Net/helper는 수정하지않았다.
+
+## 재생성 및 범위
+
+Tools/MagneticBot/build_bot.ps1 -Action BuildAndExport 및 -Action InspectBuildReport, 이후 Tools/MagneticBot/finish_release.py. 감사실행 CWD는 C:/Program Files/Unity/Hub/Editor/6000.1.9f1/Editor/Data/Resources. 소스/빌더/체커는 MagneticBot 전용경로다. 봇은 SDK Players/PortNet회원/권한/RPC송신자로 등록하지않으며 가상동료의 몸/손만 정상판정에 제공한다. 기존2.0.0 ZIP hash2757c089...는 변경없다. 외부업로드·Git은 총괄담당이다. 이 작업의 전용Unity는 모두 종료했다. 실Quest손감각·시야/성능·실제네트워크는 미검증이다.
+
+## 이전 기록
+
+# Magnetic Run 2.1.0-bot-qa — READY_REPORT
+
+한 명의 실제 사람이 동료 봇과 기존 협동 판정을 시험하는 별도 소스/빌더를 준비했다. 기존2.0.0 협동ZIP은 보존한다. maxPlayers=2 유지. Unity SDK/Export는 총괄 실행슬롯 대기이며 새ZIP 준비완료 상태가 아니다.
+
+- 새 소유 소스 Assets/Port/MagneticBot/{Sources.json,BotActions.txt,MagneticBotGame.txt}. 기존 BridgeRules를 재사용한다. CompanionCommon은 앞쪽에 합성하며 SDK Players/PortNet 회원·권한·RPC발신자는 실제사람만 포함한다.
+- 1.5초 뒤 동료는 상대손판 유지·중앙 실제 다리 경로 이동·반대해제·반대손판 유지·합류를 수행한다. game phase/점수/완료를 직접 변경하지 않는다. 준비와 replay는 사람의 원 진입 뒤 봇이 동일 ready 판정을 응답한다. 3구간의 최초 고정 역할을 교대하여 사람도 양쪽 역할을 수행한다.
+- 정지한 사람은 완료불가. 손추적 없을 때 봇 이동중지. 실제2인 입장 시 즉시 봇철수, 현재 반구간 체크포인트/입력래치 초기화. 1인으로 복귀하면 안전체크포인트와 봇을 제공한다.
+- python Tests/Magnetic/test_bot.py — 4테스트 PASS. 실제한사람만 움직여 전구간·교대·공동출구·replay, 정지/추적소실, 실제2인↔봇 교체, 낮은ID권한이양/재접속 및 기존2인 정상/낙하/복구/지연·중복·유실 경로 회귀를 포함한다. 로그 Reports/Magnetic/Bot/input-tests.log.
+- 공식 .codex/luau-runtime-check/luau-compile.exe의 Magnetic-2.1.0-bot.luau 컴파일 exit0.
+- 빌더 Assets/Editor/MagneticBot/{MagneticBotBuilder,MagneticBotRelease}.cs. CompanionMarkers.Build(content)를 호출하고 기존 MagneticCoopArt를 재사용한다. Tools/MagneticBot/build_bot.ps1는 공용 CompanionCommon/CompanionMarkers를 전용 MagneticBotVerify로 복사하며 PrepareOnly 옵션에서는 Unity를 실행하지 않는다. TempMagneticBotSDK, 출력 Exports/Magnetic-2.1.0-bot-qa/MagneticPort.zip.
+- Tools/MagneticBot/check_release.py는 새원문/2.1버전/maxPlayers2와 동료몸통·양손·status/충돌없음·depth font를 기존두번들감사에 추가한다. 아직 실제2.1 ZIP에 적용하지 않았다.
+- 남은 작업은 총괄슬롯 수신 후 실제Unity컴파일/SDK/Export, ZIP추출소스 재검사·두NativeReport·봇객체/폰트/아트감사 및 최종manifest 작성이다. 실제Quest는 미검증이다. 공용helper와Net·다른게임소스는 수정하지 않았다.
+
+## 이전 협동판 기록
+
 # Magnetic Run 2.0.0-coop-qa
 
 2026-12-10. **로컬 패키지 준비 완료 / release-ready**. 두 사람의 역할분담이 필수인 독립 협동 맵이다. Quest 두 대 실기기 플레이는 미검증이며 외부 업로드는 총괄 담당이다.

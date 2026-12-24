@@ -1,0 +1,29 @@
+{
+  "version": "2.1.0-bot-qa",
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Magnetic-2.1.0-bot-qa\\MagneticPort.zip",
+  "bytes": 168333,
+  "sha256": "ead933d829ca4c02b7f89c6e8f6a140d6b765005c3607bf4ba955fe3006711d9",
+  "maxPlayers": 2,
+  "source_sha256": "b3fca3cfa114d9ba7ee3c0676d4da2867687b5e5ba7ee093dec6a3a7f2df18d6",
+  "local_package_ready": true,
+  "quest_two_headsets": "unverified",
+  "external_upload": "coordinator pending",
+  "source_inputs": {
+    "HandHit.txt": "7d1409cbd257660f00154eb3a2142ebf3d8e26c4e50d7a6b57fe8d622658aa6c",
+    "MultiplayerCommon.txt": "3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a",
+    "CompanionCommon.txt": "f21eea21024a20ea407b14ae1f104fb66f44ba34600263e229311d42aa873211",
+    "MagneticCoop/BridgeRules.txt": "7649fad9111c1c5463a61b817e96c2e154923b364be79b3d728e161d63d7ccf3",
+    "MagneticBot/BotActions.txt": "feae93939e7c30f5a34e6f97422fbb0868946580f0ba31fe228a9be31d3828da",
+    "MagneticBot/MagneticBotGame.txt": "6eb1eb7912e4bc34f504f171c9660343bb2f27d529218edcf8f47f0db36b935f",
+    "CompanionMarkers.cs": "5e311e29e01a790323adcef624bdd8e3988a9a05f4cdb2f110fe35d7d79daf51"
+  },
+  "checks": [
+    "actual ZIP source: one human plus bot, role swap, replay, idle/tracking/handover and two-human regression PASS",
+    "official Luau exit0",
+    "SDK/Windows/Android, per-platform native reports and bundle hash match",
+    "4 hidden collision-free companion markers, positive scale, real depth shader/atlas/font and characterSize .42"
+  ],
+  "art_handoff_sha256": "be3a9a35b8621ed71a6c0079cd4ee8e9b462db89c74c072e4352edf04233df07",
+  "art_apply_sha256": "8efc02e3687c9a0d552b679b8d646ae333887a768fe753a2c17e5973e5f33248",
+  "native_reports": "SDK phase-boundary captures reloaded in a fresh editor; both Succeeded/errors0/warnings0; ZIP bundle hashes equal"
+}

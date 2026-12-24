@@ -1,5 +1,28 @@
 # Plunger 2인 협동 작업
 
+## 봇판 FINAL 인계
+
+2.1.0-bot-qa 로컬 패키지 준비 완료. 총괄 배정 슬롯에서 최신 CompanionCommon/CompanionMarkers(.42)/봇 안내를 동기화하고 Unity6000.1.9f1 SDK Validation 0메시지, Windows/Android export exit0을 확인했다. 자기 Unity는 종료했다.
+
+- ZIP — C:/Users/USER/Single/GorillaTagPort/Exports/Plunger-2.1.0-bot-qa/PlungerPort.zip, 231637B.
+- SHA256 — 26ce744666acbc6622b47ff54a1d0e857443cc3ab4b9850db5058d8655f635df.
+- 정확 CUSTOM 원문 SHA256 — 8de5ed50172a65805d6a17f32eb080229d4912c516c1f4004259e1d5e388d7f6.
+- 최종 ZIP 추출 코드 입력 7테스트 및 공식 Luau PASS. 기존 사람 2인 회귀와 한 사람의 양 역할·3구간·replay·정지/추적 소실·실제 사람↔봇·권한자 이탈복귀를 포함한다.
+- 양 번들 정확 원문/maxPlayers2/CUSTOM7/새 안내/필수 객체 및 4 동료 marker 초기 hidden/collider0/positive/font/depth/실atlas/characterSize.42 감사를 통과했다. 두 native 플랫폼 보고서는 result1/errors0/warnings0 및 공개 API Succeeded다. SDK 로그 표기 차이는 README/감사 JSON에 기록했다.
+- 근거 — 새 출력 폴더 README.md/package-audit.json/companion-marker-audit.json/release-manifest.json/packaged-input-tests.txt/luau-compile.txt/양 native report. bot-sdk-export.log에 SDK 실행 기록이 있다.
+- 실제 Quest 두 대 검증과 외부 업로드는 미실시다. 기존 협동 ZIP은 보존했고 공통 Net·아트 Apply·다른 게임 소스를 수정하지 않았다. 아래 READY_REPORT는 이번 최종 실행 전 기록이다.
+
+## 동료 봇 실행 준비
+
+2.1.0-bot-qa 소스·입력 검증 및 전용 빌더/감사기 준비 완료. **READY_REPORT**, Unity/SDK/Export는 총괄 슬롯 대기이며 새 ZIP의 release-ready를 주장하지 않는다. 기존 2.0.0 ZIP은 보존한다.
+
+- 새 소유 파일은 Assets/Port/PlungerBot/PlungerBot.txt, BotAdapter.txt, Assets/Editor/PlungerBot/PlungerBotRelease.cs, Tools/PlungerLaunch/prepare_bot.py·build_bot.ps1·check_bot_release.py, Tests/test_plunger_bot.py다.
+- SoloCompanion은 게임 참가자 조회에만 연결한다. SDK Players/PortNet 회원·권한·이벤트 송신자로 추가하지 않는다. 봇은 안전 패드를 유지하거나 실제 측정 가능한 손 튕김·당김 샘플과 기존 input/releaseEvidence 판정을 통과해 발사하고 정박점으로 이동한다. 점수/phase 직접 변경으로 완료하지 않는다.
+- 사람은 1/3구간 유지, 2구간 발사를 수행한다. 준비/복구/replay는 사람의 판 접촉을 기다린 뒤 봇이 자기 판을 실제 손 위치로 쓸어 확인한다. 실제 두 사람 전환 시 체크포인트/샘플/래치를 초기화한다.
+- `python GorillaTagPort/Tests/test_plunger_bot.py` 7종 PASS. 한 사람 입력만으로 3구간·양역할·replay, 정지 인간/추적 소실 완료 금지, 실제2인↔봇 전환, 권한자 이탈/복귀, 기존2인 성공·복구·중복/유실/지연 회귀를 포함한다. Reports/Plunger/bot-tests.txt에 결과가 있다. bot-composed.luau 공식 Luau 컴파일 exit0.
+- 전용 빌드는 기존 자기 프로젝트 PlungerCoopVerify/TempPlungerCoopSDK/ADB5074를 재사용하고 Exports/Plunger-2.1.0-bot-qa/PlungerPort.zip으로 출력한다. maxPlayers2 유지. `build_bot.ps1`은 두 root 공통 파일을 동기화하고 CompanionMarkers.Build를 호출한다. 공통 파일은 수정하지 않았다.
+- 재생성은 prepare_bot.py → 입력 테스트/컴파일 → 총괄 슬롯 승인 후 build_bot.ps1 → check_bot_release.py 순서다. SDK·번들·최종 추출 코드 재시험 및 Quest 실기기는 아직 대기다.
+
 ## 최종 인계 — 2026-12-10
 
 **로컬 패키지 준비 완료 · release-ready**. 버전 2.0.0-coop-qa, maxPlayers=2의 독립 역할분담 협동이다. 실 Quest 두 대 플레이는 미검증이며 외부 업로드는 총괄 담당이다.
@@ -63,3 +86,7 @@
 각 참가자는 초록 입구로 들어와 같은 방의 세 단계를 진행한다. 단계마다 서로 다른 소켓 2/3/4개에서 발사한 후 출구를 통과해야 하며, 세 단계를 먼저 끝낸 순서로 순위를 준다. 다음 단계는 개인 패널을 손으로 친다. 중도 참가자는 진행 중 경기에 합류하며, 이탈자는 다음 재시작까지 DNF다. 권한자는 참가자 모두 완주/DNF 후 패널로 방 경기를 재시작한다. 출발 시각을 맞추는 카운트다운은 이번 규칙에 포함하지 않았다.
 
 Quest 두 대에서 CUSTOM으로 입장하여 동시에 다른 소켓을 조준하고 각자의 AimMarker가 독립적인지 확인한다. 오른손 튕기기/당기기와 발사 감각, 소켓 2/3/4개 조건, 출구만 지나기 거부, 서로 다른 완료 순위, 방 재시작을 확인한다. 플레이 중 한 기기를 로비로 이동했다 복귀하고, 낮은 playerID 참가자의 뒤늦은 입장과 기존 권한자 퇴장 후 소켓 점수·단계·순위 보존을 확인한다. 로그의 TRACKING_INTERRUPTED, LAUNCH_LOCAL/ACCEPTED/REJECTED, STAGE_CLEAR, FINISH, NET_AUTHORITY_RECOVERY를 대조한다. 최근 해제 자세 검증 창은 0.8초이며 실제 Quest 네트워크에서 판정 허용치를 확인해야 한다.
+
+### 봇판 마지막 안내 보완
+
+전용 PlungerBotRelease에서 입구·상태판·고정 복구/출구를 SOLO + BOT OR TWO PLAYERS, 1.5초 합류, 역할교대, 실제 파트너 교체 및 사람 패널 안내로 갱신했다. 기존 아트 Apply는 수정하지 않았다. 런타임 첫 대기 안내도 동일 계약이며 7종 회귀/공식 Luau를 다시 통과했다. 감사기는 양 bundle의 새 안내 전체, CompanionStatus 명시적 font·depth material·characterSize .42, 몸통/양손/상태 4 renderer 초기 hidden, 양수 scale과 모든 collider 타입 부재를 확인한다. 이 bundle 검사는 SDK 슬롯 후 실제 출력물에서 실행해야 한다. READY_REPORT를 총괄에 갱신했고 Unity는 시작하지 않았다.

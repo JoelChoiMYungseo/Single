@@ -1,0 +1,64 @@
+{
+  "version": "2.1.0-bot-qa",
+  "status": "local-package-ready",
+  "local_package_ready": true,
+  "maxPlayers": 2,
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Tower-2.1.0-bot-qa\\TowerCoopPort.zip",
+  "bytes": 392685,
+  "sha256": "2bd108a1f3677aeb588935079decb73c1f4df4436599fe2bbdbc615a874819a2",
+  "source_sha256": "1a26ab8fe0a2b8daf0deab470032adac541d49a98599912e8a0d7d7b91e0181b",
+  "inputs": {
+    "Assets/Port/CompanionCommon.txt": "f21eea21024a20ea407b14ae1f104fb66f44ba34600263e229311d42aa873211",
+    "Assets/Editor/CompanionMarkers.cs": "5e311e29e01a790323adcef624bdd8e3988a9a05f4cdb2f110fe35d7d79daf51",
+    "Assets/Port/MultiplayerCommon.txt": "3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a",
+    "Assets/Port/TowerBot/TowerBot.txt": "ccdb695431c4e1b9a210161386df7d700024614f88684ec28106634a785bae0f",
+    "Assets/Editor/TowerBot/TowerBotBuilder.cs": "435936ef2c3a12d3e677998665e75a9aebc4165665a844280ca415a5be75e2de",
+    "Assets/Editor/TowerClimb/TowerCoopArt.cs": "286bc72c40948318dd7d188316b95e2fa59408a0a119382c96bdaefa112486ae"
+  },
+  "package_audit": "package-audit.json",
+  "platform_reports": {
+    "StandaloneWindows64": {
+      "summary": "native-build-report-StandaloneWindows64.json",
+      "raw": "native-StandaloneWindows64.buildreport",
+      "raw_sha256": "88bdd925fcb1c607078e31afac640a96a9044bcd1dc38984fcfd54308f36739e",
+      "result": "Succeeded",
+      "platform": "StandaloneWindows64",
+      "started": "2026-12-23T19:26:33.5513785Z",
+      "ended": "2026-12-23T19:26:46.7204404Z",
+      "resultValue": 1,
+      "errors": 0,
+      "warnings": 0,
+      "bytes": 170245
+    },
+    "Android": {
+      "summary": "native-build-report-Android.json",
+      "raw": "native-Android.buildreport",
+      "raw_sha256": "92528debd14f59c96c3be534db1d9e9a17ba84af16c5b678ea28a4389a7d7fad",
+      "result": "Succeeded",
+      "platform": "Android",
+      "started": "2026-12-23T19:26:46.7468449Z",
+      "ended": "2026-12-23T19:26:49.7303900Z",
+      "resultValue": 1,
+      "errors": 0,
+      "warnings": 0,
+      "bytes": 215488
+    }
+  },
+  "checks": {
+    "packaged_input_tests": "8 PASS: one human all three towers/role swap/replay, idle/tracking, human handover and two-human regression",
+    "official_luau_compile": "PASS final ZIP raw source",
+    "sdk": "PASS Unity 6000.1.9f1 no SDK validation messages",
+    "source_and_bundles": "PASS exact raw composition and both embedded TextAssets, CRC",
+    "markers": "PASS 4 nodes, no colliders, initially hidden, built-in font, depth shader, characterSize .42",
+    "tutorial": "PASS SOLO + BOT OR TWO PLAYERS, 1.5 seconds, swap roles / human replacement, ASCII 3x36"
+  },
+  "quest_verified": false,
+  "external_upload_performed": false,
+  "sdk_summary_discrepancy": "SDK Build Finished Failure summary retained. Both actual per-platform native BuildReports are Succeeded numeric1 errors0 warnings0; separate InspectBuildReport exits0.",
+  "evidence": [
+    "../../Reports/Tower/logs/bot-BuildAndExport.log",
+    "../../Reports/Tower/logs/bot-InspectBuildReport.log",
+    "../../Reports/Tower/logs/bot-packaged-tests.log",
+    "../../Reports/Tower/logs/bot-packaged-luau-compile.txt"
+  ]
+}

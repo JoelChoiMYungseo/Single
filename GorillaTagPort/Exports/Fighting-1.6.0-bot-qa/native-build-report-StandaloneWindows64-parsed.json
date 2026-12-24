@@ -1,0 +1,33 @@
+{
+  "platform": "StandaloneWindows64",
+  "summary": {
+    "buildStartTime": {
+      "ticks": 639336829477673818
+    },
+    "buildGUID": {
+      "data[0]": 0,
+      "data[1]": 0,
+      "data[2]": 0,
+      "data[3]": 0
+    },
+    "platformName": "Win64",
+    "platformGroupName": "Standalone",
+    "subtarget": 2,
+    "options": 0,
+    "assetBundleOptions": 0,
+    "outputPath": "C:/Users/USER/Single/FightingCoopVerify/TempFightingCoopSDK/Another Axiom/GorillaTagCustomMapExample",
+    "crc": 2249767724,
+    "totalSize": 289539,
+    "totalTimeTicks": 49019064,
+    "totalErrors": 0,
+    "totalWarnings": 0,
+    "buildType": 2,
+    "buildResult": 1,
+    "multiProcessEnabled": false
+  },
+  "report_sha256": "67a4534c367246693bbd0b0452e24ad7526a29d59b0a52c2c880414987cfa973",
+  "native_bundle_bytes_match_zip": true,
+  "bundle_sha256": "4f73c148f46059347b754fd75c64103be930019b6b9d7d6e8561803fbbe19042",
+  "reader": "UnityPy serialized BuildReport",
+  "scope": "Native platform/result/errors and asset-bundle byte count; SHA256 computed independently from ZIP entry. SDK cleaned temporary build files."
+}

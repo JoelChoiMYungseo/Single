@@ -1,3 +1,18 @@
+# Cart 동료 봇 구현 상태
+
+2.1.0-bot-qa는 **FINAL — 로컬 패키지 준비 완료, 본인 Unity 0으로 SDK 슬롯 반환**이다. 최종 인계는 이 파일 마지막 FINAL 절과 새 Exports의 release-manifest.json을 따른다. 아래 READY 단계 기록은 작업 이력이다. 기존 2.0.0-coop-qa ZIP을 보존했다. 새 출력은 Exports/Cart-2.1.0-bot-qa/CartPort.zip, 정원은 2명이다. 현재 새 ZIP/SDK 검증 완료를 주장하지 않는다.
+
+- Design/SOLO-COMPANION.md, AGENTS, 기존 STATUS 및 공식 SDK Player/보드 문서를 확인했다.
+- 새 게임 소스는 Assets/Port/CartBot/CartBot.txt다. CompanionCommon을 게임보다 먼저 조합하고 SDK Players·PortNet roster·권한·RPC 송신자에는 봇을 넣지 않는다. 숫자 봇 ID는 게임 상태에만 존재한다.
+- 1명 안정화 후 상대 슬롯의 실제 ready/switch/replay 판정 함수를 호출하고, 주행 역할에서는 표시된 경로를 따라가는 연습 actor다. 공식 보드 탑승/조향/원격 입력 API를 만들지 않았다. 사람은 1·3구간 주행, 2구간 개방을 직접 수행한다.
+- 사람의 준비/replay 손 패널을 기다리고 추적 소실에서는 봇 행동을 멈춘다. 사람 정지로 완료되지 않는다. 실제 두 번째 사람 입장 즉시 봇을 철수하고 현재 체크포인트·손 샘플을 초기화한다. 1명으로 돌아오면 체크포인트에서 연습 동료를 재제공한다.
+- Tests/test_cart_bot.py 4테스트 PASS. 실제 한 사람 SDK 손/몸 입력만으로 전구간 완료·교대·replay, idle/손 추적 소실, 실제 2인 왕복 전환, 권한자 이탈 후 봇 및 새 낮은 ID 파트너의 체크포인트 복구를 검사한다. 기존 정상2인 전구간/replay와중복·지연·추적회귀도 포함한다. 기존 대기phase4를 봇 ready phase1로 바꾸는 의도된 동작은 봇 전용 회귀로 검사했다.
+- Reports/Cart/bot-composed.luau의 공식 luau-compile --binary exit0.
+- Assets/Editor/CartBot/CartBotRelease.cs, Tools/CartDownhill/build_bot.ps1, check_bot_release.py를 준비했다. 기존 CartCoopVerify/TempCartCoopSDK 캐시를 재사용하고 CompanionCommon/CompanionMarkers를 동기화한다. 빌더가 CompanionMarkers.Build를 호출한다. 아직 Unity를 시작하지 않았다.
+- 다음 행동은 총괄 슬롯 배정 후 전용 SDK/Windows·Android Export, 실제 봇 마커/폰트/depth/충돌 및 최종 ZIP 추출 소스 감사를 수행하는 것이다. 실 Quest도 미검증이다.
+
+아래는 보존된 기존 2.0 협동판 인계 기록이다.
+
 # Cart Downhill 2인 협동 최종 상태
 
 2026-12-10. **로컬 협동 QA 패키지 준비 완료.** Quest 두 대 실기기 검증은 미실시이며 업로드·Git 커밋/푸시는 총괄 담당이다.
@@ -49,3 +64,11 @@ SDK에는 보드 소유·탑승 조회, 원격 조향, 공유 물리 차량에 �
 ## 남은 범위
 
 ADB devices에 연결 장치가 없다. 실제 Quest 두 대의 CUSTOM 입장·보드 지급/탑승·손 감각·장벽 열림 지연·재접속/권한 이양·양안 가독성·프레임 성능은 미검증이다. 외부 mod.io 업로드와 Git 커밋/푸시는 수행하지 않았다. 로컬 필수 검증이 모두 통과했으므로 추가 기능/테스트 확장 없이 이 패키지를 총괄에 인계한다.
+
+봇 안내 마감 보완. CartBotRelease.PrepareBotGuidance가 공용 아트 Apply 이후 입구/초기 상태/고정 설명을 SOLO + BOT OR TWO PLAYERS, 표시 시작 구역, 1.5초 합류, 구간 역할 교대 및 실제 사람의 봇 교체로 갱신한다. 공용 아트 원본은 수정하지 않았다. runtime 첫 상태에서도 구판의 1인 완료 불가 문구를 제거했다. check_bot_release.py는 신규 안내 전체와 CompanionStatus 내장폰트/GUI Depth Text Shader/characterSize .42, 몸통·양손·status 네 renderer의 초기 false, 네 marker의 collider0를 양 플랫폼 실제 번들에서 검사하도록 보완했다. source 4테스트와 공식 Luau exit0 재통과. 아직 Unity/Export 슬롯 대기다.
+
+## FINAL — 2.1.0-bot-qa 로컬 패키지 준비 완료
+
+SDK 슬롯 배정 후 최신 공용 helper/Markers(.42)와 신규 봇 안내를 CartCoopVerify에 동기화해 최종 Export를 실행했다. Unity 2개 실행 exit0, 현재 본인 CartCoopVerify Unity 프로세스0이다. SDK 메시지0, Windows/Android 개별 보고서 모두 Succeeded/errors0/warnings0. 최종ZIP 추출 4입력테스트 및 공식Luau exit0, 전용체커·공용마커감사 모두PASS다. 원시 BuildFinishedFailure 표기와 정확한 각 플랫폼 판독 범위는 새 release-manifest에 기록했다.
+
+새 ZIP은 Exports/Cart-2.1.0-bot-qa/CartPort.zip, 715192bytes, SHA256 e0705038272decdc667c84149ed0c7b5a711dcbbbf6bbb6679b5a7e93879cb89다. 원문 SHA256 5763044e2a40266fe9a5720c90c917dc6eaedf909dbb48ca8dec2c0d36da309f. README/package-audit/companion-audit/release-manifest를 저장했다. 기존2.0ZIP은 보존했으며 실Quest/외부업로드/Git작업은 미실시다. 총괄에 FINAL 및 SDK 슬롯 반환을 보고한다.

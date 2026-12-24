@@ -1,0 +1,11 @@
+{
+    "platform": "Android",
+    "result": "Succeeded",
+    "outputPath": "C:/Users/USER/Single/MagneticBotVerify/TempMagneticBotSDK/Another Axiom/GorillaTagCustomMapExample",
+    "observedAt": "Fresh editor reload of captured native Android.buildreport",
+    "bundleSHA256": "ea2cddd5b738f90e7deb1aa220fb99c8c6acd81a4a4f9c7f3559a499df851e22",
+    "resultValue": 1,
+    "errors": 0,
+    "warnings": 0,
+    "bytes": 88731
+}

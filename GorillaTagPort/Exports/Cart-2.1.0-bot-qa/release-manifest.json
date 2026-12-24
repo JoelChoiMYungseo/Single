@@ -1,0 +1,67 @@
+{
+  "version": "2.1.0-bot-qa",
+  "status": "local_package_ready",
+  "local_package_ready": true,
+  "maxPlayers": 2,
+  "custom_mode": 7,
+  "package": {
+    "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Cart-2.1.0-bot-qa\\CartPort.zip",
+    "bytes": 715192,
+    "sha256": "e0705038272decdc667c84149ed0c7b5a711dcbbbf6bbb6679b5a7e93879cb89",
+    "source_sha256": "5763044e2a40266fe9a5720c90c917dc6eaedf909dbb48ca8dec2c0d36da309f"
+  },
+  "native_build_reports": {
+    "StandaloneWindows64": {
+      "result": "Succeeded",
+      "platform": "StandaloneWindows64",
+      "errors": 0,
+      "warnings": 0,
+      "bytes": 293699,
+      "guid": "00000000000000000000000000000000"
+    },
+    "Android": {
+      "result": "Succeeded",
+      "platform": "Android",
+      "errors": 0,
+      "warnings": 0,
+      "bytes": 413618,
+      "guid": "00000000000000000000000000000000"
+    }
+  },
+  "checks": {
+    "sdk_validation_messages": 0,
+    "exact_packaged_source": true,
+    "two_platforms_and_crc": true,
+    "companion_markers": true,
+    "packaged_input_tests": 4,
+    "official_luau_compile_exit": 0,
+    "new_bot_tutorials": true
+  },
+  "companion_behavior": "Local practice actor performs the other role via validated game inputs. Driver follows a marked practice path; no board riding or remote steering API is fabricated.",
+  "source_hashes": {
+    "Assets/Port/CartBot/CartBot.txt": "81af6c05869988b8aefd4532655dbcb4f7191e88f206a5ab54c509d1e7f8de68",
+    "Assets/Port/CompanionCommon.txt": "f21eea21024a20ea407b14ae1f104fb66f44ba34600263e229311d42aa873211",
+    "Assets/Editor/CompanionMarkers.cs": "5e311e29e01a790323adcef624bdd8e3988a9a05f4cdb2f110fe35d7d79daf51",
+    "Assets/Editor/CartBot/CartBotRelease.cs": "bdafdeb401b20d0edd5ba09dace1496f8dd6782e71fb6c78d86ace7c5de3d515",
+    "Tools/CartDownhill/build_bot.ps1": "54ebf29dc1f62d51d9b855f414c31c7bf028ef6a8e6d7a57fd934023e622ac63",
+    "Tools/CartDownhill/check_bot_release.py": "c94b76dd35c38e49c0dcec2073f6ca2254b7d151372947d5c14d522ff11991f3",
+    "Tests/test_cart_bot.py": "a9a83ce6c72b94ff095f90d57fd898a18ee5916e63d8f8082619f40733b50524"
+  },
+  "art_source_hashes": {
+    "Assets/Port/CartDownhill/Editor/CartCoopArt.cs": "26c73ec12ee46c8be1c49a059d6a54576a3d0fa40c111b83a5fea878030b6a72",
+    "Assets/Port/CartDownhill/Shaders/CartCoopDepthText.shader": "d924fe0390f3508b1c1501af8b40c1cb32fe9e792dff7ab4cba37e01f1dbf047",
+    "Assets/Port/CartDownhill/Models/CartDownhill.fbx": "8c5dddf5987c272ba20a5de08b039e289c473357c16fd41e7d46fcf48f11f67f"
+  },
+  "quest_two_headsets_verified": false,
+  "external_upload_performed": false,
+  "git_changes_committed": false,
+  "preserved_previous_package": "../Cart-2.0.0-coop-qa/CartPort.zip",
+  "raw_console_note": "Windows and Android console sections still print Build Finished, Result: Failure. Per-platform native reports are read after each SDK BuildAssetBundles call returns and both report Succeeded, errors0/warnings0. Independent Android report inspection and both real bundle audits pass.",
+  "evidence": [
+    "package-audit.json",
+    "companion-audit.json",
+    "../../Reports/Cart/bot-packaged-tests.log",
+    "../../Reports/Cart/bot-BuildAndExport-2.1.0.log",
+    "../../Reports/Cart/bot-InspectBuildReport-2.1.0.log"
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "games": [
+    {
+      "game": "Samurai",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Solo-Bot-QA-20261224\\SamuraiPort.zip",
+      "sha256": "726c01211ead5102a3e75cdcdb2e0094972916a61e451401c26c10dcaf85b23c",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 10
+    },
+    {
+      "game": "Tower",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Solo-Bot-QA-20261224\\TowerCoopPort.zip",
+      "sha256": "2bd108a1f3677aeb588935079decb73c1f4df4436599fe2bbdbc615a874819a2",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 8
+    },
+    {
+      "game": "Cart",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Solo-Bot-QA-20261224\\CartPort.zip",
+      "sha256": "e0705038272decdc667c84149ed0c7b5a711dcbbbf6bbb6679b5a7e93879cb89",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 4
+    },
+    {
+      "game": "Magnetic",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Solo-Bot-QA-20261224\\MagneticPort.zip",
+      "sha256": "ead933d829ca4c02b7f89c6e8f6a140d6b765005c3607bf4ba955fe3006711d9",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 4
+    },
+    {
+      "game": "Survivor",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Solo-Bot-QA-20261224\\SurvivorPort.zip",
+      "sha256": "6cfa08df830a62f9597890bb2dc6b71aa871ebff290f3b32f43fb641ec30afe3",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 8
+    },
+    {
+      "game": "Echo",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Solo-Bot-QA-20261224\\EchoPort.zip",
+      "sha256": "5be4c05e4d9815f5ba3311389bc906221cf406f026fc6d2b5060d43af6071652",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 9
+    },
+    {
+      "game": "HoseCleaner",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Solo-Bot-QA-20261224\\HoseCleanerPort.zip",
+      "sha256": "c50f10cf7980300234d0fac238b9bba34a8c16d34167b1de14fb638c74a52a7d",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 4
+    },
+    {
+      "game": "Plunger",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Solo-Bot-QA-20261224\\PlungerPort.zip",
+      "sha256": "26ce744666acbc6622b47ff54a1d0e857443cc3ab4b9850db5058d8655f635df",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 7
+    },
+    {
+      "game": "Squishy",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Solo-Bot-QA-20261224\\SquishyPort.zip",
+      "sha256": "61ae30306eb685e2e02f0c006f63601472d605fd54eb30d3f72a8aafc78e3cea",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 5
+    },
+    {
+      "game": "Fighting",
+      "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Solo-Bot-QA-20261224\\FightingPort.zip",
+      "sha256": "bdaf44908491b4faafbdd3011c1e0b1fc07fef32001870ff0b1578ab63634acc",
+      "input_tests_exit": 0,
+      "compile_exit": 0,
+      "zip_unchanged": true,
+      "crc_pass": true,
+      "input_tests": 6
+    }
+  ],
+  "all_passed": true,
+  "total_input_tests": 65,
+  "scope": "ZIP code in SDK mocks, not physical Quest play"
+}

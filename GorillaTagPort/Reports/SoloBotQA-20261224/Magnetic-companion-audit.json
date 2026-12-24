@@ -1,0 +1,50 @@
+{
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Solo-Bot-QA-20261224\\MagneticPort.zip",
+  "bytes": 168333,
+  "sha256": "ead933d829ca4c02b7f89c6e8f6a140d6b765005c3607bf4ba955fe3006711d9",
+  "platforms": {
+    "MagneticPort_win64": {
+      "bundle_sha256": "b1c722f194613274816bc823c8ea82d53f1c16f8d4971a114595dbfbf1520884",
+      "markers": [
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus"
+      ],
+      "initial_renderers_hidden": true,
+      "marker_colliders": 0,
+      "positive_scales": true,
+      "font_path_id": 10102,
+      "character_size": 0.41999998688697815,
+      "shader": "GUI/Depth Text Shader",
+      "ztest": "LEqual",
+      "zwrite": false,
+      "glyph_atlas_path_ids": [
+        10103
+      ],
+      "package_script_matches_bundle": true
+    },
+    "MagneticPort_android": {
+      "bundle_sha256": "ea2cddd5b738f90e7deb1aa220fb99c8c6acd81a4a4f9c7f3559a499df851e22",
+      "markers": [
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus"
+      ],
+      "initial_renderers_hidden": true,
+      "marker_colliders": 0,
+      "positive_scales": true,
+      "font_path_id": 10102,
+      "character_size": 0.41999998688697815,
+      "shader": "GUI/Depth Text Shader",
+      "ztest": "LEqual",
+      "zwrite": false,
+      "glyph_atlas_path_ids": [
+        10103
+      ],
+      "package_script_matches_bundle": true
+    }
+  },
+  "all_passed": true
+}

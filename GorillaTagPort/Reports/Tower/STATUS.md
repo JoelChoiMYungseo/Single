@@ -1,3 +1,9 @@
+# Tower Climb 2.1.0-bot-qa
+
+**로컬 봇 패키지 준비 완료**. 392685 bytes, SHA256 `2bd108a1f3677aeb588935079decb73c1f4df4436599fe2bbdbc615a874819a2`. maxPlayers2, 한 사람+동료봇/실제두사람 전환. 최종 ZIP 원문8입력테스트/Luau/SDK/양플랫폼번들 및 native보고서 PASS. 새 안내·4마커 무충돌/초기숨김/폰트·depth/characterSize.42 감사 PASS. [README](../../Exports/Tower-2.1.0-bot-qa/README.md), [감사](../../Exports/Tower-2.1.0-bot-qa/package-audit.json), [manifest](../../Exports/Tower-2.1.0-bot-qa/release-manifest.json). 실Quest미검증, 외부업로드미수행.
+
+## 이전 기록
+
 # Tower Climb 2.0.0-coop-qa
 
 2026-12-10 **로컬 협동 패키지 준비 완료**. 독립 2인 역할분담 협동(maxPlayers=2)이며 홀더 유지 → 클라이머 잠금 → 둘 합류 → 역할교대/공동 재시작을 구현했다. 아래 경주·솔로 항목은 이전 작업 기록이다.
@@ -116,3 +122,17 @@ TowerCoopArt.ApplyCoop(content)를 실제 TowerCoopBuilder.Build()와 Unity6000.
 최종ZIP추출원문으로독립VM 실제손몸입력6테스트와공식Luau컴파일이통과했다. 원문SHA256 cc7e52091d3a6be4a1df39a79a9629a21a24925ed0c6e6d4dfd9e112099d3d31이며 원본합성/package.json/두번들TextAsset이CR/LF까지정확히같다. 두UnityFS의72발판·각패널·기본폰트·GUI/Depth Text Shader와CRC를감사했다. 아트확정22파일 및복사본 적용대상hash도일치한다.
 
 플랫폼보고서는초기넓은로그/시각필터가누락시켜Inspect가실패했다. CaptureReport를SDK정확완료경계로최소수정하고다시Export해 Windows/Android JSON과원본.buildreport를보존했다. 양쪽실제Succeeded(1)/errors0/warnings0이며 별도Inspect도exit0이다. SDK의두 Build Finished, Result: Failure 표기는삭제하거나성공판정근거로삼지않고실제보고서와함께README에공개했다. 최종감사는package-audit.json, release-manifest.json, README에있다. ADB연결Quest0대,실Quest2대미검증이다. 외부업로드·커밋·푸시는수행하지않았다.
+
+## Tower 2.1.0-bot-qa 소스 준비
+
+공용 CompanionCommon/CompanionMarkers 및 기존 Net은 편집하지 않았다. 별도 TowerBot/TowerBot.txt, TowerBotBuilder/Release, build_bot.ps1/check_bot_release.py를 작성했다. 합성은 CompanionCommon → MultiplayerCommon → TowerBot이며 기존2.0ZIP과2.0소스는보존한다. maxPlayers2, 새출력Tower-2.1.0-bot-qa/TowerCoopPort.zip이다.
+
+봇은 게임 참가자 목록에만 들어가며 SDK/Net회원·권한·RPC송신자로들어가지않는다. 같은bluehold/goldlock/topmeet/양쪽confirm판정에 손몸좌표로만 기여한다. 발판 코너를 따라 이동하고 체크포인트마다 역할교대한다. 사람의추적이없으면봇손샘플을비우고진행을기다린다. 다음/replay는사람의가시패널접촉을기다린다. 실제2인전환은sync에서즉시철수하고현재탑안전복귀/슬롯재할당한다.
+
+python Tests/test_tower_bot.py 실제한사람SDK입력3탑/교대/replay·정지/추적소실·실제파트너교체와기존2인회귀 총8개PASS. 공식Luau합성컴파일exit0. Unity는총괄슬롯대기여서시작하지않았다. READY_REPORT 단계이며SDK/최종ZIP/번들/실Quest검증완료를주장하지않는다.
+
+### 봇판 최종 안내 및 감사 보완
+
+TowerBotBuilder의 공용 아트 적용 뒤 시작상태와 고정튜토리얼을 새봇계약의 ASCII3줄×36자로 override한다. SOLO + BOT OR TWO PLAYERS, 표시된시작구역, 1.5초봇합류, 역할교대/실제사람이봇교체 안내를 포함한다. 공용아트는 편집하지 않았다. 런타임 입장/대기문구도 같은모드에맞췄다.
+
+check_bot_release는 양번들의 4개봇객체·모든 Collider형의 무충돌·초기 renderer false·CompanionStatus characterSize .42·실제기본font 및 PracticeCompanionDepthFont의 GUI/Depth Text Shader를검사한다. 기존발판/패널/정확원문/2인검사는 유지하며 신규고정안내전체와3x36도검사한다. 8입력테스트/공식Luau컴파일통과, 체커Python구문검사통과. Unity/Export는슬롯대기이며 아직실행하지않았다.

@@ -1,0 +1,115 @@
+-- Local practice actor only. Never insert this actor into SDK Players or PortNet.
+local SoloCompanion = {}
+SoloCompanion.__index = SoloCompanion
+local function companionVector(v)
+    if v==nil then return false end
+    local ok,x,y,z=pcall(function() return v.x,v.y,v.z end)
+    return ok and type(x)=="number" and type(y)=="number" and type(z)=="number"
+        and x==x and y==y and z==z and math.abs(x)<100000 and math.abs(y)<100000 and math.abs(z)<100000
+end
+function SoloCompanion.new(game)
+    return setmetatable({game=game or "Coop",active=false,age=0,humanID=0,revision=0,
+        actor={playerID=9999000,playerName="Practice Bot",isPracticeBot=true,isInVStump=false},
+        objects={},notices={},lastLabel=nil,action="WAIT FOR PLAYER",role="PARTNER"},SoloCompanion)
+end
+function SoloCompanion:log(event,detail,interval)
+    local now=os.clock()
+    if interval and self.notices[event] and now-self.notices[event]<interval then return end
+    self.notices[event]=now
+    print("[SOLO BOT] "..self.game.." "..event.." "..(detail or ""))
+end
+function SoloCompanion:object(name)
+    if not self.objects[name] then self.objects[name]=GameObject.findGameObject(name) end
+    return self.objects[name]
+end
+function SoloCompanion:isBot(value)
+    local id=type(value)=="number" and value or (value and value.playerID)
+    return self.active and id==self.actor.playerID
+end
+function SoloCompanion:player(id)
+    return self:isBot(id) and self.actor or nil
+end
+function SoloCompanion:participants(real)
+    local list={}
+    for _,p in ipairs(real) do table.insert(list,p) end
+    if self.active then table.insert(list,self.actor) end
+    return list
+end
+function SoloCompanion:humanTracked()
+    local p=self.human
+    return self.active and p and not p.isInVStump and companionVector(p.bodyPosition)
+        and companionVector(p.leftHandPosition) and companionVector(p.rightHandPosition)
+end
+function SoloCompanion:status(role,action)
+    if role then self.role=string.sub(role,1,36) end
+    if action then
+        action=string.sub(action,1,36)
+        if self.action~=action then self:log("BOT_ACTION",action,1);self.action=action end
+    end
+end
+function SoloCompanion:render()
+    local p=self.actor
+    for _,pair in ipairs({{"CompanionBody","bodyPosition"},{"CompanionLeftHand","leftHandPosition"},
+        {"CompanionRightHand","rightHandPosition"}}) do
+        local o=self:object(pair[1])
+        if o then
+            o:setVisibility(self.active and p[pair[2]]~=nil)
+            if self.active and p[pair[2]] then o.position=p[pair[2]] end
+        else self:log("BOT_OBJECT_MISSING",pair[1],10) end
+    end
+    local label=self:object("CompanionStatus")
+    if label then
+        label:setVisibility(self.active)
+        if self.active and p.bodyPosition then label.position=p.bodyPosition+Vec3.new(0,1.0,0) end
+        local text="SOLO + BOT\n"..self.role.."\n"..self.action
+        if text~=self.lastLabel then label:setText(text);self.lastLabel=text end
+    else self:log("BOT_OBJECT_MISSING","CompanionStatus",10) end
+end
+function SoloCompanion:pose(body,left,right,action)
+    if not self.active or not companionVector(body) or not companionVector(left) or not companionVector(right) then return false end
+    self.actor.bodyPosition=body;self.actor.leftHandPosition=left;self.actor.rightHandPosition=right
+    self.actor.velocity=Vec3.new(0,0,0)
+    if action then self:status(nil,action) end
+    self:render()
+    return true
+end
+function SoloCompanion:move(target,leftOffset,rightOffset,dt,speed,action)
+    if not self:humanTracked() or not companionVector(target) then
+        self:status(nil,"WAIT FOR HAND TRACKING");self:log("BOT_WAIT_HUMAN","tracking",8);self:render();return false
+    end
+    local body=self.actor.bodyPosition or target
+    local delta=target-body;local distance=delta:length()
+    local step=math.max(0,math.min(dt or 0,.1))*math.min(speed or 3,12)
+    if distance>step and distance>0 then body=body+delta*(step/distance) else body=target end
+    self:pose(body,body+(leftOffset or Vec3.new(-.25,0,.2)),body+(rightOffset or Vec3.new(.25,0,.2)),action)
+    return (body-target):length()<.08
+end
+-- Returns true only when practice participation changes. The map adapter must
+-- reset its current checkpoint/input latches before assigning replacement slots.
+function SoloCompanion:sync(real,dt,origin)
+    local one=#real==1 and real[1] or nil
+    local eligible=one and LocalPlayer and one.playerID==LocalPlayer.playerID and not one.isInVStump
+    if eligible and self.humanID==one.playerID then self.age=self.age+math.max(0,math.min(dt or 0,.25))
+    elseif eligible then self.humanID=one.playerID;self.age=0
+    else self.humanID=0;self.age=0 end
+    self.human=eligible and one or nil
+    local wanted=eligible and self.age>=1.5 or false
+    local changed=wanted~=self.active
+    if changed then
+        self.active=wanted;self.revision=self.revision+1;self.lastLabel=nil
+        if wanted then
+            -- IDs remain adapter-local numeric state, never network Player refs.
+            local id=9999000
+            for _,p in ipairs(real) do if p.playerID==id then id=id-1 end end
+            self.actor.playerID=id
+            local body=companionVector(one.bodyPosition) and one.bodyPosition+Vec3.new(1,0,0) or (origin or Vec3.new(0,0,0))
+            self:pose(body,body+Vec3.new(-.25,0,.2),body+Vec3.new(.25,0,.2),"WAIT FOR PLAYER")
+            self:log("BOT_JOIN","local practice actor="..id)
+        else
+            self.actor.bodyPosition=nil;self.actor.leftHandPosition=nil;self.actor.rightHandPosition=nil
+            self:log("BOT_HANDOVER","real participants="..#real)
+        end
+    end
+    self:render()
+    return changed
+end

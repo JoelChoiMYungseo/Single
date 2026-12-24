@@ -1,0 +1,13 @@
+{
+  "version": "2.1.0-bot-qa",
+  "maxPlayers": 2,
+  "scene": "MagneticPort",
+  "scripts": [
+    "HandHit.txt",
+    "MultiplayerCommon.txt",
+    "CompanionCommon.txt",
+    "MagneticCoop/BridgeRules.txt",
+    "MagneticBot/BotActions.txt",
+    "MagneticBot/MagneticBotGame.txt"
+  ]
+}

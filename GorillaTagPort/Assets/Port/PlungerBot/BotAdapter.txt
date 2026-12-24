@@ -1,0 +1,64 @@
+local botStep,botStage,botPhase,botAge=0,-1,-1,0
+botTick=function(dt)
+    if not companion.active then return end
+    local bot=companion.actor
+    bot.rightHandRotation=LocalPlayer.rightHandRotation
+    if botStage~=game.stage or botPhase~=game.phase then
+        botStep=0;botAge=0;botStage=game.stage;botPhase=game.phase
+    end
+    if not companion:humanTracked() then
+        companion:status("PARTNER","WAIT FOR HAND TRACKING")
+        companion:log("BOT_WAIT_HUMAN","tracking",5);return
+    end
+    local index=slot(bot.playerID)
+    if game.phase==0 then
+        companion:pose(LocalPlayer.bodyPosition+Vec3.new(.6,0,0),LocalPlayer.leftHandPosition,LocalPlayer.rightHandPosition,"WAIT FOR HUMAN TO ENTER")
+        return
+    end
+    if index==0 then return end
+    local ack=index==1 and game.ack1 or game.ack2
+    if game.phase==1 or game.phase==5 or game.phase==6 then
+        local humanIndex=3-index
+        if math.floor(game.votes/2^(humanIndex-1))%2==0 then
+            companion:status("READY PARTNER","WAIT FOR YOUR PANEL SWIPE");return
+        end
+        local center=panelPosition(index)
+        botAge=botAge+dt
+        local hand=center+Vec3.new(0,0,botStep==0 and -.25 or .15)
+        companion:pose(center+Vec3.new(0,-.2,-.6),hand+Vec3.new(-.2,0,0),hand,"CONFIRM YOUR PANEL SWIPE")
+        if botAge>.08 then
+            botAge=0
+            if botStep==0 then botStep=1 else input(bot,2,game.stage,0,ack+1) end
+        end
+        return
+    end
+    if game.phase==4 then
+        companion:status("MEET PARTNER","MOVE TO SHARED GREEN DOCK")
+        companion:move(world(1,1.2,dockZ()),Vec3.new(-.2,.1,0),Vec3.new(.2,.1,0),dt,4)
+        return
+    end
+    if index==keeperSlot() then
+        local center=padPosition()
+        companion:status("SAFETY HOLDER","KEEP RIGHT HAND ON BLUE PAD")
+        companion:pose(center+Vec3.new(-.2,-.1,0),center+Vec3.new(-.4,0,0),center)
+        return
+    end
+    companion:status("LAUNCH PARTNER",game.armed==1 and "FLICK PULL THEN REACH DOCK" or "WAIT FOR YOU TO HOLD BLUE PAD")
+    if game.phase==3 then
+        companion:move(world(0,1.2,dockZ()),Vec3.new(-.2,.1,0),Vec3.new(.2,.1,0),dt,7)
+        return
+    end
+    if game.phase~=2 or game.armed~=1 then return end
+    local base=world(-2.5,1.5,socketZ()-4)
+    botAge=botAge+dt
+    local hand=base+Vec3.new(0,0,botStep==1 and .12 or (botStep>=2 and -.32 or 0))
+    companion:pose(world(-2.2,1.2,socketZ()-4),base+Vec3.new(-.2,0,0),hand)
+    if botAge>.06 then
+        botAge=0
+        if botStep<2 then botStep=botStep+1
+        else
+            local point=world(-2.5,1.5,socketZ()-.75)
+            input(bot,1,game.stage,point,Vec3.new(3.13,.44,ack+1))
+        end
+    end
+end

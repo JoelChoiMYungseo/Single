@@ -1,0 +1,50 @@
+{
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Squishy-2.1.0-bot-qa\\SquishyPort.zip",
+  "bytes": 1061527,
+  "sha256": "61ae30306eb685e2e02f0c006f63601472d605fd54eb30d3f72a8aafc78e3cea",
+  "platforms": {
+    "SquishyPort_win64": {
+      "bundle_sha256": "35d7cb90aab63f3ba0253a85095f6e65be1132f92f29c334fff9f7951ecdd021",
+      "markers": [
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus"
+      ],
+      "initial_renderers_hidden": true,
+      "marker_colliders": 0,
+      "positive_scales": true,
+      "font_path_id": 10102,
+      "character_size": 0.41999998688697815,
+      "shader": "GUI/Depth Text Shader",
+      "ztest": "LEqual",
+      "zwrite": false,
+      "glyph_atlas_path_ids": [
+        10103
+      ],
+      "package_script_matches_bundle": true
+    },
+    "SquishyPort_android": {
+      "bundle_sha256": "3ef728b6283a729d46a0bc3f3cdf697f333d7731ad3ce45a0a7f968d05a99b01",
+      "markers": [
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus"
+      ],
+      "initial_renderers_hidden": true,
+      "marker_colliders": 0,
+      "positive_scales": true,
+      "font_path_id": 10102,
+      "character_size": 0.41999998688697815,
+      "shader": "GUI/Depth Text Shader",
+      "ztest": "LEqual",
+      "zwrite": false,
+      "glyph_atlas_path_ids": [
+        10103
+      ],
+      "package_script_matches_bundle": true
+    }
+  },
+  "all_passed": true
+}

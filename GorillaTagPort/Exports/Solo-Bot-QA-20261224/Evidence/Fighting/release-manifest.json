@@ -1,0 +1,29 @@
+{
+  "version": "1.6.0-bot-qa",
+  "maxPlayers": 2,
+  "releaseReady": true,
+  "status": "local bot QA package ready",
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Fighting-1.6.0-bot-qa\\FightingPort.zip",
+  "bytes": 606241,
+  "sha256": "bdaf44908491b4faafbdd3011c1e0b1fc07fef32001870ff0b1578ab63634acc",
+  "source_sha256": "76adec1f9b4cd8d2c9980b874b39533f88443ce4f8694d49399e1df9a0a1cf5b",
+  "art_sha256": "d6dce3c6c5981f4255aaab250538272e462ef1d5fa30dac28a726b46a19ff050",
+  "source_files": {
+    "Assets/Port/CompanionCommon.txt": "f21eea21024a20ea407b14ae1f104fb66f44ba34600263e229311d42aa873211",
+    "Assets/Editor/CompanionMarkers.cs": "5e311e29e01a790323adcef624bdd8e3988a9a05f4cdb2f110fe35d7d79daf51",
+    "Assets/Port/FightingBot/FightingBot.txt": "58eaa78ae2ab00987cdcfad0e6e417d06038b22dc1fdfab04e779ee5f340e6e3",
+    "Assets/Port/FightingBot/FightingBotActor.txt": "5b69c04f22036a8444785060bc6dff30432e6beb099cc3576f8aba4f18575867",
+    "Assets/Editor/FightingBot/FightingBotRelease.cs": "75a4a6a298ea3fa273fd5d5f6580d35b574a62169fa41104ee5f7434dca779ed"
+  },
+  "checks": {
+    "packagedInputTests": 6,
+    "officialLuauCompile": "passed",
+    "sdkValidation": "no messages; process exit0",
+    "platformBundles": "both parsed; exact source and settings",
+    "botMarkers": "four objects; collision-free; positive scales; initial renderer false",
+    "botFont": "characterSize .42; built-in font; LEqual depth shader",
+    "nativeReports": "original serialized report per platform parsed with UnityPy; result1 errors0 warnings0; native assetbundle bytes match ZIP entry; entry SHA256 independently calculated"
+  },
+  "questTwoHeadsetsTested": false,
+  "externalUploadPerformed": false
+}

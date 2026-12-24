@@ -1,0 +1,11 @@
+{
+    "platform": "StandaloneWindows64",
+    "result": "Succeeded",
+    "outputPath": "C:/Users/USER/Single/MagneticBotVerify/TempMagneticBotSDK/Another Axiom/GorillaTagCustomMapExample",
+    "observedAt": "Fresh editor reload of captured native Windows.buildreport",
+    "bundleSHA256": "b1c722f194613274816bc823c8ea82d53f1c16f8d4971a114595dbfbf1520884",
+    "resultValue": 1,
+    "errors": 0,
+    "warnings": 0,
+    "bytes": 70356
+}

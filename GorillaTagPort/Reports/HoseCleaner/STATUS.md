@@ -1,30 +1,19 @@
-# Hose Cleaner 1.5.0-coop-qa
+# Hose Cleaner 1.6.0-bot-qa
 
-2026-12-10. **로컬 패키지 준비 완료 / release-ready**. 두 사람의 펌프 유지와 파트너 분사·세척이 함께 있어야 진행하는 독립 협동 맵이다. maxPlayers=2. Quest 두 대 실기기 플레이는 미검증이며 업로드는 총괄 담당이다.
+단계 LOCAL_PACKAGE_READY. 총괄 슬롯에서 최종 SDK/Export와 ZIP 추출 검증을 완료했다. Quest 실기기는 미검증이다. 기존 1.5.0 ZIP은 보존했고 이전 인계는 COOP-1.5-STATUS.md에 있다.
+
+- Assets/Port/HoseCleanerBot/HoseCleanerBot.txt는 1.5 협동 규칙을 재사용한다. SoloCompanion은 게임 참가자 계층에서만 추가한다. SDK Players/PortNet 회원·권한·RPC 송신자에는 봇이 들어가지 않는다.
+- 봇은 실제 펌프 마커 접촉 또는 실제 판 rayCast에 들어가는 조준 입력을 수행한다. 같은 onInput/pumping/aim/simulate를 통과하며 phase/점수/완료를 직접 수정하지 않는다. 준비/다음/replay는 사람의 원래 구역·손 패널 동의 후 봇이 응답한다. 판마다 사람도 펌프/분사 역할을 교대한다. 공동 출구는 사람이 먼저 도달해야 봇이 합류한다.
+- 사람 양손 추적 소실은 봇 입력을 제거한다. 실제2인↔봇 변경은 현재 판 체크포인트와 손 샘플을 초기화한다. SOLO + BOT와 봇의 역할/행동은 공통 CompanionStatus/몸통/양손에 표시한다.
+- 신규 빌더 Assets/Editor/HoseCleanerBot/HoseCleanerBotRelease.cs, 도구 Tools/HoseCleaner/build_bot.ps1 및 check_bot_release.py. 검증 프로젝트 HoseCleanerBotVerify, 고유 TempHoseCleanerCoopSDK는 그 프로젝트 하위에만 생성되고 company/product는 HoseCleanerBotVerify다. 새 출력 Exports/HoseCleaner-1.6.0-bot-qa/HoseCleanerPort.zip, 정원2 유지.
+- 합성 HandHit→MultiplayerCommon→CompanionCommon→HoseCleanerBot. 빌더는 기존 마커/아트 뒤 CompanionMarkers.Build(content)를 호출한다. 공통 두 파일은 root 소유이며 수정하지 않았다.
+- python Tests/test_hose_bot.py —3테스트 PASS. 실제 한 사람의 SDK 손·몸 입력만으로15판/3구간/역할교대/공동exit/패널replay, 정지인간·추적소실 완료금지, 실제2인 입장/퇴장 교체, 실제2인 성공·다음패널을 확인했다. 게임 상태 직접 주입 없음.
+- 같은 새 소스로 기존2인 full_three_levels_replay/partner_pump_tracking_checkpoint/replacement 회귀3개 PASS. 공식 luau-compile.exe의 새 전체 합성 exit0.
+- Tests/test_hose_bot.py는 원래2VM SDK fixture/전송 버스를 재사용하며 봇은 실제 SDK roster에 넣지 않는다. 단독 성공 뒤 SDK/PortNet roster가 모두1임을 확인한다.
+- Unity 시작/SDK/Export는 총괄 슬롯 지시 전 실행하지 않았다. 실행 후 ZIP추출 동일시험·봇마커/폰트/depth·양번들/BuildReport/maxPlayers2 감사를 마쳐야 한다. Quest실기기 미검증. 업로드/Git은 총괄 담당이다.
 
 ## 최종 인계
 
-- ZIP 절대 경로는 `C:\Users\USER\Single\GorillaTagPort\Exports\HoseCleaner-1.5.0-coop-qa\HoseCleanerPort.zip`다.
-- 252,798바이트, SHA-256 `e3403640854731651b281782fc6228206ed3db5595743cf76dcef28f4c2a7afc`.
-- CUSTOM 소스 SHA-256 `1d298cd1de8819f5b1c9120440fcd299c4bd99c831c5351cdd4ba83cf73067f3`.
-- Exports/HoseCleaner-1.5.0-coop-qa/README.md, package-audit.json, release-manifest.json, native-platform-reports.json에 전체 근거와 해시가 있다.
+ZIP C:\Users\USER\Single\GorillaTagPort\Exports\HoseCleaner-1.6.0-bot-qa\HoseCleanerPort.zip / 256821B / SHA256 c50f10cf7980300234d0fac238b9bba34a8c16d34167b1de14fb638c74a52a7d. 원문 SHA d49c3e75a65aea739393a25187d6c0252f1eb59fccc097a07eeb7995c48987be. maxPlayers2.
 
-## 구현과 소유 파일
-
-- Assets/Port/HoseCleanerCoop/HoseCleanerCoop.txt는 숫자ID 두 슬롯, 두 준비 동의, 파트너의 실제 펌프 접촉과 분사의 동시 유효성, 판마다 역할 교대, 공유 물/압력·오염, 5판+두 출구 공동 완료, 두 결과패널 다음/재플레이를 관리한다.
-- 낙하는 약1초 뒤 현재 판 체크포인트로 복구한다. 이전 판은 유지하며 파트너 이탈 시 일시정지, 복귀/교체 시 현재 판을 초기화한다. 빈 roster 틱 없이 파트너가 교체돼도 새 진행세대와 체크포인트로 복구한다. 입력의 round/SDK 손 추적/역할/거리/조준을 검사하고 중복·지연은 PortNet을 재사용한다. 공통Net은 수정하지 않았다.
-- Assets/Editor/HoseCleanerCoop/HoseCleanerCoopBuilder.cs와 HoseCleanerCoopRelease.cs, Tools/HoseCleaner/build_coop.ps1/check_coop_release.py, Tests/test_hose_coop.py가 전용 소스다. 검증은 C:/Users/USER/Single/HoseCleanerCoopVerify와 고유 TempHoseCleanerCoopSDK/company/product를 사용한다.
-- 그래픽 확정 Apply578212dc.../builderb3a01673.../HoseDepthText6bf2b8a4... 및 shader94f195ae...를 동기화했다. 실제 GUI/Depth Text Shader와 LegacyRuntime.ttf, 5개 후반 HUD/펌프/두 결과판을 양 번들에서 확인했다. 아트의 marker/collider 보존·45조준ray·파트너시야·보행·실글자bounds·9캡처 검증은 ArtReview20261203과 ART_REVIEW.md에 있다.
-- 기존 1.3.2 Solo와 2~4인 동시세척, CoopAdventure 소스는 별도 보존했다. 이번 ZIP에는 새2인 규칙만 합성한다. Git/외부업로드는 수행하지 않았다.
-
-## 최종 실행 근거
-
-1. python Tests/test_hose_coop.py — 실제2VM 손·몸 입력 5테스트 PASS. 정상15판/3단계·두 패널 재시작, 펌프 필수·추적 중단·역할교대, 단독 대기·후발·파트너 복귀/교체/권한 이전, 낙하·누락 객체·긴 프레임·중복/지연/유실을 확인한다. 정상 성공 경로에 상태 강제완료를 쓰지 않는다.
-2. 최종 ZIP 추출본을 HOSE_COOP_TEST_SOURCE로 동일5테스트 PASS. final-packaged-input-tests.log. 공식 luau-compile.exe로 같은 추출본 exit0. final-luau-compile.log.
-3. 최신 아트 전용 SDK Export — Unity6000.1.9f1, SDK Validation 메시지0, Windows/Android ZIP 생성, exit0. coop-BuildAndExport-1.5.0.log.
-4. check_coop_release.py — CRC·정확CUSTOM원문·2인·필수동적객체/폰트/깊이재질·승인아트hash·플랫폼별 topology와 실제 양 UnityFS 파싱 PASS. final-package-audit.log와 package-audit.json.
-5. SDK 요약은 두 플랫폼에 Failure 문자열을 남기지만 실제 native Android는 Succeeded(1)/오류경고0이고127277B ZIP 번들과 일치한다. 독립 Windows native incremental 검증은 Succeeded(1)/오류경고0, payload114450B SHA45bb9e68...가 ZIP Windows와 동일하다. Windows native 파일 목록은 캐시된 payload로 manifest만 나열하므로 실제파일·C#검증JSON·ZIP SHA를 함께 검증했다. native-platform-reports.json에 두 원본 보고서 hash와 정확한 판독범위를 기록했다.
-
-## 남은 확인
-
-Quest 두 대의 실제 CUSTOM 입장·펌프/분사 손감각·파트너 양안시야·성능은 미검증이다. 원본 SDK의 클라이언트 이벤트에는 인증된 sender 인자가 없어 수정되지 않은 협동 클라이언트를 전제로 한다. 권한 이전은 마지막 커밋 및 현재 판 체크포인트에서 복구한다. 현재 로컬 필수 검사 차단은 없다. 다음 행동은 총괄의 업로드·실기기 시험이다.
+최종 추출 원문으로 단독+봇4테스트/기존2인3회귀/공식Luau PASS. SDK Validation 메시지0, Windows Android 실제번들·새입구안내·봇4marker/초기rendererfalse/collider0/양수scale/.42글자·폰트/depth PASS. 각native Succeeded(1)/오류경고0, 캐시된Windows는 실제bundle전체SHA로ZIP과동등성확인. Exports/HoseCleaner-1.6.0-bot-qa/README.md,package-audit.json,release-manifest.json,native-platform-reports.json에근거저장. 전용Unity모두종료확인. 기존1.5ZIP hash불변. 업로드/Git미실행.

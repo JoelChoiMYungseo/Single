@@ -1,0 +1,407 @@
+{
+  "version": "1.6.0-bot-qa",
+  "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Fighting-1.6.0-bot-qa\\FightingPort.zip",
+  "bytes": 606241,
+  "sha256": "bdaf44908491b4faafbdd3011c1e0b1fc07fef32001870ff0b1578ab63634acc",
+  "platforms": {
+    "FightingPort_win64": {
+      "bytes": 287050,
+      "sha256": "4f73c148f46059347b754fd75c64103be930019b6b9d7d6e8561803fbbe19042",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "Architecture",
+        "ArenaFloor",
+        "ArenaPost_0",
+        "ArenaPost_1",
+        "ArenaPost_2",
+        "ArenaPost_3",
+        "Bleachers",
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus",
+        "CounterInstructions",
+        "Entry",
+        "EntryArrows",
+        "EntryInstruction",
+        "FightingCoopGuide",
+        "FightingCoopTextBacking",
+        "FightingPortContent",
+        "FightingStatus",
+        "FightingTrainingArt",
+        "Fixtures",
+        "Frame",
+        "GuardInstructions",
+        "HandPanel",
+        "HandPanelLabel",
+        "MapRoot",
+        "Opponent",
+        "PartnerInstructions",
+        "PlayerAStartLabel",
+        "PlayerAStartMark",
+        "PlayerBStartLabel",
+        "PlayerBStartMark",
+        "PortOrigin",
+        "PracticeCompanion",
+        "Ring",
+        "TeamInstructions",
+        "Words"
+      ],
+      "meshes": [
+        "Architecture",
+        "Bleachers",
+        "CoopStartRing",
+        "EntryArrows",
+        "Fixtures",
+        "Opponent",
+        "Ring"
+      ],
+      "texts": {
+        "CompanionStatus": "SOLO + BOT\nPARTNER\nWAIT FOR PLAYER",
+        "Words": "SOLO BOT JOINS AFTER 1.5S\nREAL PARTNER REPLACES BOT\nBOTH FOLLOW YOUR ROLE",
+        "FightingStatus": "SOLO + BOT OR TWO PLAYERS\nENTER THE MARKED START AREA\nFOLLOW YOUR ROLE AND BOT",
+        "EntryInstruction": "SOLO BOT JOINS AFTER 1.5 SECONDS\nTAKE TURNS BLOCKING AND COUNTERING\nREAL PARTNER REPLACES THE BOT",
+        "HandPanelLabel": "SWIPE TO\nREADY",
+        "PlayerAStartLabel": "PLAYER A",
+        "PlayerBStartLabel": "PLAYER B"
+      },
+      "font_references": {
+        "CompanionStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "Words": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "FightingStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EntryInstruction": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "HandPanelLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "PlayerAStartLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "PlayerBStartLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "depth_materials": {
+        "CompanionStatus": [
+          {
+            "name": "PracticeCompanionDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "Words": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "FightingStatus": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "EntryInstruction": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "HandPanelLabel": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "PlayerAStartLabel": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "PlayerBStartLabel": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ]
+      }
+    },
+    "FightingPort_android": {
+      "bytes": 305833,
+      "sha256": "61e0dcb6f9e706de4c62d6e34375b08a84f827c5a588d565b86fc611f52d2950",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "Architecture",
+        "ArenaFloor",
+        "ArenaPost_0",
+        "ArenaPost_1",
+        "ArenaPost_2",
+        "ArenaPost_3",
+        "Bleachers",
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus",
+        "CounterInstructions",
+        "Entry",
+        "EntryArrows",
+        "EntryInstruction",
+        "FightingCoopGuide",
+        "FightingCoopTextBacking",
+        "FightingPortContent",
+        "FightingStatus",
+        "FightingTrainingArt",
+        "Fixtures",
+        "Frame",
+        "GuardInstructions",
+        "HandPanel",
+        "HandPanelLabel",
+        "MapRoot",
+        "Opponent",
+        "PartnerInstructions",
+        "PlayerAStartLabel",
+        "PlayerAStartMark",
+        "PlayerBStartLabel",
+        "PlayerBStartMark",
+        "PortOrigin",
+        "PracticeCompanion",
+        "Ring",
+        "TeamInstructions",
+        "Words"
+      ],
+      "meshes": [
+        "Architecture",
+        "Bleachers",
+        "CoopStartRing",
+        "EntryArrows",
+        "Fixtures",
+        "Opponent",
+        "Ring"
+      ],
+      "texts": {
+        "CompanionStatus": "SOLO + BOT\nPARTNER\nWAIT FOR PLAYER",
+        "Words": "SOLO BOT JOINS AFTER 1.5S\nREAL PARTNER REPLACES BOT\nBOTH FOLLOW YOUR ROLE",
+        "FightingStatus": "SOLO + BOT OR TWO PLAYERS\nENTER THE MARKED START AREA\nFOLLOW YOUR ROLE AND BOT",
+        "EntryInstruction": "SOLO BOT JOINS AFTER 1.5 SECONDS\nTAKE TURNS BLOCKING AND COUNTERING\nREAL PARTNER REPLACES THE BOT",
+        "HandPanelLabel": "SWIPE TO\nREADY",
+        "PlayerAStartLabel": "PLAYER A",
+        "PlayerBStartLabel": "PLAYER B"
+      },
+      "font_references": {
+        "CompanionStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "Words": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "FightingStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "EntryInstruction": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "HandPanelLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "PlayerAStartLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "PlayerBStartLabel": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "depth_materials": {
+        "CompanionStatus": [
+          {
+            "name": "PracticeCompanionDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "Words": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "FightingStatus": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "EntryInstruction": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "HandPanelLabel": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "PlayerAStartLabel": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ],
+        "PlayerBStartLabel": [
+          {
+            "name": "CoopDepthFont",
+            "shader": "GUI/Depth Text Shader",
+            "zTest": [
+              4.0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "source_sha256": "76adec1f9b4cd8d2c9980b874b39533f88443ce4f8694d49399e1df9a0a1cf5b",
+  "maxPlayers": 2,
+  "native_reports": {
+    "StandaloneWindows64": {
+      "platform": "StandaloneWindows64",
+      "summary": {
+        "buildStartTime": {
+          "ticks": 639336829477673818
+        },
+        "buildGUID": {
+          "data[0]": 0,
+          "data[1]": 0,
+          "data[2]": 0,
+          "data[3]": 0
+        },
+        "platformName": "Win64",
+        "platformGroupName": "Standalone",
+        "subtarget": 2,
+        "options": 0,
+        "assetBundleOptions": 0,
+        "outputPath": "C:/Users/USER/Single/FightingCoopVerify/TempFightingCoopSDK/Another Axiom/GorillaTagCustomMapExample",
+        "crc": 2249767724,
+        "totalSize": 289539,
+        "totalTimeTicks": 49019064,
+        "totalErrors": 0,
+        "totalWarnings": 0,
+        "buildType": 2,
+        "buildResult": 1,
+        "multiProcessEnabled": false
+      },
+      "report_sha256": "67a4534c367246693bbd0b0452e24ad7526a29d59b0a52c2c880414987cfa973",
+      "native_bundle_bytes_match_zip": true,
+      "bundle_sha256": "4f73c148f46059347b754fd75c64103be930019b6b9d7d6e8561803fbbe19042",
+      "reader": "UnityPy serialized BuildReport",
+      "scope": "Native platform/result/errors and asset-bundle byte count; SHA256 computed independently from ZIP entry. SDK cleaned temporary build files."
+    },
+    "Android": {
+      "platform": "Android",
+      "summary": {
+        "buildStartTime": {
+          "ticks": 639336829527118556
+        },
+        "buildGUID": {
+          "data[0]": 0,
+          "data[1]": 0,
+          "data[2]": 0,
+          "data[3]": 0
+        },
+        "platformName": "Android",
+        "platformGroupName": "Android",
+        "subtarget": 0,
+        "options": 0,
+        "assetBundleOptions": 0,
+        "outputPath": "C:/Users/USER/Single/FightingCoopVerify/TempFightingCoopSDK/Another Axiom/GorillaTagCustomMapExample",
+        "crc": 2712961638,
+        "totalSize": 308325,
+        "totalTimeTicks": 235694492,
+        "totalErrors": 0,
+        "totalWarnings": 0,
+        "buildType": 2,
+        "buildResult": 1,
+        "multiProcessEnabled": false
+      },
+      "report_sha256": "11c4568f1e8c940581bc55fa04444632284c3cc15f6c21133d9b675b091f9353",
+      "native_bundle_bytes_match_zip": true,
+      "bundle_sha256": "61e0dcb6f9e706de4c62d6e34375b08a84f827c5a588d565b86fc611f52d2950",
+      "reader": "UnityPy serialized BuildReport",
+      "scope": "Native platform/result/errors and asset-bundle byte count; SHA256 computed independently from ZIP entry. SDK cleaned temporary build files."
+    }
+  },
+  "art_sha256": "d6dce3c6c5981f4255aaab250538272e462ef1d5fa30dac28a726b46a19ff050"
+}

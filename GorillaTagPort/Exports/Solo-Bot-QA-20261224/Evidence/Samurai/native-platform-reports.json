@@ -1,0 +1,26 @@
+{
+  "reports": [
+    {
+      "platform": "StandaloneWindows64",
+      "result": "Succeeded",
+      "errors": 0,
+      "warnings": 0,
+      "scene": "Assets/Scenes/SamuraiPort.unity",
+      "bundle": "C:/Users/USER/Single/SamuraiCoopVerify/TempSamuraiBotSDK/NativePlatformAudit/StandaloneWindows64/samurai_windows_audit",
+      "source": "Retry completed exit0; immediate native BuildReport checked by builder and preserved in Reports/Samurai/bot-native-retry.log. Independent final-scene audit; SDK bundles audited separately.",
+      "sha256": "1af35f0643bf9284ad695cfd3ed6025302d2627323e42a5caac992e575b27865",
+      "bytes": 1164164
+    },
+    {
+      "platform": "Android",
+      "result": "Succeeded",
+      "errors": 0,
+      "warnings": 0,
+      "scene": "Assets/Scenes/SamuraiPort.unity",
+      "bundle": "C:/Users/USER/Single/SamuraiCoopVerify/TempSamuraiBotSDK/NativePlatformAudit/Android/samurai_android_audit",
+      "source": "Retry completed exit0; immediate native BuildReport checked by builder and preserved in Reports/Samurai/bot-native-retry.log. Independent final-scene audit; SDK bundles audited separately.",
+      "sha256": "9620903dfbf0451a553a091b1f360ccc5c349031481f98b742580356d07e9386",
+      "bytes": 1188217
+    }
+  ]
+}

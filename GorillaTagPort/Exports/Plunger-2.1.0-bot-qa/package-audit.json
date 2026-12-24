@@ -1,0 +1,495 @@
+{
+  "version": "2.1.0-bot-qa",
+  "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Plunger-2.1.0-bot-qa\\PlungerPort.zip",
+  "bytes": 231637,
+  "sha256": "26ce744666acbc6622b47ff54a1d0e857443cc3ab4b9850db5058d8655f635df",
+  "platforms": {
+    "PlungerPort_win64": {
+      "bytes": 97412,
+      "sha256": "ee001219daa3130d86f4c30c2d3023513aa637122a3e3a0329c4e5e21863fbf8",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "AimMarker",
+        "Anchor_0",
+        "Anchor_1",
+        "Anchor_2",
+        "Anchor_3",
+        "Anchor_4",
+        "Background",
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus",
+        "CoopCheckpointHeader18",
+        "CoopCheckpointHeader34",
+        "CoopCheckpointLabel18",
+        "CoopCheckpointLabel34",
+        "CoopDock",
+        "CoopEntrySummary",
+        "CoopHoldPad",
+        "CoopHoldReminder18",
+        "CoopHoldReminder34",
+        "CoopLaunchReminder18",
+        "CoopLaunchReminder34",
+        "CoopPanel1",
+        "CoopPanel2",
+        "CoopPanelLabel1",
+        "CoopPanelLabel2",
+        "CoopSocketCue",
+        "CoopStatusBacking",
+        "CourseFloor",
+        "Entry",
+        "EntryArrows",
+        "EntryInstruction",
+        "EntryStatusBacking",
+        "Exit",
+        "ExitCrossBoundary",
+        "ExitHeader",
+        "ExitSideBoundary",
+        "FixedSocket",
+        "GoalPad",
+        "GoalSignBacking",
+        "GoalTutorial",
+        "GoalZoneInstruction",
+        "HandPanel",
+        "HandPanelLabel",
+        "Instruction",
+        "MaintenanceTunnel",
+        "MapRoot",
+        "PlungerCoopArt",
+        "PlungerLaunchArt",
+        "PlungerPortContent",
+        "PlungerScenery",
+        "PlungerStatus",
+        "PlungerSurroundings",
+        "PlungerTrim",
+        "PortOrigin",
+        "PracticeCompanion",
+        "RecoveryTutorial",
+        "RightHandTutorial",
+        "Service bay 01",
+        "Service bay 02",
+        "Service bay 03",
+        "Service bay 04",
+        "Service bay 05",
+        "Service bay 06",
+        "SocketNumberFront",
+        "SocketNumberSide",
+        "SocketVisual",
+        "Title"
+      ],
+      "required_fonts": {
+        "CompanionStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopEntrySummary": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopPanelLabel1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopPanelLabel2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "PlungerStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "materials": [
+        "Default-Skybox",
+        "HandPanel",
+        "PlungerAccent",
+        "PlungerArtBackground",
+        "PlungerArtDetail",
+        "PlungerArtShadow",
+        "PlungerCoopDockGreen",
+        "PlungerCoopDormantSocket",
+        "PlungerCoopHoldBlue",
+        "PlungerCoopInk",
+        "PlungerCoopLaunchOrange",
+        "PlungerDepthText",
+        "PlungerGoal",
+        "PlungerGround",
+        "PlungerSignGreen",
+        "PlungerSignInk",
+        "PlungerTunnelVertexColor",
+        "PracticeCompanionCyan",
+        "PracticeCompanionDepthFont"
+      ],
+      "depth_shader": "GUI/Depth Text Shader",
+      "panel_label_scale": 0.019,
+      "socket_colliders": "5 preserved",
+      "serialized_build_target": 19,
+      "embedded_source_matches": [
+        true
+      ],
+      "texts": [
+        "KEEP RIGHT HAND ON BLUE PAD\nUNTIL YOUR PARTNER LANDS\nTHEN MEET AT THE GREEN DOCK",
+        "STAGE 3",
+        "SOLO + BOT OR TWO PLAYERS\nENTER THE MARKED START AREA\nFOLLOW YOUR ROLE AND BOT",
+        "FLICK RIGHT HAND AT LIT SOCKET\nPULL BACK MORE THAN 27 CM\nWAIT FOR YOUR PARTNER AT THE DOCK",
+        "LAUNCH ROLE",
+        "STAGE 1",
+        "KEEP RIGHT HAND ON BLUE PAD\nUNTIL YOUR PARTNER LANDS\nTHEN MEET AT THE GREEN DOCK",
+        "STAGE 3",
+        "TEAM EXIT\nMEET YOUR HUMAN OR BOT PARTNER",
+        "SHARED CHECKPOINT\nSWAP HOLD AND LAUNCH ROLES",
+        "OFFLINE",
+        "STAGE 2",
+        "P1 SWIPE\nTO RESUME",
+        "PARTNER / RECOVERY",
+        "HOLD ROLE",
+        "HOLD ROLE",
+        "SOLO + BOT\nPARTNER\nWAIT FOR PLAYER",
+        "FLICK RIGHT HAND AT LIT SOCKET\nPULL BACK MORE THAN 27 CM\nLAND ON THE GREEN DOCK",
+        "P2 SWIPE\nTO RESUME",
+        "LAUNCH ROLE",
+        "KEEP RIGHT HAND ON BLUE PAD\nUNTIL PARTNER REACHES GREEN DOCK\nTHEN JOIN YOUR PARTNER",
+        "SOLO + BOT OR TWO PLAYERS\nENTER THE MARKED START AREA\nFOLLOW YOUR ROLE AND BOT",
+        "STAGE 2",
+        "OFFLINE",
+        "STAGE 1",
+        "OFFLINE",
+        "TEAM\nRESTART",
+        "FLICK RIGHT HAND AT LIT SOCKET\nPULL BACK MORE THAN 27 CM\nWAIT FOR YOUR PARTNER AT THE DOCK",
+        "SOLO: BOT JOINS AFTER 1.5 SECONDS\nSWIPE YOUR PANEL TO RESUME\nREAL PARTNER REPLACES BOT",
+        "OFFLINE",
+        "SOLO + BOT OR TWO PLAYERS",
+        "SHARED CHECKPOINT\nSWAP HOLD AND LAUNCH ROLES",
+        "EXIT",
+        "LAUNCH ROLE",
+        "HOLD ROLE"
+      ],
+      "companion_character_size": 0.41999998688697815,
+      "companion_renderers": {
+        "CompanionBody": {
+          "enabled": false,
+          "materials": [
+            "PracticeCompanionCyan"
+          ]
+        },
+        "CompanionLeftHand": {
+          "enabled": false,
+          "materials": [
+            "PracticeCompanionCyan"
+          ]
+        },
+        "CompanionRightHand": {
+          "enabled": false,
+          "materials": [
+            "PracticeCompanionCyan"
+          ]
+        },
+        "CompanionStatus": {
+          "enabled": false,
+          "materials": [
+            "PracticeCompanionDepthFont"
+          ]
+        }
+      }
+    },
+    "PlungerPort_android": {
+      "bytes": 120325,
+      "sha256": "10ecce293fd732946c9e27bb4c0cedc261b14667c61abbfda73d3c9396cc21c2",
+      "objects": [
+        "AccessDoorPlaceholder",
+        "AimMarker",
+        "Anchor_0",
+        "Anchor_1",
+        "Anchor_2",
+        "Anchor_3",
+        "Anchor_4",
+        "Background",
+        "CompanionBody",
+        "CompanionLeftHand",
+        "CompanionRightHand",
+        "CompanionStatus",
+        "CoopCheckpointHeader18",
+        "CoopCheckpointHeader34",
+        "CoopCheckpointLabel18",
+        "CoopCheckpointLabel34",
+        "CoopDock",
+        "CoopEntrySummary",
+        "CoopHoldPad",
+        "CoopHoldReminder18",
+        "CoopHoldReminder34",
+        "CoopLaunchReminder18",
+        "CoopLaunchReminder34",
+        "CoopPanel1",
+        "CoopPanel2",
+        "CoopPanelLabel1",
+        "CoopPanelLabel2",
+        "CoopSocketCue",
+        "CoopStatusBacking",
+        "CourseFloor",
+        "Entry",
+        "EntryArrows",
+        "EntryInstruction",
+        "EntryStatusBacking",
+        "Exit",
+        "ExitCrossBoundary",
+        "ExitHeader",
+        "ExitSideBoundary",
+        "FixedSocket",
+        "GoalPad",
+        "GoalSignBacking",
+        "GoalTutorial",
+        "GoalZoneInstruction",
+        "HandPanel",
+        "HandPanelLabel",
+        "Instruction",
+        "MaintenanceTunnel",
+        "MapRoot",
+        "PlungerCoopArt",
+        "PlungerLaunchArt",
+        "PlungerPortContent",
+        "PlungerScenery",
+        "PlungerStatus",
+        "PlungerSurroundings",
+        "PlungerTrim",
+        "PortOrigin",
+        "PracticeCompanion",
+        "RecoveryTutorial",
+        "RightHandTutorial",
+        "Service bay 01",
+        "Service bay 02",
+        "Service bay 03",
+        "Service bay 04",
+        "Service bay 05",
+        "Service bay 06",
+        "SocketNumberFront",
+        "SocketNumberSide",
+        "SocketVisual",
+        "Title"
+      ],
+      "required_fonts": {
+        "CompanionStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopEntrySummary": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopPanelLabel1": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "CoopPanelLabel2": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        },
+        "PlungerStatus": {
+          "fileID": 2,
+          "pathID": 10102,
+          "external": "Library/unity default resources"
+        }
+      },
+      "materials": [
+        "Default-Skybox",
+        "HandPanel",
+        "PlungerAccent",
+        "PlungerArtBackground",
+        "PlungerArtDetail",
+        "PlungerArtShadow",
+        "PlungerCoopDockGreen",
+        "PlungerCoopDormantSocket",
+        "PlungerCoopHoldBlue",
+        "PlungerCoopInk",
+        "PlungerCoopLaunchOrange",
+        "PlungerDepthText",
+        "PlungerGoal",
+        "PlungerGround",
+        "PlungerSignGreen",
+        "PlungerSignInk",
+        "PlungerTunnelVertexColor",
+        "PracticeCompanionCyan",
+        "PracticeCompanionDepthFont"
+      ],
+      "depth_shader": "GUI/Depth Text Shader",
+      "panel_label_scale": 0.019,
+      "socket_colliders": "5 preserved",
+      "serialized_build_target": 13,
+      "embedded_source_matches": [
+        true
+      ],
+      "texts": [
+        "KEEP RIGHT HAND ON BLUE PAD\nUNTIL YOUR PARTNER LANDS\nTHEN MEET AT THE GREEN DOCK",
+        "STAGE 3",
+        "SOLO + BOT OR TWO PLAYERS\nENTER THE MARKED START AREA\nFOLLOW YOUR ROLE AND BOT",
+        "FLICK RIGHT HAND AT LIT SOCKET\nPULL BACK MORE THAN 27 CM\nWAIT FOR YOUR PARTNER AT THE DOCK",
+        "LAUNCH ROLE",
+        "STAGE 1",
+        "KEEP RIGHT HAND ON BLUE PAD\nUNTIL YOUR PARTNER LANDS\nTHEN MEET AT THE GREEN DOCK",
+        "STAGE 3",
+        "TEAM EXIT\nMEET YOUR HUMAN OR BOT PARTNER",
+        "SHARED CHECKPOINT\nSWAP HOLD AND LAUNCH ROLES",
+        "OFFLINE",
+        "STAGE 2",
+        "P1 SWIPE\nTO RESUME",
+        "PARTNER / RECOVERY",
+        "HOLD ROLE",
+        "HOLD ROLE",
+        "SOLO + BOT\nPARTNER\nWAIT FOR PLAYER",
+        "FLICK RIGHT HAND AT LIT SOCKET\nPULL BACK MORE THAN 27 CM\nLAND ON THE GREEN DOCK",
+        "P2 SWIPE\nTO RESUME",
+        "LAUNCH ROLE",
+        "KEEP RIGHT HAND ON BLUE PAD\nUNTIL PARTNER REACHES GREEN DOCK\nTHEN JOIN YOUR PARTNER",
+        "SOLO + BOT OR TWO PLAYERS\nENTER THE MARKED START AREA\nFOLLOW YOUR ROLE AND BOT",
+        "STAGE 2",
+        "OFFLINE",
+        "STAGE 1",
+        "OFFLINE",
+        "TEAM\nRESTART",
+        "FLICK RIGHT HAND AT LIT SOCKET\nPULL BACK MORE THAN 27 CM\nWAIT FOR YOUR PARTNER AT THE DOCK",
+        "SOLO: BOT JOINS AFTER 1.5 SECONDS\nSWIPE YOUR PANEL TO RESUME\nREAL PARTNER REPLACES BOT",
+        "OFFLINE",
+        "SOLO + BOT OR TWO PLAYERS",
+        "SHARED CHECKPOINT\nSWAP HOLD AND LAUNCH ROLES",
+        "EXIT",
+        "LAUNCH ROLE",
+        "HOLD ROLE"
+      ],
+      "companion_character_size": 0.41999998688697815,
+      "companion_renderers": {
+        "CompanionBody": {
+          "enabled": false,
+          "materials": [
+            "PracticeCompanionCyan"
+          ]
+        },
+        "CompanionLeftHand": {
+          "enabled": false,
+          "materials": [
+            "PracticeCompanionCyan"
+          ]
+        },
+        "CompanionRightHand": {
+          "enabled": false,
+          "materials": [
+            "PracticeCompanionCyan"
+          ]
+        },
+        "CompanionStatus": {
+          "enabled": false,
+          "materials": [
+            "PracticeCompanionDepthFont"
+          ]
+        }
+      }
+    }
+  },
+  "source_files": {
+    "Assets/Port/CompanionCommon.txt": "f21eea21024a20ea407b14ae1f104fb66f44ba34600263e229311d42aa873211",
+    "Assets/Editor/CompanionMarkers.cs": "5e311e29e01a790323adcef624bdd8e3988a9a05f4cdb2f110fe35d7d79daf51",
+    "Assets/Port/MultiplayerCommon.txt": "3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a",
+    "Assets/Port/PlungerBot/PlungerBot.txt": "4cb6398993f761ed8a9d1d114beb95c75726028d0bfe4a6664129c10b2199e40",
+    "Assets/Editor/PlungerBot/PlungerBotRelease.cs": "dba920f894ca33c0b93e37ed72b6237a3ce25beadcf8e8c7fcf6bcedac142a25",
+    "Assets/Editor/PlungerLaunch/PlungerLaunchArt.cs": "1a9bd4dfff51916d29734f0f0f10a09e46909c76581d7e0790a9f32f1422e16c",
+    "Assets/Editor/PlungerLaunch/PlungerCoopArt.cs": "fb0546040d0f68254292c8420d25a3831effc2be5c4044822b1fe060f0749db2",
+    "Assets/Port/ArtModels/PlungerLaunch/MaintenanceTunnel.fbx": "adbcf2e356637a8c247e2e6851a8abbe6e8c2e31c0a92baf819ab0cae6391726",
+    "Assets/Port/ArtModels/PlungerLaunch/FixedSocket.fbx": "0497d21e2600ee566063b0c2ba4547f9e59c89aa53793b6d51c0f92159c58bfc"
+  },
+  "quest_two_devices": "unverified",
+  "maxPlayers": 2,
+  "custom_source_sha256": "8de5ed50172a65805d6a17f32eb080229d4912c516c1f4004259e1d5e388d7f6",
+  "native_build_reports": {
+    "StandaloneWindows64": {
+      "file": "native-StandaloneWindows64.buildreport",
+      "sha256": "2504e1bf5153363a819a750aa131d7f920da5681085ba5a802286e7904c580fe",
+      "summary": {
+        "buildStartTime": {
+          "ticks": 639336837296386857
+        },
+        "buildGUID": {
+          "data[0]": 0,
+          "data[1]": 0,
+          "data[2]": 0,
+          "data[3]": 0
+        },
+        "platformName": "Win64",
+        "platformGroupName": "Standalone",
+        "subtarget": 2,
+        "options": 0,
+        "assetBundleOptions": 0,
+        "outputPath": "C:/Users/USER/Single/PlungerCoopVerify/TempPlungerCoopSDK/Another Axiom/GorillaTagCustomMapExample",
+        "crc": 3857327716,
+        "totalSize": 99897,
+        "totalTimeTicks": 29294579,
+        "totalErrors": 0,
+        "totalWarnings": 0,
+        "buildType": 2,
+        "buildResult": 1,
+        "multiProcessEnabled": false
+      },
+      "public_api_report": {
+        "platform": "StandaloneWindows64",
+        "result": "Succeeded",
+        "errors": 0,
+        "warnings": 0,
+        "bytes": 99897
+      },
+      "serialized_build_target": 19,
+      "interpretation": "Native Win64/Standalone maps to public StandaloneWindows64 and serialized BuildTarget19. Android maps to BuildTarget13. BuildResult.Succeeded is numeric1."
+    },
+    "Android": {
+      "file": "native-Android.buildreport",
+      "sha256": "f30f8ce3c5f6a1bfc083066a4e89e3c7acd3f63e8333d46047c933aba00beb23",
+      "summary": {
+        "buildStartTime": {
+          "ticks": 639336837325987384
+        },
+        "buildGUID": {
+          "data[0]": 0,
+          "data[1]": 0,
+          "data[2]": 0,
+          "data[3]": 0
+        },
+        "platformName": "Android",
+        "platformGroupName": "Android",
+        "subtarget": 0,
+        "options": 0,
+        "assetBundleOptions": 0,
+        "outputPath": "C:/Users/USER/Single/PlungerCoopVerify/TempPlungerCoopSDK/Another Axiom/GorillaTagCustomMapExample",
+        "crc": 4167588166,
+        "totalSize": 122810,
+        "totalTimeTicks": 133725366,
+        "totalErrors": 0,
+        "totalWarnings": 0,
+        "buildType": 2,
+        "buildResult": 1,
+        "multiProcessEnabled": false
+      },
+      "public_api_report": {
+        "platform": "Android",
+        "result": "Succeeded",
+        "errors": 0,
+        "warnings": 0,
+        "bytes": 122810
+      },
+      "serialized_build_target": 13,
+      "interpretation": "Native Win64/Standalone maps to public StandaloneWindows64 and serialized BuildTarget19. Android maps to BuildTarget13. BuildResult.Succeeded is numeric1."
+    }
+  },
+  "sdk_validation_messages": 0,
+  "sdk_export_log": {
+    "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Reports\\Plunger\\bot-sdk-export.log",
+    "sha256": "15f0b84b96469b7d1ad5b428c492f891a4af2322716b3c929f6ad0fda9788c27",
+    "build_finished_failure_lines": 2,
+    "interpretation": "SDK console summaries differ from both persisted native reports and public API reports. Both native reports have buildResult1, zero errors and zero warnings."
+  }
+}

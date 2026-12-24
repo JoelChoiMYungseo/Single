@@ -1,0 +1,74 @@
+{
+  "version": "2.1.0-bot-qa",
+  "readiness": "local-package-ready",
+  "release_ready": true,
+  "maxPlayers": 2,
+  "custom_mode": 7,
+  "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Echo-2.1.0-bot-qa\\EchoPort.zip",
+  "bytes": 456802,
+  "sha256": "5be4c05e4d9815f5ba3311389bc906221cf406f026fc6d2b5060d43af6071652",
+  "source_sha256": "17fad85a15d51e180c9380ac8664db1996dd7ee751cc3173329dba9b370b2457",
+  "input_sha256": {
+    "Assets/Port/HandHit.txt": "7d1409cbd257660f00154eb3a2142ebf3d8e26c4e50d7a6b57fe8d622658aa6c",
+    "Assets/Port/MultiplayerCommon.txt": "3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a",
+    "Assets/Port/EchoBot/EchoBotRun.txt": "353f723c5b14c49c18d9d976732f078e04e7aa8f67fe5b14c0db5e55342e190e",
+    "Assets/Editor/EchoBot/EchoBotRelease.cs": "d10d02a5e820414716c26c9cb38dec3eb77071b5762b3ddba2f15d6580229eb7",
+    "Assets/Editor/EchoEscapeArt.cs": "075dbec6da1d22e425c5b11f0b0f97b528ac60b488cca11fac96bfd1af63d8e3",
+    "Assets/Editor/EchoDuoArt.cs": "ea823ee39585bc8bb22f14d9f499594d1491476dabf6a2c883b960964a8e7420",
+    "Assets/Port/CompanionCommon.txt": "f21eea21024a20ea407b14ae1f104fb66f44ba34600263e229311d42aa873211",
+    "Assets/Port/EchoBot/EchoBotDriver.txt": "c5714022fed2a7e11f84d52c959a819883fd9c2c1002a407f078e1e1f9db7f71",
+    "Assets/Editor/CompanionMarkers.cs": "5e311e29e01a790323adcef624bdd8e3988a9a05f4cdb2f110fe35d7d79daf51"
+  },
+  "art_sha256": {
+    "Assets/Editor/EchoDuoArt.cs": "ea823ee39585bc8bb22f14d9f499594d1491476dabf6a2c883b960964a8e7420",
+    "Assets/Editor/EchoEscapeArt.cs": "075dbec6da1d22e425c5b11f0b0f97b528ac60b488cca11fac96bfd1af63d8e3",
+    "Assets/Port/EchoEscape/InstructionBacking.mat": "c7509053e4d38e9f0c01e756f6088f739d011beb54cc4260aa95f2e9cb0ed17b",
+    "Assets/Port/EchoEscape/InstructionBacking.mat.meta": "769fffefe98575bb8adba8f7d46de045c7bc9aa9e67481a02be268daada3174d",
+    "Assets/Port/EchoEscape/DuoBoard.mat": "08a39d3a4c9cbb3d5fdb2a2d3325601590e4a06b743265436801324825e5b9f0",
+    "Assets/Port/EchoEscape/DuoBoard.mat.meta": "7b0e112143188349cabda18d27dde4679049a998b496c8df291312ccf9118799",
+    "Assets/Port/EchoEscape/DuoCallerCyan.mat": "b4ced2ac4a6b63274ce073120190f5c704dd774c62938f7b341092b6860ebcbe",
+    "Assets/Port/EchoEscape/DuoCallerCyan.mat.meta": "ded3393d338d33354f3583725eab9b20a0f0eb6e6ae17780a83ceb7b2ffc5949",
+    "Assets/Port/EchoEscape/DuoRunnerAmber.mat": "e3dc54a28ec175463ab89566731dbbc2e20cca9cf304a5a96ad3f1f60659b1f8",
+    "Assets/Port/EchoEscape/DuoRunnerAmber.mat.meta": "40199b9300b390748190d048d26ba67b936ea9bb0c1a57be1c22bc3dc6b079ae",
+    "Assets/Port/EchoEscape/DuoCallerRing.asset": "70f45fb3098954474224acad6ed1b5b9e9d86db3cb1e105522ba73dbebdc62d3",
+    "Assets/Port/EchoEscape/DuoCallerRing.asset.meta": "a2ba0b1bdc1025ae4065233d60c9d479a787f253c6ddce6fe9cdd70d4e1fa7e7",
+    "Assets/Port/EchoEscape/EchoDuoDepthText.mat": "f3769745a804ad31b59bad90e9e0ad5c6d1387e20366aa6e7398b00342718117",
+    "Assets/Port/EchoEscape/EchoDuoDepthText.mat.meta": "2d1e13d19937a5067c03b8ab9e443c4be51f1a1056b33c871e086ba2cabd5eeb"
+  },
+  "checks": {
+    "sdk_validation_messages": 0,
+    "export_exit": 0,
+    "packaged_input_tests": 9,
+    "official_luau_compile_exit": 0,
+    "exact_source_both_bundles": true,
+    "companion_markers": "companion-audit.json",
+    "platform_build_reports": [
+      {
+        "file": "windows-build-report.json",
+        "platform": "StandaloneWindows64",
+        "result": "Succeeded",
+        "errors": 0,
+        "warnings": 0,
+        "bytes": 214893
+      },
+      {
+        "file": "android-build-report.json",
+        "platform": "Android",
+        "result": "Succeeded",
+        "errors": 0,
+        "warnings": 0,
+        "bytes": 233442
+      }
+    ]
+  },
+  "quest_two_headsets_verified": false,
+  "external_upload_performed": false,
+  "unity_processes_exited": true,
+  "build_log_note": "Windows line1029 and Android line1440 say Build Finished Result Failure. Actual GetLatestReport after each SDK build returns Succeeded/errors0/warnings0, separately inspected with exit0.",
+  "evidence": {
+    "sdk": "Reports/Echo/bot-sdk-export-2.1.0.log",
+    "reports": "Reports/Echo/bot-build-report-2.1.0.log",
+    "tests": "Reports/Echo/bot-packaged-tests.log",
+    "compile": "Reports/Echo/bot-packaged-compile.log"
+  }
+}

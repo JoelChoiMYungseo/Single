@@ -1,0 +1,54 @@
+{
+  "game": "Survivor Arena",
+  "version": "2.1.0-bot-qa",
+  "status": "release-ready-local",
+  "local_package_ready": true,
+  "maxPlayers": 2,
+  "custom_game_mode": 7,
+  "zip": {
+    "path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Survivor-2.1.0-bot-qa\\SurvivorPort.zip",
+    "bytes": 1561611,
+    "sha256": "6cfa08df830a62f9597890bb2dc6b71aa871ebff290f3b32f43fb641ec30afe3"
+  },
+  "custom_source_sha256": "08950f84bf1ef144a712d4a226ba28d79d978f272b3f450fd0747edd280af088",
+  "art_source_sha256": "f57314733744fb62ad6392810e44b8809d4b2661ed5d0b127b2b8e2abb74a6a7",
+  "platform_build_reports": {
+    "windows": {
+      "result": "Succeeded",
+      "errors": 0,
+      "warnings": 0,
+      "platform": "StandaloneWindows64",
+      "size": 697736,
+      "passed": true
+    },
+    "android": {
+      "result": "Succeeded",
+      "errors": 0,
+      "warnings": 0,
+      "platform": "Android",
+      "size": 854503,
+      "passed": true
+    }
+  },
+  "checks": {
+    "packaged_input_tests": 8,
+    "official_luau_compile_exit": 0,
+    "sdk_validation_messages": 0,
+    "unity_export_exit": 0,
+    "zip_crc": true,
+    "exact_source": true,
+    "companion_font_depth_atlas_size42_hidden_collision_free": true,
+    "original_2_0_zip_unchanged": true
+  },
+  "evidence": [
+    "package-audit.json",
+    "companion-audit.json",
+    "build-report-windows.json",
+    "build-report-android.json",
+    "Reports/Survivor/Bot/packaged-tests.log",
+    "Reports/Survivor/Bot/sdk-export.log",
+    "Reports/Survivor/Bot/build-inputs.json"
+  ],
+  "quest_two_headset_verified": false,
+  "external_uploaded": false
+}
