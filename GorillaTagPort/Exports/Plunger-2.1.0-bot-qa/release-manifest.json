@@ -4,16 +4,16 @@
   "release_ready": true,
   "scope": "local bot-enabled cooperative package",
   "package_path": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Plunger-2.1.0-bot-qa\\PlungerPort.zip",
-  "bytes": 231637,
-  "sha256": "26ce744666acbc6622b47ff54a1d0e857443cc3ab4b9850db5058d8655f635df",
+  "bytes": 231808,
+  "sha256": "726d573e3ba07ec1c3e54bf8199beb49aba55ba5361870abc09e6e3cdd35a670",
   "maxPlayers": 2,
   "defaultGameMode": 7,
-  "custom_source_sha256": "8de5ed50172a65805d6a17f32eb080229d4912c516c1f4004259e1d5e388d7f6",
+  "custom_source_sha256": "48a772c6ab22700f8ed70804b39cdf3bc0ce1a72b3eb35c4b5e3afcbcb2a2bf2",
   "source_hashes": {
     "Assets/Port/CompanionCommon.txt": "f21eea21024a20ea407b14ae1f104fb66f44ba34600263e229311d42aa873211",
     "Assets/Editor/CompanionMarkers.cs": "5e311e29e01a790323adcef624bdd8e3988a9a05f4cdb2f110fe35d7d79daf51",
     "Assets/Port/MultiplayerCommon.txt": "3bcdc95db0f7c23ddfa91883338623c096e62756b9b9dda6d9d03bdc087abe9a",
-    "Assets/Port/PlungerBot/PlungerBot.txt": "4cb6398993f761ed8a9d1d114beb95c75726028d0bfe4a6664129c10b2199e40",
+    "Assets/Port/PlungerBot/PlungerBot.txt": "40d21d98f4f22b5ca39fb8b841c87fa867cc2405d518bad721392c34f078073d",
     "Assets/Editor/PlungerBot/PlungerBotRelease.cs": "dba920f894ca33c0b93e37ed72b6237a3ce25beadcf8e8c7fcf6bcedac142a25",
     "Assets/Editor/PlungerLaunch/PlungerLaunchArt.cs": "1a9bd4dfff51916d29734f0f0f10a09e46909c76581d7e0790a9f32f1422e16c",
     "Assets/Editor/PlungerLaunch/PlungerCoopArt.cs": "fb0546040d0f68254292c8420d25a3831effc2be5c4044822b1fe060f0749db2",
@@ -29,23 +29,25 @@
   "validation": {
     "sdk_messages": 0,
     "sdk_exit": 0,
-    "packaged_input_tests": 7,
+    "packaged_input_tests": 8,
     "official_luau": "PASS",
     "both_native_reports": "result1/errors0/warnings0",
     "companion_markers": "PASS 4 hidden/no collider/positive/font/depth/atlas/characterSize.42",
     "exact_bundle_and_package_source": "PASS",
-    "new_solo_bot_tutorial": "PASS"
+    "new_solo_bot_tutorial": "PASS",
+    "human_wrist_down_back": "PASS actual quaternion mock, before FAIL after PASS"
   },
   "platforms": {
     "PlungerPort_win64": {
-      "bytes": 97412,
-      "sha256": "ee001219daa3130d86f4c30c2d3023513aa637122a3e3a0329c4e5e21863fbf8"
+      "bytes": 97457,
+      "sha256": "9b5736dafb6063ef72611f9fc36501abeb766e29b2b6de464c023467c31cbab8"
     },
     "PlungerPort_android": {
-      "bytes": 120325,
-      "sha256": "10ecce293fd732946c9e27bb4c0cedc261b14667c61abbfda73d3c9396cc21c2"
+      "bytes": 120435,
+      "sha256": "5344fd3068e0b3d28b9fa9413b6f18c60ff99c1d6d257bf2bb8c9d416d0564dd"
     }
   },
   "quest_two_devices": "unverified",
-  "external_upload": "coordinator pending"
+  "external_upload": "coordinator pending",
+  "revision_note": "Independent bot +Z quaternion; down/back regression before FAIL, after PASS"
 }

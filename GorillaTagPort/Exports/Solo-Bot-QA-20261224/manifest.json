@@ -139,9 +139,9 @@
       "game": "Plunger",
       "version": "2.1.0-bot-qa",
       "zip": "PlungerPort.zip",
-      "bytes": 231637,
-      "sha256": "26ce744666acbc6622b47ff54a1d0e857443cc3ab4b9850db5058d8655f635df",
-      "source_sha256": "28791fd08222e38e7e4eef66d4753f9d4fa7bf462255f9c6af260133a49e5363",
+      "bytes": 231808,
+      "sha256": "726d573e3ba07ec1c3e54bf8199beb49aba55ba5361870abc09e6e3cdd35a670",
+      "source_sha256": "b2d75d5f4e6fa22a05ced14e9dabcf402bcc828a801f7d71d3e5cea853070434",
       "source_export_directory": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Plunger-2.1.0-bot-qa",
       "maxPlayers": 2,
       "mode": 7,
@@ -149,7 +149,7 @@
       "uploaded": false,
       "quest_verified": false,
       "local_package_ready": true,
-      "input_tests": 7,
+      "input_tests": 8,
       "input_tests_exit": 0,
       "official_compile_exit": 0,
       "companion_bundle_audit": true
@@ -193,7 +193,7 @@
       "companion_bundle_audit": true
     }
   ],
-  "total_input_tests": 65,
+  "total_input_tests": 66,
   "common_companion_tests": 5,
   "official_compiles": 10,
   "companion_bundle_audits": 10,

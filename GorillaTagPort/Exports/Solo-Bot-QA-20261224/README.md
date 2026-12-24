@@ -30,7 +30,7 @@ Cart의 봇 주행은 경로를 이동하는 연습 actor/화물 표시다. 공�
 
 ## 검증 결과와 한계
 
-- 총괄이 실제 최종 ZIP 추출 코드로 동료 봇+기존2인 회귀65검사, 공식Luau컴파일10개를 재실행해PASS했다. 공통동료5개 SDK mock검사도PASS했다.
+- 총괄이 실제 최종 ZIP 추출 코드로 동료 봇+기존2인 회귀66검사, 공식Luau컴파일10개를 재실행해PASS했다. 공통동료5개 SDK mock검사도PASS했다.
 - 실제 Windows/Android 번들10쌍의 원문·정원2/CUSTOM·동료4marker·초기숨김·충돌0·양수scale·폰트/실glyphatlas/깊이LEqual·ZWriteOff·characterSize.42를 감사했다. 각 맵 별도 native보고서/SDK 로그 판독 범위는 Evidence/각게임/README.md에 보존했다.
 - 공통동료의 실제Unity6000.1.9f1 렌더·반복생성검사PASS. 글자최대폭2.38m/3줄, 콜라이더0, 4개초기숨김렌더러.
 - 기존 비공개시험판10ZIP의 해시가 그대로임을 확인했다. 새로 고친 Fighting 권한이양/봇슬롯 회귀도 최종파일에서 검사했다.

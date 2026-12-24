@@ -1,10 +1,10 @@
 {
   "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Solo-Bot-QA-20261224\\PlungerPort.zip",
-  "bytes": 231637,
-  "sha256": "26ce744666acbc6622b47ff54a1d0e857443cc3ab4b9850db5058d8655f635df",
+  "bytes": 231808,
+  "sha256": "726d573e3ba07ec1c3e54bf8199beb49aba55ba5361870abc09e6e3cdd35a670",
   "platforms": {
     "PlungerPort_win64": {
-      "bundle_sha256": "ee001219daa3130d86f4c30c2d3023513aa637122a3e3a0329c4e5e21863fbf8",
+      "bundle_sha256": "9b5736dafb6063ef72611f9fc36501abeb766e29b2b6de464c023467c31cbab8",
       "markers": [
         "CompanionBody",
         "CompanionLeftHand",
@@ -25,7 +25,7 @@
       "package_script_matches_bundle": true
     },
     "PlungerPort_android": {
-      "bundle_sha256": "10ecce293fd732946c9e27bb4c0cedc261b14667c61abbfda73d3c9396cc21c2",
+      "bundle_sha256": "5344fd3068e0b3d28b9fa9413b6f18c60ff99c1d6d257bf2bb8c9d416d0564dd",
       "markers": [
         "CompanionBody",
         "CompanionLeftHand",

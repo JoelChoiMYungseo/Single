@@ -586,3 +586,4 @@ Fighting 봇판 FINAL. Exports/Fighting-1.6.0-bot-qa/FightingPort.zip 606241B / 
 
 ### 2026-12-24 동료 봇10종 로컬 패키지 마감
 실제한사람손몸으로상대역할봇과전구간/교대/replay,정지·추적소실/실제2인전환·권한이양/기존2인회귀를각전용SDKmock으로구현했다. 총괄최종ZIP65입력+공통5검사/컴파일10개/실양번들동료4marker·font/depth/atlas/.42/hidden·collider0감사10개PASS. pinnedUnity SDK/WindowsAndroid 및개별보고서범위보존. 기존ZIP해시불변. 신규 Exports/Solo-Bot-QA-20261224/README.md와manifest.json/Reports/SoloBotQA-20261224/STATUS.md가현재기준. 실제Quest단독/두기기간플레이와외부업로드는미실행으로구분한다.
+Plunger bot wrist fix: independent Quat.fromDirection(+Z) in BotAdapter/generated source. Rotation-aware down/back regression failed before and passed after. Final ZIP extracted 8 tests/Luau/SDK/both bundle audits/native reports PASS. 231808B SHA256 726d573e3ba07ec1c3e54bf8199beb49aba55ba5361870abc09e6e3cdd35a670. Own Unity0, slot returned; Quest unverified.

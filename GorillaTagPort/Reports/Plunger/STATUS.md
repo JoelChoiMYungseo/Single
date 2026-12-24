@@ -4,10 +4,10 @@
 
 2.1.0-bot-qa 로컬 패키지 준비 완료. 총괄 배정 슬롯에서 최신 CompanionCommon/CompanionMarkers(.42)/봇 안내를 동기화하고 Unity6000.1.9f1 SDK Validation 0메시지, Windows/Android export exit0을 확인했다. 자기 Unity는 종료했다.
 
-- ZIP — C:/Users/USER/Single/GorillaTagPort/Exports/Plunger-2.1.0-bot-qa/PlungerPort.zip, 231637B.
-- SHA256 — 26ce744666acbc6622b47ff54a1d0e857443cc3ab4b9850db5058d8655f635df.
-- 정확 CUSTOM 원문 SHA256 — 8de5ed50172a65805d6a17f32eb080229d4912c516c1f4004259e1d5e388d7f6.
-- 최종 ZIP 추출 코드 입력 7테스트 및 공식 Luau PASS. 기존 사람 2인 회귀와 한 사람의 양 역할·3구간·replay·정지/추적 소실·실제 사람↔봇·권한자 이탈복귀를 포함한다.
+- ZIP — C:/Users/USER/Single/GorillaTagPort/Exports/Plunger-2.1.0-bot-qa/PlungerPort.zip, 231808B.
+- SHA256 — 726d573e3ba07ec1c3e54bf8199beb49aba55ba5361870abc09e6e3cdd35a670.
+- 정확 CUSTOM 원문 SHA256 — 48a772c6ab22700f8ed70804b39cdf3bc0ce1a72b3eb35c4b5e3afcbcb2a2bf2.
+- 최종 ZIP 추출 코드 입력 8테스트 및 공식 Luau PASS. 기존 사람 2인 회귀와 한 사람의 양 역할·3구간·replay·정지/추적 소실·실제 사람↔봇·권한자 이탈복귀를 포함한다.
 - 양 번들 정확 원문/maxPlayers2/CUSTOM7/새 안내/필수 객체 및 4 동료 marker 초기 hidden/collider0/positive/font/depth/실atlas/characterSize.42 감사를 통과했다. 두 native 플랫폼 보고서는 result1/errors0/warnings0 및 공개 API Succeeded다. SDK 로그 표기 차이는 README/감사 JSON에 기록했다.
 - 근거 — 새 출력 폴더 README.md/package-audit.json/companion-marker-audit.json/release-manifest.json/packaged-input-tests.txt/luau-compile.txt/양 native report. bot-sdk-export.log에 SDK 실행 기록이 있다.
 - 실제 Quest 두 대 검증과 외부 업로드는 미실시다. 기존 협동 ZIP은 보존했고 공통 Net·아트 Apply·다른 게임 소스를 수정하지 않았다. 아래 READY_REPORT는 이번 최종 실행 전 기록이다.
@@ -90,3 +90,8 @@ Quest 두 대에서 CUSTOM으로 입장하여 동시에 다른 소켓을 조준�
 ### 봇판 마지막 안내 보완
 
 전용 PlungerBotRelease에서 입구·상태판·고정 복구/출구를 SOLO + BOT OR TWO PLAYERS, 1.5초 합류, 역할교대, 실제 파트너 교체 및 사람 패널 안내로 갱신했다. 기존 아트 Apply는 수정하지 않았다. 런타임 첫 대기 안내도 동일 계약이며 7종 회귀/공식 Luau를 다시 통과했다. 감사기는 양 bundle의 새 안내 전체, CompanionStatus 명시적 font·depth material·characterSize .42, 몸통/양손/상태 4 renderer 초기 hidden, 양수 scale과 모든 collider 타입 부재를 확인한다. 이 bundle 검사는 SDK 슬롯 후 실제 출력물에서 실행해야 한다. READY_REPORT를 총괄에 갱신했고 Unity는 시작하지 않았다.
+
+
+## Independent bot wrist fix
+
+Human wrist down/back failed before the fix with an actual quaternion rotation mock. BotAdapter and generated source now use Quat.fromDirection(Vec3.new(0,0,1)). New regression plus seven existing tests and all eight tests on the final ZIP source passed. SDK re-export exit0, exact code, both bundles, companion markers and native reports passed. Before/after evidence is Reports/Plunger/bot-wrist-before.txt and bot-wrist-after.txt. Quest hardware remains unverified.

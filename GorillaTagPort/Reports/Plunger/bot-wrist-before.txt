@@ -1,0 +1,31 @@
+test_authority_departure_and_return (__main__.BotTests.test_authority_departure_and_return) ... ok
+test_human_roles_three_stages_and_replay (__main__.BotTests.test_human_roles_three_stages_and_replay) ... ok
+test_idle_tracking_and_real_handover (__main__.BotTests.test_idle_tracking_and_real_handover) ... ok
+test_keeper_wrist_down_and_back_does_not_steer_bot (__main__.BotTests.test_keeper_wrist_down_and_back_does_not_steer_bot) ... 
+  test_keeper_wrist_down_and_back_does_not_steer_bot (__main__.BotTests.test_keeper_wrist_down_and_back_does_not_steer_bot) (direction=(0, -1, 0)) ... FAIL
+  test_keeper_wrist_down_and_back_does_not_steer_bot (__main__.BotTests.test_keeper_wrist_down_and_back_does_not_steer_bot) (direction=(0, 0, -1)) ... FAIL
+test_three_joint_checkpoints_role_swap_and_joint_restart (test_plunger_coop.CoopTests.test_three_joint_checkpoints_role_swap_and_joint_restart) ... ok
+test_holder_release_failure_and_both_swipe_recovery (test_plunger_coop.CoopTests.test_holder_release_failure_and_both_swipe_recovery) ... ok
+test_duplicate_reverse_signal_loss_and_old_round_packets (test_plunger_coop.CoopTests.test_duplicate_reverse_signal_loss_and_old_round_packets) ... ok
+test_late_launch_and_tracking_interruption (test_plunger_coop.CoopTests.test_late_launch_and_tracking_interruption) ... ok
+
+======================================================================
+FAIL: test_keeper_wrist_down_and_back_does_not_steer_bot (__main__.BotTests.test_keeper_wrist_down_and_back_does_not_steer_bot) (direction=(0, -1, 0))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\Single\GorillaTagPort\Tests\test_plunger_bot.py", line 43, in test_keeper_wrist_down_and_back_does_not_steer_bot
+    self.assertEqual(c.api.read().shot,1,c.logs[-8:])
+AssertionError: 0 != 1 : ['[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence', '[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence', '[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence', '[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence', '[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence', '[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence', '[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence', '[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence']
+
+======================================================================
+FAIL: test_keeper_wrist_down_and_back_does_not_steer_bot (__main__.BotTests.test_keeper_wrist_down_and_back_does_not_steer_bot) (direction=(0, 0, -1))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\Single\GorillaTagPort\Tests\test_plunger_bot.py", line 43, in test_keeper_wrist_down_and_back_does_not_steer_bot
+    self.assertEqual(c.api.read().shot,1,c.logs[-8:])
+AssertionError: 0 != 1 : ['[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence', '[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence', '[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence', '[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence', '[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence', '[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence', '[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence', '[PLUNGER COOP] 2.1.0-bot-qa INPUT_REJECT hold_or_launch_evidence']
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.781s
+
+FAILED (failures=2)

@@ -73,12 +73,12 @@
     {
       "game": "Plunger",
       "zip": "C:\\Users\\USER\\Single\\GorillaTagPort\\Exports\\Solo-Bot-QA-20261224\\PlungerPort.zip",
-      "sha256": "26ce744666acbc6622b47ff54a1d0e857443cc3ab4b9850db5058d8655f635df",
+      "sha256": "726d573e3ba07ec1c3e54bf8199beb49aba55ba5361870abc09e6e3cdd35a670",
       "input_tests_exit": 0,
       "compile_exit": 0,
       "zip_unchanged": true,
       "crc_pass": true,
-      "input_tests": 7
+      "input_tests": 8
     },
     {
       "game": "Squishy",
@@ -102,6 +102,6 @@
     }
   ],
   "all_passed": true,
-  "total_input_tests": 65,
+  "total_input_tests": 66,
   "scope": "ZIP code in SDK mocks, not physical Quest play"
 }

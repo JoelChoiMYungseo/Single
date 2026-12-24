@@ -10,7 +10,38 @@ def bot_source():
         ('Assets/Port/MultiplayerCommon.txt','Assets/Port/CompanionCommon.txt','Assets/Port/PlungerBot/PlungerBot.txt'))
 fixture.source=bot_source
 
+original_client_init=fixture.Client.__init__
+def rotated_client_init(self,*args,**kwargs):
+    original_client_init(self,*args,**kwargs)
+    self.lua.execute('''
+    Quat={fromDirection=function(d)
+        local n=d:getSafeNormal()
+        if n.z<-.99999 then return {x=0,y=1,z=0,w=0} end
+        local w=math.sqrt((1+n.z)*2)
+        return {x=-n.y/w,y=n.x/w,z=0,w=w/2}
+    end}
+    Vec3.rotate=function(v,q)
+        if not q.w then return v end
+        local tx=2*(q.y*v.z-q.z*v.y)
+        local ty=2*(q.z*v.x-q.x*v.z)
+        local tz=2*(q.x*v.y-q.y*v.x)
+        return Vec3.new(v.x+q.w*tx+q.y*tz-q.z*ty,
+            v.y+q.w*ty+q.z*tx-q.x*tz,v.z+q.w*tz+q.x*ty-q.y*tx)
+    end
+    ''')
+fixture.Client.__init__=rotated_client_init
+
 class BotTests(unittest.TestCase):
+    def test_keeper_wrist_down_and_back_does_not_steer_bot(self):
+        for direction in ((0,-1,0),(0,0,-1)):
+            with self.subTest(direction=direction):
+                room=fixture.Room((1,));c=room.client(1);room.step(220)
+                c.body(0,1.2,3);room.step(100)
+                c.g.LocalPlayer.rightHandRotation=c.g.Quat.fromDirection(c.g.Vec3.new(*direction))
+                c.body(1.3,1.2,9.2);c.hand(1.5,1.3,9.2)
+                room.step(250)
+                self.assertEqual(c.api.read().shot,1,c.logs[-8:])
+                self.assertEqual(c.api.read().phase,4)
     def test_authority_departure_and_return(self):
         room=fixture.Room();room.start();room.section()
         room.active.remove(1);room.step(250)

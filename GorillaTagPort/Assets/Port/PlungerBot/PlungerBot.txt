@@ -235,7 +235,7 @@ local botStep,botStage,botPhase,botAge=0,-1,-1,0
 botTick=function(dt)
     if not companion.active then return end
     local bot=companion.actor
-    bot.rightHandRotation=LocalPlayer.rightHandRotation
+    bot.rightHandRotation=Quat.fromDirection(Vec3.new(0,0,1))
     if botStage~=game.stage or botPhase~=game.phase then
         botStep=0;botAge=0;botStage=game.stage;botPhase=game.phase
     end

@@ -1,0 +1,13 @@
+test_authority_departure_and_return (__main__.BotTests.test_authority_departure_and_return) ... ok
+test_human_roles_three_stages_and_replay (__main__.BotTests.test_human_roles_three_stages_and_replay) ... ok
+test_idle_tracking_and_real_handover (__main__.BotTests.test_idle_tracking_and_real_handover) ... ok
+test_keeper_wrist_down_and_back_does_not_steer_bot (__main__.BotTests.test_keeper_wrist_down_and_back_does_not_steer_bot) ... ok
+test_three_joint_checkpoints_role_swap_and_joint_restart (test_plunger_coop.CoopTests.test_three_joint_checkpoints_role_swap_and_joint_restart) ... ok
+test_holder_release_failure_and_both_swipe_recovery (test_plunger_coop.CoopTests.test_holder_release_failure_and_both_swipe_recovery) ... ok
+test_duplicate_reverse_signal_loss_and_old_round_packets (test_plunger_coop.CoopTests.test_duplicate_reverse_signal_loss_and_old_round_packets) ... ok
+test_late_launch_and_tracking_interruption (test_plunger_coop.CoopTests.test_late_launch_and_tracking_interruption) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.754s
+
+OK
