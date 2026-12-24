@@ -1,6 +1,6 @@
 {
   "date": "2026-12-24",
-  "status": "all 10 local companion bot QA packages ready",
+  "status": "all 10 bot QA packages uploaded to existing private maps; current versions verified",
   "games": [
     {
       "game": "Samurai",
@@ -13,13 +13,16 @@
       "maxPlayers": 2,
       "mode": 7,
       "companion_bot": true,
-      "uploaded": false,
+      "uploaded": true,
       "quest_verified": false,
       "local_package_ready": true,
       "input_tests": 10,
       "input_tests_exit": 0,
       "official_compile_exit": 0,
-      "companion_bundle_audit": true
+      "companion_bundle_audit": true,
+      "visibility": "Private",
+      "remote_file_id": 8660051,
+      "page_version_verified": true
     },
     {
       "game": "Tower",
@@ -32,13 +35,16 @@
       "maxPlayers": 2,
       "mode": 7,
       "companion_bot": true,
-      "uploaded": false,
+      "uploaded": true,
       "quest_verified": false,
       "local_package_ready": true,
       "input_tests": 8,
       "input_tests_exit": 0,
       "official_compile_exit": 0,
-      "companion_bundle_audit": true
+      "companion_bundle_audit": true,
+      "visibility": "Private",
+      "remote_file_id": 8660053,
+      "page_version_verified": true
     },
     {
       "game": "Cart",
@@ -51,13 +57,16 @@
       "maxPlayers": 2,
       "mode": 7,
       "companion_bot": true,
-      "uploaded": false,
+      "uploaded": true,
       "quest_verified": false,
       "local_package_ready": true,
       "input_tests": 4,
       "input_tests_exit": 0,
       "official_compile_exit": 0,
-      "companion_bundle_audit": true
+      "companion_bundle_audit": true,
+      "visibility": "Private",
+      "remote_file_id": 8660054,
+      "page_version_verified": true
     },
     {
       "game": "Magnetic",
@@ -70,13 +79,16 @@
       "maxPlayers": 2,
       "mode": 7,
       "companion_bot": true,
-      "uploaded": false,
+      "uploaded": true,
       "quest_verified": false,
       "local_package_ready": true,
       "input_tests": 4,
       "input_tests_exit": 0,
       "official_compile_exit": 0,
-      "companion_bundle_audit": true
+      "companion_bundle_audit": true,
+      "visibility": "Private",
+      "remote_file_id": 8660058,
+      "page_version_verified": true
     },
     {
       "game": "Survivor",
@@ -89,13 +101,16 @@
       "maxPlayers": 2,
       "mode": 7,
       "companion_bot": true,
-      "uploaded": false,
+      "uploaded": true,
       "quest_verified": false,
       "local_package_ready": true,
       "input_tests": 8,
       "input_tests_exit": 0,
       "official_compile_exit": 0,
-      "companion_bundle_audit": true
+      "companion_bundle_audit": true,
+      "visibility": "Private",
+      "remote_file_id": 8660061,
+      "page_version_verified": true
     },
     {
       "game": "Echo",
@@ -108,13 +123,16 @@
       "maxPlayers": 2,
       "mode": 7,
       "companion_bot": true,
-      "uploaded": false,
+      "uploaded": true,
       "quest_verified": false,
       "local_package_ready": true,
       "input_tests": 9,
       "input_tests_exit": 0,
       "official_compile_exit": 0,
-      "companion_bundle_audit": true
+      "companion_bundle_audit": true,
+      "visibility": "Private",
+      "remote_file_id": 8660063,
+      "page_version_verified": true
     },
     {
       "game": "HoseCleaner",
@@ -127,13 +145,16 @@
       "maxPlayers": 2,
       "mode": 7,
       "companion_bot": true,
-      "uploaded": false,
+      "uploaded": true,
       "quest_verified": false,
       "local_package_ready": true,
       "input_tests": 4,
       "input_tests_exit": 0,
       "official_compile_exit": 0,
-      "companion_bundle_audit": true
+      "companion_bundle_audit": true,
+      "visibility": "Private",
+      "remote_file_id": 8660064,
+      "page_version_verified": true
     },
     {
       "game": "Plunger",
@@ -146,13 +167,16 @@
       "maxPlayers": 2,
       "mode": 7,
       "companion_bot": true,
-      "uploaded": false,
+      "uploaded": true,
       "quest_verified": false,
       "local_package_ready": true,
       "input_tests": 8,
       "input_tests_exit": 0,
       "official_compile_exit": 0,
-      "companion_bundle_audit": true
+      "companion_bundle_audit": true,
+      "visibility": "Private",
+      "remote_file_id": 8660065,
+      "page_version_verified": true
     },
     {
       "game": "Squishy",
@@ -165,13 +189,16 @@
       "maxPlayers": 2,
       "mode": 7,
       "companion_bot": true,
-      "uploaded": false,
+      "uploaded": true,
       "quest_verified": false,
       "local_package_ready": true,
       "input_tests": 5,
       "input_tests_exit": 0,
       "official_compile_exit": 0,
-      "companion_bundle_audit": true
+      "companion_bundle_audit": true,
+      "visibility": "Private",
+      "remote_file_id": 8660066,
+      "page_version_verified": true
     },
     {
       "game": "Fighting",
@@ -184,13 +211,16 @@
       "maxPlayers": 2,
       "mode": 7,
       "companion_bot": true,
-      "uploaded": false,
+      "uploaded": true,
       "quest_verified": false,
       "local_package_ready": true,
       "input_tests": 6,
       "input_tests_exit": 0,
       "official_compile_exit": 0,
-      "companion_bundle_audit": true
+      "companion_bundle_audit": true,
+      "visibility": "Private",
+      "remote_file_id": 8660049,
+      "page_version_verified": true
     }
   ],
   "total_input_tests": 66,
@@ -198,5 +228,5 @@
   "official_compiles": 10,
   "companion_bundle_audits": 10,
   "quest_device_count": 0,
-  "uploaded": false
+  "uploaded": true
 }

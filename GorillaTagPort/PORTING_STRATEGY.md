@@ -305,3 +305,5 @@ Survivor 동료봇 후속판2.1.0-bot-qa는maxPlayers2를유지하고한사람�
 ### 2026-12-24 동료 봇10종 로컬 패키지 마감
 실제한사람손몸으로상대역할봇과전구간/교대/replay,정지·추적소실/실제2인전환·권한이양/기존2인회귀를각전용SDKmock으로구현했다. 총괄최종ZIP65입력+공통5검사/컴파일10개/실양번들동료4marker·font/depth/atlas/.42/hidden·collider0감사10개PASS. pinnedUnity SDK/WindowsAndroid 및개별보고서범위보존. 기존ZIP해시불변. 신규 Exports/Solo-Bot-QA-20261224/README.md와manifest.json/Reports/SoloBotQA-20261224/STATUS.md가현재기준. 실제Quest단독/두기기간플레이와외부업로드는미실행으로구분한다.
 Plunger 2.1.0 bot wrist orientation is independent of the keeper human wrist. Rotation-aware regression and final package checks passed; see updated Plunger README/STATUS/manifest.
+
+2026-12-24: 사용자 이번 배치 약관동의 후 기존 Private 맵10개를 최종 bot-qa ZIP으로 업데이트. 페이지 현재버전/Private/한글 solo+bot 소개10개 확인. 원격파일ID와 로컬ZIP해시=Exports/Solo-Bot-QA-20261224/upload-status.json. 실제Quest검증은 미실행.

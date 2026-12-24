@@ -1,6 +1,6 @@
 {
   "date": "2026-12-24",
-  "status": "all local bot QA passed; waiting for upload-terms confirmation",
+  "status": "all 10 companion bot packages uploaded to existing private maps; current versions and solo descriptions verified in browser",
   "games": [
     {
       "game": "Samurai",
@@ -10,9 +10,14 @@
       "zip": "SamuraiPort.zip",
       "bytes": 1003882,
       "sha256": "726c01211ead5102a3e75cdcdb2e0094972916a61e451401c26c10dcaf85b23c",
-      "uploaded": false,
+      "uploaded": true,
       "visibility": "Private",
-      "page_version_verified": false
+      "page_version_verified": true,
+      "private_verified": true,
+      "description_verified": true,
+      "remote_file_id": 8660051,
+      "remote_download": "https://g-6657.modapi.io/v1/games/6657/mods/6516661/files/8660051/download",
+      "remote_payload_hash_verified": false
     },
     {
       "game": "Tower",
@@ -22,9 +27,14 @@
       "zip": "TowerCoopPort.zip",
       "bytes": 392685,
       "sha256": "2bd108a1f3677aeb588935079decb73c1f4df4436599fe2bbdbc615a874819a2",
-      "uploaded": false,
+      "uploaded": true,
       "visibility": "Private",
-      "page_version_verified": false
+      "page_version_verified": true,
+      "private_verified": true,
+      "description_verified": true,
+      "remote_file_id": 8660053,
+      "remote_download": "https://g-6657.modapi.io/v1/games/6657/mods/6516656/files/8660053/download",
+      "remote_payload_hash_verified": false
     },
     {
       "game": "Cart",
@@ -34,9 +44,14 @@
       "zip": "CartPort.zip",
       "bytes": 715192,
       "sha256": "e0705038272decdc667c84149ed0c7b5a711dcbbbf6bbb6679b5a7e93879cb89",
-      "uploaded": false,
+      "uploaded": true,
       "visibility": "Private",
-      "page_version_verified": false
+      "page_version_verified": true,
+      "private_verified": true,
+      "description_verified": true,
+      "remote_file_id": 8660054,
+      "remote_download": "https://g-6657.modapi.io/v1/games/6657/mods/6516659/files/8660054/download",
+      "remote_payload_hash_verified": false
     },
     {
       "game": "Magnetic",
@@ -46,9 +61,14 @@
       "zip": "MagneticPort.zip",
       "bytes": 168333,
       "sha256": "ead933d829ca4c02b7f89c6e8f6a140d6b765005c3607bf4ba955fe3006711d9",
-      "uploaded": false,
+      "uploaded": true,
       "visibility": "Private",
-      "page_version_verified": false
+      "page_version_verified": true,
+      "private_verified": true,
+      "description_verified": true,
+      "remote_file_id": 8660058,
+      "remote_download": "https://g-6657.modapi.io/v1/games/6657/mods/6516658/files/8660058/download",
+      "remote_payload_hash_verified": false
     },
     {
       "game": "Survivor",
@@ -58,9 +78,14 @@
       "zip": "SurvivorPort.zip",
       "bytes": 1561611,
       "sha256": "6cfa08df830a62f9597890bb2dc6b71aa871ebff290f3b32f43fb641ec30afe3",
-      "uploaded": false,
+      "uploaded": true,
       "visibility": "Private",
-      "page_version_verified": false
+      "page_version_verified": true,
+      "private_verified": true,
+      "description_verified": true,
+      "remote_file_id": 8660061,
+      "remote_download": "https://g-6657.modapi.io/v1/games/6657/mods/6516660/files/8660061/download",
+      "remote_payload_hash_verified": false
     },
     {
       "game": "Echo",
@@ -70,9 +95,14 @@
       "zip": "EchoPort.zip",
       "bytes": 456802,
       "sha256": "5be4c05e4d9815f5ba3311389bc906221cf406f026fc6d2b5060d43af6071652",
-      "uploaded": false,
+      "uploaded": true,
       "visibility": "Private",
-      "page_version_verified": false
+      "page_version_verified": true,
+      "private_verified": true,
+      "description_verified": true,
+      "remote_file_id": 8660063,
+      "remote_download": "https://g-6657.modapi.io/v1/games/6657/mods/6516662/files/8660063/download",
+      "remote_payload_hash_verified": false
     },
     {
       "game": "HoseCleaner",
@@ -82,9 +112,14 @@
       "zip": "HoseCleanerPort.zip",
       "bytes": 256821,
       "sha256": "c50f10cf7980300234d0fac238b9bba34a8c16d34167b1de14fb638c74a52a7d",
-      "uploaded": false,
+      "uploaded": true,
       "visibility": "Private",
-      "page_version_verified": false
+      "page_version_verified": true,
+      "private_verified": true,
+      "description_verified": true,
+      "remote_file_id": 8660064,
+      "remote_download": "https://g-6657.modapi.io/v1/games/6657/mods/6516663/files/8660064/download",
+      "remote_payload_hash_verified": false
     },
     {
       "game": "Plunger",
@@ -94,9 +129,14 @@
       "zip": "PlungerPort.zip",
       "bytes": 231808,
       "sha256": "726d573e3ba07ec1c3e54bf8199beb49aba55ba5361870abc09e6e3cdd35a670",
-      "uploaded": false,
+      "uploaded": true,
       "visibility": "Private",
-      "page_version_verified": false
+      "page_version_verified": true,
+      "private_verified": true,
+      "description_verified": true,
+      "remote_file_id": 8660065,
+      "remote_download": "https://g-6657.modapi.io/v1/games/6657/mods/6516664/files/8660065/download",
+      "remote_payload_hash_verified": false
     },
     {
       "game": "Squishy",
@@ -106,9 +146,14 @@
       "zip": "SquishyPort.zip",
       "bytes": 1061527,
       "sha256": "61ae30306eb685e2e02f0c006f63601472d605fd54eb30d3f72a8aafc78e3cea",
-      "uploaded": false,
+      "uploaded": true,
       "visibility": "Private",
-      "page_version_verified": false
+      "page_version_verified": true,
+      "private_verified": true,
+      "description_verified": true,
+      "remote_file_id": 8660066,
+      "remote_download": "https://g-6657.modapi.io/v1/games/6657/mods/6516665/files/8660066/download",
+      "remote_payload_hash_verified": false
     },
     {
       "game": "Fighting",
@@ -118,9 +163,15 @@
       "zip": "FightingPort.zip",
       "bytes": 606241,
       "sha256": "bdaf44908491b4faafbdd3011c1e0b1fc07fef32001870ff0b1578ab63634acc",
-      "uploaded": false,
+      "uploaded": true,
       "visibility": "Private",
-      "page_version_verified": false
+      "page_version_verified": true,
+      "private_verified": true,
+      "description_verified": true,
+      "remote_file_id": 8660049,
+      "remote_download": "https://g-6657.modapi.io/v1/games/6657/mods/6516666/files/8660049/download",
+      "remote_payload_hash_verified": false
     }
-  ]
+  ],
+  "terms_consent": "User confirmed this 10-map bot upload batch in chat before agreement checkboxes were selected."
 }
